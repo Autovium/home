@@ -1,298 +1,793 @@
-<!-- ... existing code ... -->
-            <!-- Sound & Quick Status -->
-            <div class="flex items-center gap-2 ml-auto">
-                <!-- Live GitHub Sync Status Badge -->
-                <div id="syncStatusBadge" class="px-3 py-2 rounded-xl glass-card text-xs font-medium flex items-center gap-2 border border-amber-400/20">
-                    <span id="syncDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
-                    <span id="syncStatusText" class="text-emerald-100">Local Mode</span>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Secret Santa Raffle — Multi-Device GitHub Sync</title>
+    <!-- Google Fonts: Playfair Display & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        serif: ['"Playfair Display"', 'serif'],
+                    },
+                    colors: {
+                        crimson: {
+                            50: '#fff1f2',
+                            100: '#ffe4e6',
+                            500: '#e11d48',
+                            600: '#be123c',
+                            700: '#9f1239',
+                            800: '#881337',
+                        },
+                        evergreen: {
+                            50: '#ecfdf5',
+                            100: '#d1fae5',
+                            600: '#059669',
+                            700: '#047857',
+                            800: '#065f46',
+                            900: '#064e3b',
+                        },
+                        gold: {
+                            50: '#fffbeb',
+                            100: '#fef3c7',
+                            400: '#fbbf24',
+                            500: '#f59e0b',
+                            600: '#d97706',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #faf9f6;
+            background-image:
+                radial-gradient(at 0% 0%, rgba(225, 29, 72, 0.05) 0px, transparent 50%),
+                radial-gradient(at 100% 0%, rgba(5, 150, 105, 0.06) 0px, transparent 50%),
+                radial-gradient(at 50% 100%, rgba(245, 158, 11, 0.05) 0px, transparent 50%);
+            min-height: 100vh;
+            color: #1e293b;
+            overflow-x: hidden;
+        }
+
+        .elevated-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 10px 30px -5px rgba(15, 23, 42, 0.05), 0 4px 10px -2px rgba(15, 23, 42, 0.03);
+        }
+
+        .wheel-container {
+            position: relative;
+            width: 100%;
+            max-width: 420px;
+            aspect-ratio: 1 / 1;
+            margin: 0 auto;
+        }
+
+        #wheelCanvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+            border-radius: 9999px;
+            box-shadow: 0 18px 36px -8px rgba(15, 23, 42, 0.16), 0 0 0 8px #ffffff, 0 0 0 11px #e2e8f0;
+        }
+
+        .wheel-pointer {
+            position: absolute;
+            top: -14px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 20;
+            filter: drop-shadow(0 4px 6px rgba(15, 23, 42, 0.25));
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.92); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .animate-pop-in {
+            animation: popIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        /* Custom subtle scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 8px; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 8px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    </style>
+</head>
+<body class="antialiased selection:bg-crimson-100 selection:text-crimson-800">
+
+    <!-- Confetti Canvas -->
+    <canvas id="confettiCanvas" class="fixed inset-0 pointer-events-none z-50"></canvas>
+
+    <!-- Main Container -->
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-10">
+
+        <!-- Top Header & Live Sync Bar -->
+        <header class="flex flex-col md:flex-row items-center justify-between gap-4 pb-6 mb-8 border-b border-slate-200/80">
+            <div class="flex items-center gap-3.5 text-center md:text-left">
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-crimson-600 to-crimson-700 text-white flex items-center justify-center shadow-lg shadow-crimson-600/20 shrink-0">
+                    <!-- Inline Gift SVG -->
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M20 12v10H4V12M2 7h20v5H2V7zm10 0v15m0-15H7.5a2.5 2.5 0 010-5C11 2 12 7 12 7zm0 0h4.5a2.5 2.5 0 000-5C13 2 12 7 12 7z"/>
+                    </svg>
                 </div>
-                <button id="refreshSyncBtn" onclick="manualRefreshFromGitHub()" title="Sync latest data from GitHub" class="hidden p-2.5 rounded-xl glass-card text-amber-300 hover:bg-emerald-800/70 transition-colors flex items-center gap-1.5 text-xs font-medium">
-                    <i id="refreshSyncIcon" data-lucide="refresh-cw" class="w-4 h-4"></i>
-                    <span class="hidden sm:inline">Sync</span>
+                <div>
+                    <h1 class="font-serif text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+                        Secret Santa <span class="text-crimson-600">Raffle</span>
+                    </h1>
+                    <p class="text-xs sm:text-sm text-slate-500 font-medium">
+                        Multi-Device Cloud Sync &bull; Spin to discover your secret match
+                    </p>
+                </div>
+            </div>
+
+            <!-- Right Controls: Sync Pill, Refresh, Sound Toggle -->
+            <div class="flex flex-wrap items-center justify-center gap-2.5">
+                <!-- Sync Status Pill -->
+                <div id="syncStatusPill" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-xs font-semibold shadow-sm">
+                    <span id="syncStatusDot" class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+                    <span id="syncStatusLabel">Offline / Local Mode</span>
+                </div>
+
+                <!-- Manual Refresh Button -->
+                <button id="headerRefreshBtn" onclick="manualSyncRefresh()" title="Sync latest data from GitHub" class="hidden inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-semibold shadow-sm transition-all active:scale-95">
+                    <svg id="headerRefreshIcon" class="w-3.5 h-3.5 text-evergreen-600" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                    </svg>
+                    <span>Refresh</span>
                 </button>
-                <button id="soundToggleBtn" onclick="toggleSound()" title="Toggle Sound Effects" class="p-2.5 rounded-xl glass-card text-amber-300 hover:bg-emerald-800/70 transition-colors flex items-center gap-2 text-xs font-medium">
-                    <i id="soundIcon" data-lucide="volume-2" class="w-4 h-4"></i>
-                    <span class="hidden sm:inline" id="soundLabel">Sound On</span>
+
+                <!-- Sound Toggle -->
+                <button id="soundToggleBtn" onclick="toggleSound()" title="Toggle Sound Effects" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-semibold shadow-sm transition-all active:scale-95">
+                    <svg id="soundOnIcon" class="w-3.5 h-3.5 text-crimson-600" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14"/>
+                    </svg>
+                    <svg id="soundOffIcon" class="hidden w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM23 9l-6 6M17 9l6 6"/>
+                    </svg>
+                    <span id="soundBtnLabel" class="hidden sm:inline">Sound On</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Primary Navigation Tabs -->
+        <div class="flex justify-center mb-8">
+            <div class="inline-flex p-1.5 rounded-2xl bg-slate-200/75 border border-slate-200 shadow-inner w-full sm:w-auto">
+                <button id="tabRaffleBtn" onclick="switchTab('raffle')" class="flex-1 sm:flex-initial flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl text-sm font-bold transition-all bg-white text-crimson-700 shadow-sm">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <circle cx="12" cy="12" r="10"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4m-2.93-7.07l-2.83 2.83m-8.48 8.48l-2.83 2.83m0-14.14l2.83 2.83m8.48 8.48l2.83 2.83"/>
+                    </svg>
+                    <span>Raffle Draw</span>
+                </button>
+                <button id="tabAdminBtn" onclick="switchTab('admin')" class="flex-1 sm:flex-initial flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl text-sm font-bold transition-all text-slate-600 hover:text-slate-900">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><circle cx="12" cy="12" r="3"/>
+                    </svg>
+                    <span>Admin & Sync</span>
                 </button>
             </div>
         </div>
-<!-- ... existing code ... -->
-                        <div class="pt-2 border-t border-emerald-800/50">
-                            <label for="bulkNamesInput" class="block text-xs font-medium text-emerald-200/80 mb-1.5">
+
+        <!-- Local Mode Reminder Banner (Visible only when GitHub Sync isn't connected yet) -->
+        <div id="localModeNotice" class="mb-6 p-4 rounded-2xl bg-amber-50 border border-amber-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+            <div class="flex items-start gap-3">
+                <div class="w-8 h-8 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0 mt-0.5">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                </div>
+                <div>
+                    <p class="text-xs sm:text-sm font-bold text-amber-900">Currently in Offline / Local Mode</p>
+                    <p class="text-xs text-amber-800/90 mt-0.5">Connect your GitHub repository in <strong>Admin & Sync</strong> so everyone on any phone or laptop syncs to the same JSON file.</p>
+                </div>
+            </div>
+            <button onclick="switchTab('admin')" class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold shadow-sm transition-colors shrink-0">
+                Configure GitHub Sync
+            </button>
+        </div>
+
+        <!-- =====================================================================
+             SECTION 1: RAFFLE DRAW
+             ===================================================================== -->
+        <section id="sectionRaffle" class="space-y-6">
+
+            <!-- Empty State (< 3 participants) -->
+            <div id="raffleEmptyState" class="hidden elevated-card rounded-3xl p-8 sm:p-12 text-center max-w-xl mx-auto">
+                <div class="w-16 h-16 rounded-2xl bg-crimson-50 text-crimson-600 flex items-center justify-center mx-auto mb-4">
+                    <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
+                    </svg>
+                </div>
+                <h2 class="font-serif text-2xl font-bold text-slate-900 mb-2">At Least 3 Participants Needed</h2>
+                <p class="text-sm text-slate-600 mb-6 leading-relaxed">
+                    Add at least 3 names in the <strong>Admin & Sync</strong> panel (or sync with your GitHub repository) before starting the Secret Santa raffle draw.
+                </p>
+                <button onclick="switchTab('admin')" class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-crimson-600 hover:bg-crimson-700 text-white font-bold text-sm shadow-md shadow-crimson-600/20 transition-all">
+                    <span>Go to Admin & Sync</span>
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+                </button>
+            </div>
+
+            <!-- Main Interactive Raffle Workspace -->
+            <div id="raffleActiveWorkspace" class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+
+                <!-- Left Column: Identity Selector & Result Card -->
+                <div class="lg:col-span-5 space-y-5">
+                    <div class="elevated-card rounded-3xl p-6 space-y-5">
+                        <div>
+                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-evergreen-50 text-evergreen-700 text-xs font-bold mb-2">
+                                Step 1 &bull; Identify Yourself
+                            </span>
+                            <h2 class="font-serif text-xl sm:text-2xl font-bold text-slate-900">Who is spinning?</h2>
+                            <p class="text-xs sm:text-sm text-slate-500 mt-1">
+                                Select your name below. Your own name is automatically excluded from the wheel.
+                            </p>
+                        </div>
+
+                        <div>
+                            <label for="participantSelect" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">
+                                Select Your Name
+                            </label>
+                            <select id="participantSelect" onchange="handleUserSelection()" class="w-full rounded-2xl bg-slate-50 border-2 border-slate-200 focus:border-crimson-500 focus:bg-white px-4 py-3.5 text-base font-semibold text-slate-800 outline-none transition-all cursor-pointer">
+                                <option value="">-- Choose your name --</option>
+                            </select>
+                        </div>
+
+                        <!-- Progress Summary Bar -->
+                        <div class="pt-3 border-t border-slate-100">
+                            <div class="flex items-center justify-between text-xs font-semibold text-slate-600 mb-1.5">
+                                <span>Raffle Completion</span>
+                                <span id="raffleProgressLabel">0 / 0 Drawn</span>
+                            </div>
+                            <div class="w-full h-2.5 rounded-full bg-slate-100 overflow-hidden">
+                                <div id="raffleProgressBar" class="h-full bg-gradient-to-r from-evergreen-600 to-crimson-600 rounded-full transition-all duration-500" style="width: 0%"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Already Drawn Card (Shown when selected user has already drawn) -->
+                    <div id="alreadyDrawnCard" class="hidden elevated-card rounded-3xl p-6 border-2 border-evergreen-500/40 bg-gradient-to-br from-white to-evergreen-50/40 space-y-4 animate-pop-in">
+                        <div class="flex items-center justify-between">
+                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-evergreen-100 text-evergreen-800 text-xs font-bold">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                                Draw Locked & Saved
+                            </span>
+                            <button onclick="toggleMatchVisibility()" class="text-xs font-bold text-crimson-600 hover:text-crimson-700 underline">
+                                <span id="toggleMatchBtnText">Hide Name</span>
+                            </button>
+                        </div>
+
+                        <div>
+                            <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">You are Secret Santa for:</p>
+                            <div id="revealedMatchBox" class="mt-2 p-4 rounded-2xl bg-white border border-evergreen-200 text-center shadow-sm">
+                                <p id="revealedMatchName" class="font-serif text-2xl sm:text-3xl font-extrabold text-crimson-600 tracking-tight">
+                                    ---
+                                </p>
+                                <p id="drawnTimestampText" class="text-[11px] text-slate-400 mt-1"></p>
+                            </div>
+                        </div>
+
+                        <p class="text-xs text-slate-500 leading-relaxed">
+                            Keep it a secret! You can return to this page on any device and select your name to view your match again.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Right Column: Spinning Raffle Wheel -->
+                <div class="lg:col-span-7 elevated-card rounded-3xl p-6 sm:p-8 flex flex-col items-center text-center">
+                    <div class="mb-4">
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-crimson-50 text-crimson-700 text-xs font-bold mb-1.5">
+                            Step 2 &bull; Spin the Wheel
+                        </span>
+                        <h3 id="wheelHeading" class="font-serif text-xl sm:text-2xl font-bold text-slate-900">
+                            Select your name to load the wheel
+                        </h3>
+                        <p id="wheelSubheading" class="text-xs text-slate-500 mt-1">
+                            All other participants appear on the wheel so previous picks remain completely secret.
+                        </p>
+                    </div>
+
+                    <!-- Wheel Canvas Container -->
+                    <div class="wheel-container my-4">
+                        <!-- Top Pointer -->
+                        <div class="wheel-pointer">
+                            <svg width="38" height="44" viewBox="0 0 38 44" fill="none">
+                                <path d="M19 44L3.4 16C1.2 12.1 4 7 8.5 7H29.5C34 7 36.8 12.1 34.6 16L19 44Z" fill="#be123c" stroke="#ffffff" stroke-width="3"/>
+                                <circle cx="19" cy="14" r="4.5" fill="#fbbf24"/>
+                            </svg>
+                        </div>
+                        <canvas id="wheelCanvas"></canvas>
+                    </div>
+
+                    <!-- Spin Action Button -->
+                    <div class="w-full max-w-sm mt-4 space-y-2">
+                        <button id="spinWheelBtn" onclick="executeRaffleSpin()" disabled class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-crimson-600 to-crimson-700 hover:from-crimson-500 hover:to-crimson-600 disabled:from-slate-300 disabled:to-slate-300 disabled:text-slate-500 disabled:cursor-not-allowed text-white font-extrabold text-base shadow-lg shadow-crimson-600/25 disabled:shadow-none transition-all active:scale-[0.99] flex items-center justify-center gap-2.5">
+                            <svg id="spinWheelIcon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/><circle cx="12" cy="12" r="10"/>
+                            </svg>
+                            <span id="spinWheelBtnText">Select Your Name First</span>
+                        </button>
+                        <p class="text-[11px] text-slate-400">
+                            Syncs automatically with GitHub before and after every spin to prevent duplicates.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =====================================================================
+             SECTION 2: ADMIN & GITHUB SYNC
+             ===================================================================== -->
+        <section id="sectionAdmin" class="hidden space-y-6">
+
+            <!-- Admin PIN Lock Screen (Shown when PIN is set and not yet unlocked) -->
+            <div id="adminPinLockBox" class="hidden elevated-card rounded-3xl p-8 max-w-md mx-auto text-center space-y-4">
+                <div class="w-14 h-14 rounded-2xl bg-crimson-50 text-crimson-600 flex items-center justify-center mx-auto">
+                    <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0110 0v4"/>
+                    </svg>
+                </div>
+                <h2 class="font-serif text-2xl font-bold text-slate-900">Admin Panel Locked</h2>
+                <p class="text-xs sm:text-sm text-slate-500">Enter the Admin PIN to manage participants, GitHub sync, or reset draws.</p>
+                <div class="flex gap-2 pt-2">
+                    <input type="password" id="unlockPinInput" onkeydown="if(event.key==='Enter') verifyAdminPin()" placeholder="Enter PIN" class="flex-1 rounded-xl bg-slate-50 border border-slate-300 focus:border-crimson-500 px-4 py-2.5 text-center font-bold tracking-widest outline-none">
+                    <button onclick="verifyAdminPin()" class="px-5 py-2.5 rounded-xl bg-crimson-600 hover:bg-crimson-700 text-white font-bold text-sm transition-colors">
+                        Unlock
+                    </button>
+                </div>
+            </div>
+
+            <!-- Unlocked Admin Content -->
+            <div id="adminUnlockedContent" class="space-y-6">
+
+                <!-- Card 1: GitHub Repository JSON Sync Setup -->
+                <div class="elevated-card rounded-3xl p-6 sm:p-8 space-y-5 border-t-4 border-t-evergreen-600">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <svg class="w-5 h-5 text-slate-900" fill="currentColor" viewBox="0 0 24 24">
+                                    <path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/>
+                                </svg>
+                                <h2 class="font-serif text-xl sm:text-2xl font-bold text-slate-900">GitHub Repository JSON Sync</h2>
+                            </div>
+                            <p class="text-xs sm:text-sm text-slate-500 mt-1">
+                                Store all names & raffle draws in a JSON file inside your GitHub repo so every phone and computer stays in sync.
+                            </p>
+                        </div>
+                        <span id="adminGhBadge" class="self-start sm:self-center px-3.5 py-1.5 rounded-full bg-slate-100 text-slate-600 text-xs font-bold">
+                            Not Connected
+                        </span>
+                    </div>
+
+                    <!-- Collapsible 30-Second Setup Guide -->
+                    <details class="group rounded-2xl bg-slate-50 border border-slate-200 p-4">
+                        <summary class="flex items-center justify-between cursor-pointer text-xs font-bold text-slate-800 select-none">
+                            <span class="flex items-center gap-2">
+                                <span class="w-5 h-5 rounded-full bg-evergreen-100 text-evergreen-700 inline-flex items-center justify-center font-extrabold">?</span>
+                                How to set up your GitHub Token in 30 seconds
+                            </span>
+                            <svg class="w-4 h-4 text-slate-500 group-open:rotate-180 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                        </summary>
+                        <ol class="mt-3 pt-3 border-t border-slate-200 list-decimal list-inside space-y-1.5 text-xs text-slate-600 leading-relaxed">
+                            <li>Open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener" class="text-crimson-600 font-bold underline">GitHub Fine-Grained Personal Access Tokens</a>.</li>
+                            <li>Under <strong>Repository access</strong>, select <em>Only select repositories</em> and choose your GitHub Pages repository.</li>
+                            <li>Expand <strong>Repository permissions</strong>, find <strong>Contents</strong>, and set it to <strong>Read and write</strong>.</li>
+                            <li>Click <strong>Generate token</strong>, paste it below, and click <strong>Test & Sync Now</strong>.</li>
+                            <li>Click <strong>Copy Participant Magic Link</strong> and send that URL on WhatsApp/email—participants will auto-connect with zero setup!</li>
+                        </ol>
+                    </details>
+
+                    <!-- Repo & Token Form Grid -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+                        <div>
+                            <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">GitHub Owner / Username</label>
+                            <input type="text" id="cfgOwnerInput" placeholder="e.g., octocat" class="w-full rounded-xl bg-slate-50 border border-slate-300 focus:border-evergreen-600 focus:bg-white px-3.5 py-2.5 text-sm font-medium text-slate-900 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Repository Name</label>
+                            <input type="text" id="cfgRepoInput" placeholder="e.g., secret-santa" class="w-full rounded-xl bg-slate-50 border border-slate-300 focus:border-evergreen-600 focus:bg-white px-3.5 py-2.5 text-sm font-medium text-slate-900 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Branch</label>
+                            <input type="text" id="cfgBranchInput" value="main" placeholder="main" class="w-full rounded-xl bg-slate-50 border border-slate-300 focus:border-evergreen-600 focus:bg-white px-3.5 py-2.5 text-sm font-medium text-slate-900 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">JSON File Path</label>
+                            <input type="text" id="cfgPathInput" value="data/secret-santa.json" placeholder="data/secret-santa.json" class="w-full rounded-xl bg-slate-50 border border-slate-300 focus:border-evergreen-600 focus:bg-white px-3.5 py-2.5 text-sm font-medium text-slate-900 outline-none">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-end">
+                        <div class="lg:col-span-5">
+                            <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Fine-Grained Personal Access Token (PAT)</label>
+                            <input type="password" id="cfgTokenInput" placeholder="github_pat_..." class="w-full rounded-xl bg-slate-50 border border-slate-300 focus:border-evergreen-600 focus:bg-white px-3.5 py-2.5 text-sm font-medium text-slate-900 outline-none">
+                        </div>
+                        <div class="lg:col-span-7 flex flex-wrap gap-2.5">
+                            <button onclick="connectAndSyncGitHub()" class="flex-1 min-w-[150px] py-2.5 px-4 rounded-xl bg-evergreen-600 hover:bg-evergreen-700 text-white font-bold text-xs sm:text-sm shadow-sm transition-all flex items-center justify-center gap-2">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>
+                                <span>Test & Sync Now</span>
+                            </button>
+                            <button onclick="copyMagicSetupLink()" class="flex-1 min-w-[180px] py-2.5 px-4 rounded-xl bg-crimson-600 hover:bg-crimson-700 text-white font-bold text-xs sm:text-sm shadow-sm transition-all flex items-center justify-center gap-2">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/></svg>
+                                <span>Copy Participant Magic Link</span>
+                            </button>
+                            <button id="disconnectGhBtn" onclick="disconnectGitHubConfig()" title="Disconnect GitHub" class="hidden py-2.5 px-3.5 rounded-xl bg-slate-100 hover:bg-red-50 text-slate-600 hover:text-red-600 border border-slate-200 text-xs font-bold transition-colors">
+                                Disconnect
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Row 2: Manage Participants & Admin Controls -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+                    <!-- Add Participants Card -->
+                    <div class="lg:col-span-7 elevated-card rounded-3xl p-6 space-y-5">
+                        <div>
+                            <h2 class="font-serif text-xl font-bold text-slate-900">Manage Participants</h2>
+                            <p class="text-xs text-slate-500 mt-0.5">Add family, friends, or teammates. Changes automatically push to your GitHub JSON file.</p>
+                        </div>
+
+                        <!-- Single Name Input -->
+                        <div class="flex gap-2">
+                            <input type="text" id="singleParticipantInput" onkeydown="if(event.key==='Enter') handleAddSingleParticipant()" placeholder="Enter a participant's name..." class="flex-1 rounded-xl bg-slate-50 border border-slate-300 focus:border-crimson-500 focus:bg-white px-4 py-2.5 text-sm font-medium text-slate-900 outline-none">
+                            <button onclick="handleAddSingleParticipant()" class="px-5 py-2.5 rounded-xl bg-crimson-600 hover:bg-crimson-700 text-white font-bold text-sm shadow-sm transition-colors shrink-0">
+                                + Add
+                            </button>
+                        </div>
+
+                        <!-- Bulk Paste Input -->
+                        <div class="pt-3 border-t border-slate-100 space-y-2">
+                            <label for="bulkParticipantsInput" class="block text-xs font-bold text-slate-600">
                                 Or paste multiple names (separated by commas or new lines):
                             </label>
-                            <textarea id="bulkNamesInput" rows="3" placeholder="Alice, Bob, Charlie, Diana..." class="w-full rounded-xl bg-pine-950/90 border border-amber-400/20 focus:border-amber-400 p-3 text-sm text-white placeholder-emerald-400/40 outline-none"></textarea>
-                            <div class="flex justify-end mt-2">
-                                <button onclick="addBulkParticipants()" class="px-4 py-2 rounded-xl bg-emerald-800/80 hover:bg-emerald-700 border border-emerald-500/30 text-emerald-100 text-xs font-semibold flex items-center gap-1.5 transition-colors">
-                                    <i data-lucide="list-plus" class="w-4 h-4"></i>
-                                    <span>Add All Names</span>
+                            <textarea id="bulkParticipantsInput" rows="3" placeholder="Alice, Bob, Charlie, Diana..." class="w-full rounded-xl bg-slate-50 border border-slate-300 focus:border-crimson-500 focus:bg-white p-3.5 text-sm text-slate-900 outline-none"></textarea>
+                            <div class="flex justify-end">
+                                <button onclick="handleAddBulkParticipants()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold transition-colors">
+                                    Add All Names
                                 </button>
                             </div>
                         </div>
                     </div>
 
-                    <!-- Admin Controls, PIN & Reset Card -->
-                    <div class="lg:col-span-6 glass-card rounded-3xl p-6 flex flex-col justify-between space-y-5">
+                    <!-- Security & Reset Controls Card -->
+                    <div class="lg:col-span-5 elevated-card rounded-3xl p-6 flex flex-col justify-between space-y-5">
                         <div class="space-y-4">
-                            <h2 class="font-serif text-xl font-bold text-white flex items-center gap-2">
-                                <i data-lucide="sliders" class="w-5 h-5 text-amber-400"></i>
-                                <span>Raffle Controls & Backup</span>
-                            </h2>
+                            <h2 class="font-serif text-xl font-bold text-slate-900">Security & Reset</h2>
 
-                            <!-- Optional PIN Protection Setup -->
-                            <div class="p-3.5 rounded-2xl bg-pine-950/60 border border-emerald-800/60 flex flex-wrap items-center justify-between gap-3">
-                                <div>
-                                    <p class="text-xs font-semibold text-white">Admin PIN Lock (Optional)</p>
-                                    <p class="text-[11px] text-emerald-200/70" id="pinStatusText">Currently unlocked for anyone</p>
+                            <!-- Optional Admin PIN -->
+                            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-xs font-bold text-slate-800">Admin PIN Protection</span>
+                                    <span id="pinBadgeStatus" class="text-[11px] font-semibold text-slate-500">Unlocked</span>
                                 </div>
-                                <div class="flex items-center gap-2">
-                                    <input type="text" id="setPinInput" maxlength="8" placeholder="New PIN" class="w-24 rounded-lg bg-pine-900 border border-amber-400/30 px-2.5 py-1.5 text-xs text-white outline-none">
-                                    <button onclick="saveAdminPin()" class="px-3 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-300 text-xs font-semibold">
-                                        Set
+                                <div class="flex gap-2">
+                                    <input type="text" id="newAdminPinInput" maxlength="8" placeholder="Set PIN (e.g. 1234)" class="flex-1 rounded-lg bg-white border border-slate-300 px-3 py-1.5 text-xs font-semibold outline-none">
+                                    <button onclick="handleSaveAdminPin()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold">
+                                        Save
                                     </button>
-                                    <button id="clearPinBtn" onclick="clearAdminPin()" class="hidden px-2.5 py-1.5 rounded-lg bg-red-500/20 hover:bg-red-500/30 text-red-300 text-xs font-semibold">
-                                        Remove
+                                    <button id="removePinBtn" onclick="handleRemoveAdminPin()" class="hidden px-2.5 py-1.5 rounded-lg bg-red-100 hover:bg-red-200 text-red-700 text-xs font-bold">
+                                        Clear
                                     </button>
                                 </div>
                             </div>
 
-                            <!-- JSON Backup / Manual Export -->
-                            <div class="p-3.5 rounded-2xl bg-pine-950/60 border border-emerald-800/60 space-y-2.5">
-                                <div class="flex items-center justify-between">
-                                    <p class="text-xs font-semibold text-white">Manual JSON Snapshot</p>
-                                    <span class="text-[11px] text-amber-300/90">Backup / Restore</span>
+                            <!-- Inspect Raw JSON Snapshot -->
+                            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
+                                <div>
+                                    <p class="text-xs font-bold text-slate-800">JSON File Snapshot</p>
+                                    <p class="text-[11px] text-slate-500">View, copy, or import raw JSON</p>
                                 </div>
-                                <p class="text-[11px] text-emerald-200/70 leading-relaxed">
-                                    Download or inspect the raw JSON structure saved to GitHub (`secret-santa-data.json`) or local browser storage.
-                                </p>
-                                <div class="flex flex-wrap gap-2 pt-1">
-                                    <button onclick="openBackupModal()" class="w-full py-2 px-3 rounded-xl bg-pine-900 hover:bg-pine-800 border border-amber-400/30 text-amber-300 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors">
-                                        <i data-lucide="database" class="w-3.5 h-3.5"></i>
-                                        <span>View / Export / Import JSON</span>
-                                    </button>
-                                </div>
+                                <button onclick="openJsonModal()" class="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 text-xs font-bold shadow-sm">
+                                    View JSON
+                                </button>
                             </div>
                         </div>
 
                         <!-- Reset Buttons -->
-                        <div class="pt-3 border-t border-emerald-800/60 flex flex-wrap gap-3">
-                            <button onclick="confirmReset('draws')" class="flex-1 py-2.5 px-4 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 text-amber-300 text-xs font-bold flex items-center justify-center gap-2 transition-colors">
-                                <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
-                                <span>Reset Draws Only</span>
+                        <div class="pt-4 border-t border-slate-100 space-y-2.5">
+                            <button onclick="promptResetConfirmation('draws')" class="w-full py-2.5 px-4 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-900 text-xs font-bold transition-colors">
+                                Reset Draws Only (Keep Names)
                             </button>
-                            <button onclick="confirmReset('all')" class="flex-1 py-2.5 px-4 rounded-xl bg-crimson-600/80 hover:bg-crimson-600 border border-red-400/40 text-white text-xs font-bold flex items-center justify-center gap-2 transition-colors">
-                                <i data-lucide="trash-2" class="w-4 h-4"></i>
-                                <span>Reset Everything</span>
+                            <button onclick="promptResetConfirmation('all')" class="w-full py-2.5 px-4 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold shadow-sm transition-colors">
+                                Reset Everything (Clear All)
                             </button>
                         </div>
                     </div>
                 </div>
 
-                <!-- GitHub Cloud Sync Configuration Card -->
-                <div class="glass-card rounded-3xl p-6 space-y-5 border border-amber-400/30">
-                    <div class="flex flex-wrap items-center justify-between gap-3">
+                <!-- Row 3: Live Draw Tracker Table -->
+                <div class="elevated-card rounded-3xl p-6 sm:p-8 space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                         <div>
-                            <h2 class="font-serif text-xl font-bold text-white flex items-center gap-2">
-                                <i data-lucide="github" class="w-5 h-5 text-amber-400"></i>
-                                <span>GitHub Cloud Sync (`secret-santa-data.json`)</span>
-                            </h2>
-                            <p class="text-xs text-emerald-200/75 mt-0.5">
-                                Connect to a GitHub repository so all participants on different phones & computers sync to the same JSON file in real time.
-                            </p>
+                            <h2 class="font-serif text-xl font-bold text-slate-900">Live Draw Tracker (<span id="participantCountLabel">0</span>)</h2>
+                            <p class="text-xs text-slate-500 mt-0.5">Matches remain hidden by default so the admin can participate without spoilers.</p>
                         </div>
-                        <span id="ghConfigStatusPill" class="px-3 py-1 rounded-full bg-slate-800/90 border border-slate-600/50 text-slate-300 text-xs font-semibold">
-                            Not Connected
-                        </span>
+                        <button id="revealSpoilersBtn" onclick="toggleAdminSpoilers()" class="self-start sm:self-center inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition-colors">
+                            <svg class="w-4 h-4 text-crimson-600" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                            </svg>
+                            <span id="revealSpoilersLabel">Reveal Matches</span>
+                        </button>
                     </div>
 
-                    <!-- Setup Instructions Accordion / Box -->
-                    <div class="p-4 rounded-2xl bg-pine-950/70 border border-emerald-700/40 text-xs text-emerald-200/85 space-y-1.5">
-                        <p class="font-semibold text-amber-300 flex items-center gap-1.5">
-                            <i data-lucide="info" class="w-4 h-4"></i>
-                            <span>Quick Setup Guide (2 Minutes):</span>
-                        </p>
-                        <ol class="list-decimal list-inside space-y-1 text-[11px] text-emerald-200/75 leading-relaxed">
-                            <li>Go to <strong class="text-white">GitHub Settings &rarr; Developer settings &rarr; Personal access tokens &rarr; Fine-grained tokens</strong>.</li>
-                            <li>Click <strong class="text-white">Generate new token</strong>, select your GitHub Pages repository under <em>Repository access</em>, and set <strong class="text-amber-200">Contents: Read and write</strong> under <em>Repository permissions</em>.</li>
-                            <li>Paste your username, repo name, and token below, click <strong class="text-white">Connect & Sync</strong>, then copy the <strong class="text-amber-200">Shareable Link for Participants</strong>!</li>
-                        </ol>
-                    </div>
-
-                    <!-- Config Inputs Grid -->
-                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-                        <div>
-                            <label class="block text-[11px] font-semibold uppercase tracking-wider text-amber-300/90 mb-1">GitHub Owner / Username</label>
-                            <input type="text" id="ghOwnerInput" placeholder="e.g., octocat" class="w-full rounded-xl bg-pine-950/90 border border-amber-400/30 focus:border-amber-400 px-3.5 py-2.5 text-xs text-white outline-none">
-                        </div>
-                        <div>
-                            <label class="block text-[11px] font-semibold uppercase tracking-wider text-amber-300/90 mb-1">Repository Name</label>
-                            <input type="text" id="ghRepoInput" placeholder="e.g., secret-santa" class="w-full rounded-xl bg-pine-950/90 border border-amber-400/30 focus:border-amber-400 px-3.5 py-2.5 text-xs text-white outline-none">
-                        </div>
-                        <div>
-                            <label class="block text-[11px] font-semibold uppercase tracking-wider text-amber-300/90 mb-1">JSON File Path</label>
-                            <input type="text" id="ghPathInput" value="secret-santa-data.json" placeholder="secret-santa-data.json" class="w-full rounded-xl bg-pine-950/90 border border-amber-400/30 focus:border-amber-400 px-3.5 py-2.5 text-xs text-white outline-none">
-                        </div>
-                        <div>
-                            <label class="block text-[11px] font-semibold uppercase tracking-wider text-amber-300/90 mb-1">Branch</label>
-                            <input type="text" id="ghBranchInput" value="main" placeholder="main" class="w-full rounded-xl bg-pine-950/90 border border-amber-400/30 focus:border-amber-400 px-3.5 py-2.5 text-xs text-white outline-none">
-                        </div>
-                    </div>
-
-                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-end">
-                        <div class="lg:col-span-6">
-                            <label class="block text-[11px] font-semibold uppercase tracking-wider text-amber-300/90 mb-1">GitHub Personal Access Token (Fine-Grained)</label>
-                            <input type="password" id="ghTokenInput" placeholder="github_pat_..." class="w-full rounded-xl bg-pine-950/90 border border-amber-400/30 focus:border-amber-400 px-3.5 py-2.5 text-xs text-white outline-none">
-                        </div>
-                        <div class="lg:col-span-6 flex flex-wrap gap-2">
-                            <button onclick="saveAndConnectGitHub()" class="flex-1 py-2.5 px-4 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-pine-950 font-bold text-xs shadow-md flex items-center justify-center gap-1.5 transition-all">
-                                <i data-lucide="cloud-upload" class="w-4 h-4"></i>
-                                <span>Connect & Sync</span>
-                            </button>
-                            <button onclick="copyParticipantSyncLink()" class="flex-1 py-2.5 px-4 rounded-xl bg-emerald-700 hover:bg-emerald-600 border border-emerald-400/40 text-white font-bold text-xs shadow-md flex items-center justify-center gap-1.5 transition-all">
-                                <i data-lucide="share-2" class="w-4 h-4 text-amber-300"></i>
-                                <span>Share Link for Participants</span>
-                            </button>
-                            <button id="disconnectGhBtn" onclick="disconnectGitHub()" title="Disconnect GitHub Sync" class="hidden py-2.5 px-3 rounded-xl bg-red-500/20 hover:bg-red-500/30 border border-red-400/30 text-red-300 text-xs font-semibold">
-                                <i data-lucide="unplug" class="w-4 h-4"></i>
-                            </button>
-                        </div>
+                    <div class="overflow-x-auto rounded-2xl border border-slate-200">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-extrabold uppercase tracking-wider text-slate-500">
+                                    <th class="py-3.5 px-4">Participant</th>
+                                    <th class="py-3.5 px-4">Draw Status</th>
+                                    <th class="py-3.5 px-4">Assigned Recipient</th>
+                                    <th class="py-3.5 px-4 text-right">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="participantsTableBody" class="divide-y divide-slate-100 text-sm">
+                                <!-- Populated via JS -->
+                            </tbody>
+                        </table>
                     </div>
                 </div>
-
-                <!-- Bottom Row: Participant Roster & Draw Status -->
-<!-- ... existing code ... -->
-        <!-- Footer -->
-        <footer class="mt-10 text-center text-xs text-emerald-200/50">
-            <p>Secret Santa Raffle &bull; Multi-Device GitHub JSON Sync &bull; Ready for GitHub Pages</p>
-        </footer>
+            </div>
+        </section>
     </div>
-<!-- ... existing code ... -->
+
+    <!-- =========================================================================
+         MODALS (Reveal Match, Confirmation, JSON Viewer, Toast)
+         ========================================================================= -->
+
+    <!-- Spin Winner Reveal Modal -->
+    <div id="winnerRevealModal" class="hidden fixed inset-0 z-40 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-7 sm:p-8 text-center shadow-2xl border border-slate-200 animate-pop-in space-y-5">
+            <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-crimson-500 to-crimson-700 text-white flex items-center justify-center mx-auto shadow-lg shadow-crimson-600/30">
+                <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M20 12v10H4V12M2 7h20v5H2V7zm10 0v15m0-15H7.5a2.5 2.5 0 010-5C11 2 12 7 12 7zm0 0h4.5a2.5 2.5 0 000-5C13 2 12 7 12 7z"/>
+                </svg>
+            </div>
+            <div>
+                <p class="text-xs font-bold uppercase tracking-widest text-evergreen-700">Ho Ho Ho, <span id="modalGiverName">Player</span>!</p>
+                <h3 class="font-serif text-2xl font-bold text-slate-900 mt-1">You are Secret Santa for:</h3>
+            </div>
+            <div class="p-5 rounded-2xl bg-gradient-to-br from-crimson-50 to-amber-50 border-2 border-crimson-200">
+                <p id="modalRecipientName" class="font-serif text-3xl sm:text-4xl font-extrabold text-crimson-700 tracking-tight">
+                    Recipient
+                </p>
+            </div>
+            <p class="text-xs text-slate-500 leading-relaxed">
+                Your result has been securely saved and synced. Shhh—don't tell anyone who you drew!
+            </p>
+            <button onclick="closeWinnerModal()" class="w-full py-3.5 px-6 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm transition-colors">
+                Got It, Keep It Secret!
+            </button>
+        </div>
+    </div>
+
+    <!-- Confirmation Modal (For Resets / Destructive Actions) -->
+    <div id="confirmActionModal" class="hidden fixed inset-0 z-40 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl border border-slate-200 animate-pop-in space-y-4">
+            <h3 id="confirmModalTitle" class="font-serif text-xl font-bold text-slate-900">Confirm Reset</h3>
+            <p id="confirmModalMessage" class="text-sm text-slate-600 leading-relaxed">Are you sure?</p>
+            <div class="flex gap-3 pt-2">
+                <button onclick="closeConfirmModal()" class="flex-1 py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs sm:text-sm">
+                    Cancel
+                </button>
+                <button id="confirmModalProceedBtn" onclick="executeConfirmedAction()" class="flex-1 py-2.5 px-4 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-xs sm:text-sm">
+                    Yes, Proceed
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Raw JSON Snapshot Modal -->
+    <div id="jsonSnapshotModal" class="hidden fixed inset-0 z-40 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl border border-slate-200 animate-pop-in space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="font-serif text-xl font-bold text-slate-900">Raffle JSON Data</h3>
+                <button onclick="closeJsonModal()" class="text-slate-400 hover:text-slate-700 font-bold text-lg">&times;</button>
+            </div>
+            <p class="text-xs text-slate-500">This exact JSON structure is stored in your GitHub repository file.</p>
+            <textarea id="jsonSnapshotTextarea" rows="10" class="w-full rounded-xl bg-slate-900 text-emerald-300 font-mono text-xs p-4 outline-none"></textarea>
+            <div class="flex flex-wrap gap-2.5">
+                <button onclick="copyJsonSnapshot()" class="flex-1 py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs">
+                    Copy JSON
+                </button>
+                <button onclick="importJsonSnapshot()" class="flex-1 py-2.5 px-4 rounded-xl bg-evergreen-600 hover:bg-evergreen-700 text-white font-bold text-xs">
+                    Save & Sync Edited JSON
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Floating Toast Notification -->
+    <div id="toastNotification" class="hidden fixed bottom-5 right-5 z-50 max-w-sm bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-xl border border-slate-700 flex items-center gap-3 text-xs sm:text-sm font-semibold animate-pop-in">
+        <span id="toastDot" class="w-2.5 h-2.5 rounded-full bg-evergreen-400 shrink-0"></span>
+        <span id="toastText">Notification</span>
+    </div>
+
     <script>
         /* ==========================================================================
-           STATE MANAGEMENT & GITHUB CONTENTS API PERSISTENCE
+           1. APPLICATION STATE & STORAGE KEYS
            ========================================================================== */
-        const STORAGE_KEY = 'secret_santa_raffle_v1';
-        const GH_CONFIG_KEY = 'secret_santa_gh_config_v1';
+        const LOCAL_DATA_KEY = 'secret_santa_data_v2';
+        const LOCAL_GH_CFG_KEY = 'secret_santa_gh_cfg_v2';
 
-        let appState = {
-            participants: [],      // Array of strings, e.g., ["Alice", "Bob", "Charlie"]
-            assignments: {},       // Map of giver -> recipient, e.g., { "Alice": "Charlie" }
-            adminPin: ""           // Optional PIN string
+        // Core raffle data persisted to GitHub JSON & localStorage
+        let raffleData = {
+            participants: [],   // Array of strings: ["Alice", "Bob", "Charlie"]
+            assignments: {},    // Map: { "Alice": { recipient: "Charlie", drawnAt: "2026-12-11T..." } }
+            adminPin: ""        // Optional PIN string
         };
 
+        // GitHub Contents API configuration
         let ghConfig = {
             owner: '',
             repo: '',
-            path: 'secret-santa-data.json',
             branch: 'main',
+            path: 'data/secret-santa.json',
             token: '',
-            sha: null              // Latest blob SHA from GitHub Contents API
+            sha: null           // Current Git blob SHA for optimistic concurrency
         };
 
+        // Ephemeral UI state
         let uiState = {
             activeTab: 'raffle',
             selectedUser: '',
             isSpinning: false,
             wheelAngle: 0,
-            wheelSlices: [],       // Names currently displayed on the wheel (all except selectedUser)
+            wheelSlices: [],
             soundEnabled: true,
-            spoilersRevealed: false,
+            matchHiddenInCard: false,
             adminUnlocked: false,
-            pendingResetType: null,
-            syncStatus: 'local'    // 'local' | 'syncing' | 'synced' | 'error'
+            adminSpoilersVisible: false,
+            pendingConfirmAction: null,
+            pendingRemoveName: null,
+            syncState: 'offline' // 'offline' | 'syncing' | 'synced' | 'error'
         };
+
+        /* ==========================================================================
+           2. GITHUB PAGES AUTO-DETECTION & MAGIC LINK PARSING
+           ========================================================================== */
+        function autoDetectGitHubPagesRepo() {
+            try {
+                const host = window.location.hostname.toLowerCase();
+                if (host.endsWith('.github.io')) {
+                    const detectedOwner = host.replace('.github.io', '');
+                    const pathParts = window.location.pathname.split('/').filter(Boolean);
+                    const detectedRepo = pathParts.length > 0 ? pathParts[0] : `${detectedOwner}.github.io`;
+                    if (!ghConfig.owner) ghConfig.owner = detectedOwner;
+                    if (!ghConfig.repo) ghConfig.repo = detectedRepo;
+                }
+            } catch (e) {
+                console.warn('Auto-detect repo skipped:', e);
+            }
+        }
 
         function isGitHubConfigured() {
             return Boolean(ghConfig.owner && ghConfig.repo && ghConfig.path && ghConfig.token);
         }
 
-        function updateSyncBadge(status, customText = null) {
-            uiState.syncStatus = status;
-            const dot = document.getElementById('syncDot');
-            const text = document.getElementById('syncStatusText');
-            const refreshBtn = document.getElementById('refreshSyncBtn');
-            const refreshIcon = document.getElementById('refreshSyncIcon');
-            const pill = document.getElementById('ghConfigStatusPill');
-
-            if (isGitHubConfigured()) {
-                refreshBtn.classList.remove('hidden');
-            } else {
-                refreshBtn.classList.add('hidden');
-            }
-
-            if (status === 'syncing') {
-                dot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-ping';
-                text.textContent = customText || 'Syncing...';
-                if (refreshIcon) refreshIcon.classList.add('animate-spin');
-            } else if (status === 'synced') {
-                dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
-                text.textContent = customText || 'Synced with GitHub';
-                if (refreshIcon) refreshIcon.classList.remove('animate-spin');
-                if (pill) {
-                    pill.className = 'px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-xs font-semibold';
-                    pill.textContent = `Connected: ${ghConfig.owner}/${ghConfig.repo}`;
-                }
-            } else if (status === 'error') {
-                dot.className = 'w-2 h-2 rounded-full bg-red-500';
-                text.textContent = customText || 'Sync Error';
-                if (refreshIcon) refreshIcon.classList.remove('animate-spin');
-                if (pill) {
-                    pill.className = 'px-3 py-1 rounded-full bg-red-500/20 border border-red-400/40 text-red-300 text-xs font-semibold';
-                    pill.textContent = 'Connection Error';
-                }
-            } else {
-                dot.className = 'w-2 h-2 rounded-full bg-amber-400';
-                text.textContent = customText || 'Local Mode';
-                if (refreshIcon) refreshIcon.classList.remove('animate-spin');
-                if (pill) {
-                    pill.className = 'px-3 py-1 rounded-full bg-slate-800/90 border border-slate-600/50 text-slate-300 text-xs font-semibold';
-                    pill.textContent = 'Not Connected';
-                }
+        function saveToLocalCache() {
+            try {
+                localStorage.setItem(LOCAL_DATA_KEY, JSON.stringify(raffleData));
+                localStorage.setItem(LOCAL_GH_CFG_KEY, JSON.stringify({
+                    owner: ghConfig.owner,
+                    repo: ghConfig.repo,
+                    branch: ghConfig.branch,
+                    path: ghConfig.path,
+                    token: ghConfig.token
+                }));
+            } catch (e) {
+                console.error('Local cache error:', e);
             }
         }
 
-        // UTF-8 safe Base64 encoding/decoding for GitHub Contents API
-        function utf8ToBase64(str) {
+        /* ==========================================================================
+           3. GITHUB CONTENTS REST API SYNC ENGINE (UTF-8 SAFE + 409 CONFLICT RETRY)
+           ========================================================================== */
+        function encodeUtf8Base64(str) {
             const bytes = new TextEncoder().encode(str);
-            let bin = '';
-            bytes.forEach(b => { bin += String.fromCharCode(b); });
-            return btoa(bin);
+            let binary = '';
+            for (let i = 0; i < bytes.length; i++) {
+                binary += String.fromCharCode(bytes[i]);
+            }
+            return btoa(binary);
         }
 
-        function base64ToUtf8(b64) {
-            const bin = atob(b64.replace(/\s/g, ''));
-            const bytes = new Uint8Array(bin.length);
-            for (let i = 0; i < bin.length; i++) {
-                bytes[i] = bin.charCodeAt(i);
+        function decodeUtf8Base64(b64) {
+            const binary = atob(b64.replace(/\s/g, ''));
+            const bytes = new Uint8Array(binary.length);
+            for (let i = 0; i < binary.length; i++) {
+                bytes[i] = binary.charCodeAt(i);
             }
             return new TextDecoder().decode(bytes);
         }
 
-        function saveLocalCache() {
-            try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
-                localStorage.setItem(GH_CONFIG_KEY, JSON.stringify({
-                    owner: ghConfig.owner,
-                    repo: ghConfig.repo,
-                    path: ghConfig.path,
-                    branch: ghConfig.branch,
-                    token: ghConfig.token
-                }));
-            } catch (err) {
-                console.error('Error saving to localStorage:', err);
+        function normalizeAssignments(rawAssignments) {
+            const normalized = {};
+            if (!rawAssignments || typeof rawAssignments !== 'object') return normalized;
+            for (const [giver, val] of Object.entries(rawAssignments)) {
+                if (typeof val === 'string') {
+                    normalized[giver] = { recipient: val, drawnAt: null };
+                } else if (val && typeof val === 'object' && val.recipient) {
+                    normalized[giver] = { recipient: val.recipient, drawnAt: val.drawnAt || null };
+                }
+            }
+            return normalized;
+        }
+
+        function setSyncIndicator(state, customLabel = null) {
+            uiState.syncState = state;
+            const pill = document.getElementById('syncStatusPill');
+            const dot = document.getElementById('syncStatusDot');
+            const label = document.getElementById('syncStatusLabel');
+            const refreshBtn = document.getElementById('headerRefreshBtn');
+            const refreshIcon = document.getElementById('headerRefreshIcon');
+            const localNotice = document.getElementById('localModeNotice');
+            const adminBadge = document.getElementById('adminGhBadge');
+            const disconnectBtn = document.getElementById('disconnectGhBtn');
+
+            if (isGitHubConfigured()) {
+                refreshBtn.classList.remove('hidden');
+                localNotice.classList.add('hidden');
+                disconnectBtn.classList.remove('hidden');
+            } else {
+                refreshBtn.classList.add('hidden');
+                localNotice.classList.remove('hidden');
+                disconnectBtn.classList.add('hidden');
+            }
+
+            if (state === 'syncing') {
+                pill.className = 'inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-xs font-semibold shadow-sm';
+                dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-500 animate-ping';
+                label.textContent = customLabel || 'Syncing...';
+                refreshIcon.classList.add('animate-spin');
+            } else if (state === 'synced') {
+                pill.className = 'inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-evergreen-50 border border-evergreen-200 text-evergreen-800 text-xs font-semibold shadow-sm';
+                dot.className = 'w-2.5 h-2.5 rounded-full bg-evergreen-600';
+                label.textContent = customLabel || 'Synced with GitHub';
+                refreshIcon.classList.remove('animate-spin');
+                adminBadge.className = 'self-start sm:self-center px-3.5 py-1.5 rounded-full bg-evergreen-50 border border-evergreen-200 text-evergreen-700 text-xs font-bold';
+                adminBadge.textContent = `Connected: ${ghConfig.owner}/${ghConfig.repo}`;
+            } else if (state === 'error') {
+                pill.className = 'inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-red-50 border border-red-200 text-red-800 text-xs font-semibold shadow-sm';
+                dot.className = 'w-2.5 h-2.5 rounded-full bg-red-600';
+                label.textContent = customLabel || 'Sync Conflict / Error';
+                refreshIcon.classList.remove('animate-spin');
+                adminBadge.className = 'self-start sm:self-center px-3.5 py-1.5 rounded-full bg-red-50 border border-red-200 text-red-700 text-xs font-bold';
+                adminBadge.textContent = 'Sync Error — Check Token/Repo';
+            } else {
+                pill.className = 'inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-xs font-semibold shadow-sm';
+                dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-500';
+                label.textContent = customLabel || 'Offline / Local Mode';
+                refreshIcon.classList.remove('animate-spin');
+                adminBadge.className = 'self-start sm:self-center px-3.5 py-1.5 rounded-full bg-slate-100 text-slate-600 text-xs font-bold';
+                adminBadge.textContent = 'Not Connected';
             }
         }
 
-        // Fetch latest JSON file from GitHub Contents API (bypassing CDN cache)
-        async function fetchFromGitHub(silent = false) {
+        // Fetch latest JSON + SHA from GitHub Contents API with cache-busting
+        async function fetchGitHubJson(silent = false) {
             if (!isGitHubConfigured()) return false;
-            if (!silent) updateSyncBadge('syncing', 'Fetching...');
+            if (!silent) setSyncIndicator('syncing', 'Syncing...');
 
             const cleanPath = ghConfig.path.replace(/^\/+/, '');
-            const url = `https://api.github.com/repos/${encodeURIComponent(ghConfig.owner)}/${encodeURIComponent(ghConfig.repo)}/contents/${cleanPath}?ref=${encodeURIComponent(ghConfig.branch || 'main')}&_t=${Date.now()}`;
+            const branch = encodeURIComponent(ghConfig.branch || 'main');
+            const apiUrl = `https://api.github.com/repos/${encodeURIComponent(ghConfig.owner)}/${encodeURIComponent(ghConfig.repo)}/contents/${cleanPath}?ref=${branch}&_cb=${Date.now()}`;
 
             try {
-                const res = await fetch(url, {
+                const response = await fetch(apiUrl, {
                     method: 'GET',
                     headers: {
                         'Authorization': `Bearer ${ghConfig.token}`,
@@ -302,69 +797,69 @@
                     cache: 'no-store'
                 });
 
-                if (res.status === 404) {
-                    // File does not exist yet in the repo; sha remains null until first save
+                if (response.status === 404) {
+                    // File does not exist yet in the repo; will be auto-created on first write
                     ghConfig.sha = null;
-                    updateSyncBadge('synced', 'Synced (New File)');
+                    setSyncIndicator('synced', 'Synced (Ready to Init)');
                     return true;
                 }
 
-                if (!res.ok) {
-                    const errBody = await res.json().catch(() => ({}));
-                    throw new Error(errBody.message || `HTTP ${res.status}`);
+                if (!response.ok) {
+                    const errJson = await response.json().catch(() => ({}));
+                    throw new Error(errJson.message || `HTTP ${response.status}`);
                 }
 
-                const data = await res.json();
-                ghConfig.sha = data.sha;
+                const payload = await response.json();
+                ghConfig.sha = payload.sha;
 
-                if (data.content) {
-                    const decoded = base64ToUtf8(data.content);
-                    const parsed = JSON.parse(decoded);
-                    appState.participants = Array.isArray(parsed.participants) ? parsed.participants : [];
-                    appState.assignments = parsed.assignments && typeof parsed.assignments === 'object' ? parsed.assignments : {};
-                    appState.adminPin = typeof parsed.adminPin === 'string' ? parsed.adminPin : "";
-                    saveLocalCache();
+                if (payload.content) {
+                    const decodedStr = decodeUtf8Base64(payload.content);
+                    const parsed = JSON.parse(decodedStr);
+                    raffleData.participants = Array.isArray(parsed.participants) ? parsed.participants : [];
+                    raffleData.assignments = normalizeAssignments(parsed.assignments);
+                    raffleData.adminPin = typeof parsed.adminPin === 'string' ? parsed.adminPin : "";
+                    saveToLocalCache();
                 }
 
-                updateSyncBadge('synced');
+                setSyncIndicator('synced');
                 return true;
             } catch (err) {
-                console.error('GitHub Fetch Error:', err);
-                updateSyncBadge('error', 'Sync Error');
+                console.error('GitHub GET error:', err);
+                setSyncIndicator('error', 'Sync Error');
                 if (!silent) {
-                    showToast(`GitHub sync failed: ${err.message}`, 'alert-triangle');
+                    showToast(`GitHub sync error: ${err.message}`, 'error');
                 }
                 return false;
             }
         }
 
-        // Commit updated JSON state to GitHub Contents API
-        async function pushToGitHub(commitMessage = 'Update Secret Santa raffle data') {
-            saveLocalCache();
+        // Write updated JSON to GitHub Contents API using current blob SHA
+        async function pushGitHubJson(commitMessage = 'Update Secret Santa raffle data') {
+            saveToLocalCache();
             if (!isGitHubConfigured()) return { ok: true };
 
-            updateSyncBadge('syncing', 'Saving...');
+            setSyncIndicator('syncing', 'Saving to GitHub...');
             const cleanPath = ghConfig.path.replace(/^\/+/, '');
-            const url = `https://api.github.com/repos/${encodeURIComponent(ghConfig.owner)}/${encodeURIComponent(ghConfig.repo)}/contents/${cleanPath}`;
+            const apiUrl = `https://api.github.com/repos/${encodeURIComponent(ghConfig.owner)}/${encodeURIComponent(ghConfig.repo)}/contents/${cleanPath}`;
 
-            const payloadObj = {
-                participants: appState.participants,
-                assignments: appState.assignments,
-                adminPin: appState.adminPin,
-                updatedAt: new Date().toISOString()
+            const fileContentObj = {
+                participants: raffleData.participants,
+                assignments: raffleData.assignments,
+                adminPin: raffleData.adminPin,
+                lastUpdated: new Date().toISOString()
             };
 
-            const body = {
+            const requestBody = {
                 message: commitMessage,
-                content: utf8ToBase64(JSON.stringify(payloadObj, null, 2)),
+                content: encodeUtf8Base64(JSON.stringify(fileContentObj, null, 2)),
                 branch: ghConfig.branch || 'main'
             };
             if (ghConfig.sha) {
-                body.sha = ghConfig.sha;
+                requestBody.sha = ghConfig.sha;
             }
 
             try {
-                const res = await fetch(url, {
+                const response = await fetch(apiUrl, {
                     method: 'PUT',
                     headers: {
                         'Authorization': `Bearer ${ghConfig.token}`,
@@ -372,574 +867,1093 @@
                         'Content-Type': 'application/json',
                         'X-GitHub-Api-Version': '2022-11-28'
                     },
-                    body: JSON.stringify(body)
+                    body: JSON.stringify(requestBody)
                 });
 
-                if (res.status === 409 || res.status === 422) {
-                    // Concurrent modification conflict (someone else committed right before us)
-                    updateSyncBadge('syncing', 'Resolving conflict...');
+                if (response.status === 409 || response.status === 422) {
+                    // Concurrent modification conflict: another device updated the file first
+                    setSyncIndicator('syncing', 'Resolving Conflict...');
                     return { ok: false, conflict: true };
                 }
 
-                if (!res.ok) {
-                    const errBody = await res.json().catch(() => ({}));
-                    throw new Error(errBody.message || `HTTP ${res.status}`);
+                if (!response.ok) {
+                    const errJson = await response.json().catch(() => ({}));
+                    throw new Error(errJson.message || `HTTP ${response.status}`);
                 }
 
-                const result = await res.json();
+                const result = await response.json();
                 if (result.content && result.content.sha) {
                     ghConfig.sha = result.content.sha;
                 }
-                updateSyncBadge('synced');
+                setSyncIndicator('synced');
                 return { ok: true };
             } catch (err) {
-                console.error('GitHub Push Error:', err);
-                updateSyncBadge('error', 'Save Failed');
-                showToast(`Could not save to GitHub: ${err.message}`, 'alert-triangle');
+                console.error('GitHub PUT error:', err);
+                setSyncIndicator('error', 'Save Failed');
+                showToast(`Could not save to GitHub: ${err.message}`, 'error');
                 return { ok: false, error: err.message };
             }
         }
 
-        // Wrapper for Admin mutations: fetch latest state first, apply mutation, push with 409 retry
-        async function mutateAndSync(mutatorFn, commitMessage) {
+        // Atomic Admin Mutation with fetch-before-write & up to 3 conflict retries
+        async function mutateAndSyncAdmin(mutatorFn, commitMessage) {
             if (isGitHubConfigured()) {
-                await fetchFromGitHub(true);
+                await fetchGitHubJson(true);
             }
             mutatorFn();
-            const res = await pushToGitHub(commitMessage);
-            if (res.conflict) {
-                await fetchFromGitHub(true);
-                mutatorFn();
-                await pushToGitHub(commitMessage);
+
+            if (!isGitHubConfigured()) {
+                saveToLocalCache();
+                return true;
             }
+
+            for (let attempt = 1; attempt <= 3; attempt++) {
+                const res = await pushGitHubJson(commitMessage);
+                if (res.ok) return true;
+                if (res.conflict) {
+                    await fetchGitHubJson(true);
+                    mutatorFn();
+                } else {
+                    return false;
+                }
+            }
+            setSyncIndicator('error', 'Sync Conflict');
+            showToast('Conflict resolving failed after 3 retries. Please refresh.', 'error');
+            return false;
         }
 
-        // Load state from URL hash (#sync=... or legacy #data=...) or localStorage
-        async function loadState() {
+        async function initializeAppStorage() {
+            // 1. Load cached state
             try {
-                // 1. Load saved local cache first
-                const savedLocal = localStorage.getItem(STORAGE_KEY);
-                if (savedLocal) {
-                    const parsed = JSON.parse(savedLocal);
-                    appState.participants = Array.isArray(parsed.participants) ? parsed.participants : [];
-                    appState.assignments = parsed.assignments && typeof parsed.assignments === 'object' ? parsed.assignments : {};
-                    appState.adminPin = typeof parsed.adminPin === 'string' ? parsed.adminPin : "";
+                const cachedData = localStorage.getItem(LOCAL_DATA_KEY);
+                if (cachedData) {
+                    const parsed = JSON.parse(cachedData);
+                    raffleData.participants = Array.isArray(parsed.participants) ? parsed.participants : [];
+                    raffleData.assignments = normalizeAssignments(parsed.assignments);
+                    raffleData.adminPin = typeof parsed.adminPin === 'string' ? parsed.adminPin : "";
                 }
-
-                const savedGh = localStorage.getItem(GH_CONFIG_KEY);
-                if (savedGh) {
-                    const parsedGh = JSON.parse(savedGh);
-                    Object.assign(ghConfig, parsedGh);
+                const cachedCfg = localStorage.getItem(LOCAL_GH_CFG_KEY);
+                if (cachedCfg) {
+                    Object.assign(ghConfig, JSON.parse(cachedCfg));
                 }
+            } catch (e) {
+                console.warn('Cache parse warning:', e);
+            }
 
-                // 2. Check URL hash for #sync=... (shared participant link with GitHub repo credentials)
+            // 2. Auto-detect GitHub Pages owner/repo if empty
+            autoDetectGitHubPagesRepo();
+
+            // 3. Check for Magic Setup Link in URL hash (#cfg=...)
+            try {
                 const hash = window.location.hash;
-                if (hash && hash.startsWith('#sync=')) {
-                    const encoded = hash.slice(6);
-                    const decodedJson = decodeURIComponent(atob(encoded));
-                    const parsedSync = JSON.parse(decodedJson);
-                    if (parsedSync && parsedSync.owner && parsedSync.repo && parsedSync.token) {
-                        ghConfig.owner = parsedSync.owner;
-                        ghConfig.repo = parsedSync.repo;
-                        ghConfig.path = parsedSync.path || 'secret-santa-data.json';
-                        ghConfig.branch = parsedSync.branch || 'main';
-                        ghConfig.token = parsedSync.token;
+                if (hash && hash.startsWith('#cfg=')) {
+                    const encoded = hash.slice(5);
+                    const decoded = decodeURIComponent(atob(encoded));
+                    const cfg = JSON.parse(decoded);
+                    if (cfg && cfg.owner && cfg.repo && cfg.token) {
+                        ghConfig.owner = cfg.owner;
+                        ghConfig.repo = cfg.repo;
+                        ghConfig.branch = cfg.branch || 'main';
+                        ghConfig.path = cfg.path || 'data/secret-santa.json';
+                        ghConfig.token = cfg.token;
                         ghConfig.sha = null;
-                        saveLocalCache();
+                        saveToLocalCache();
+                        // Clean URL hash without reloading
                         history.replaceState(null, '', window.location.pathname + window.location.search);
-                        showToast('Connected to shared GitHub Raffle!', 'sparkles');
-                    }
-                } else if (hash && hash.startsWith('#data=')) {
-                    // Legacy offline snapshot link fallback
-                    const encoded = hash.slice(6);
-                    const decodedJson = decodeURIComponent(atob(encoded));
-                    const parsed = JSON.parse(decodedJson);
-                    if (parsed && Array.isArray(parsed.participants)) {
-                        appState.participants = parsed.participants;
-                        appState.assignments = parsed.assignments || {};
-                        appState.adminPin = parsed.adminPin || "";
-                        saveLocalCache();
-                        history.replaceState(null, '', window.location.pathname + window.location.search);
-                        showToast('Loaded shared raffle snapshot!', 'sparkles');
+                        showToast('Connected via Magic Link! Syncing raffle...', 'success');
                     }
                 }
+            } catch (e) {
+                console.error('Magic link parse error:', e);
+            }
 
-                // 3. If GitHub is configured, pull the latest shared JSON immediately
-                if (isGitHubConfigured()) {
-                    await fetchFromGitHub(false);
-                } else {
-                    updateSyncBadge('local');
-                }
-            } catch (err) {
-                console.error('Error initializing state:', err);
+            // 4. Fetch latest data from GitHub if configured
+            if (isGitHubConfigured()) {
+                await fetchGitHubJson(false);
+            } else {
+                setSyncIndicator('offline');
             }
         }
 
-        async function manualRefreshFromGitHub() {
+        async function manualSyncRefresh() {
             if (!isGitHubConfigured() || uiState.isSpinning) return;
-            const ok = await fetchFromGitHub(false);
+            const ok = await fetchGitHubJson(false);
             if (ok) {
-                if (uiState.activeTab === 'raffle') {
-                    renderRaffleSection();
-                } else {
-                    renderAdminSection();
-                }
-                showToast('Synced latest raffle data from GitHub!', 'check-circle-2');
+                if (uiState.activeTab === 'raffle') renderRaffleView();
+                else renderAdminView();
+                showToast('Synced latest data from GitHub!', 'success');
             }
         }
-<!-- ... existing code ... -->
+
         /* ==========================================================================
-           TAB NAVIGATION & UI UPDATES
+           4. DEADLOCK-FREE SECRET SANTA ASSIGNMENT ALGORITHM
+           ========================================================================== */
+        // Verifies if remaining unassigned givers can still form a valid derangement
+        // with remaining unclaimed recipients (prevents the final person from getting stuck).
+        function canCompleteValidDerangement(remainingGivers, availableRecipients) {
+            if (remainingGivers.length === 0) return true;
+            if (remainingGivers.length !== availableRecipients.length) return false;
+
+            // Backtracking matching check (fast & exact for group sizes up to hundreds)
+            const used = new Array(availableRecipients.length).fill(false);
+
+            // Sort givers by fewest valid options first (MRV heuristic) for instant pruning
+            const sortedGivers = [...remainingGivers].sort((a, b) => {
+                const countA = availableRecipients.filter(r => r !== a).length;
+                const countB = availableRecipients.filter(r => r !== b).length;
+                return countA - countB;
+            });
+
+            function backtrack(idx) {
+                if (idx === sortedGivers.length) return true;
+                const giver = sortedGivers[idx];
+                for (let i = 0; i < availableRecipients.length; i++) {
+                    if (!used[i] && availableRecipients[i] !== giver) {
+                        used[i] = true;
+                        if (backtrack(idx + 1)) return true;
+                        used[i] = false;
+                    }
+                }
+                return false;
+            }
+
+            return backtrack(0);
+        }
+
+        function getValidRecipientsFor(giver) {
+            const claimedSet = new Set(Object.values(raffleData.assignments).map(a => a.recipient));
+            const unclaimed = raffleData.participants.filter(p => !claimedSet.has(p));
+            const candidates = unclaimed.filter(p => p !== giver);
+
+            const otherUnassignedGivers = raffleData.participants.filter(
+                p => p !== giver && !Object.prototype.hasOwnProperty.call(raffleData.assignments, p)
+            );
+
+            return candidates.filter(candidate => {
+                const nextAvailable = unclaimed.filter(p => p !== candidate);
+                return canCompleteValidDerangement(otherUnassignedGivers, nextAvailable);
+            });
+        }
+
+        /* ==========================================================================
+           5. WEB AUDIO API SOUND EFFECTS & CONFETTI
+           ========================================================================== */
+        let audioCtx = null;
+
+        function ensureAudio() {
+            if (!audioCtx && (window.AudioContext || window.webkitAudioContext)) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function toggleSound() {
+            uiState.soundEnabled = !uiState.soundEnabled;
+            document.getElementById('soundOnIcon').classList.toggle('hidden', !uiState.soundEnabled);
+            document.getElementById('soundOffIcon').classList.toggle('hidden', uiState.soundEnabled);
+            document.getElementById('soundBtnLabel').textContent = uiState.soundEnabled ? 'Sound On' : 'Muted';
+        }
+
+        function playTickSound() {
+            if (!uiState.soundEnabled) return;
+            try {
+                ensureAudio();
+                if (!audioCtx) return;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(680, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(220, audioCtx.currentTime + 0.035);
+                gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.035);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.04);
+            } catch (e) {}
+        }
+
+        function playCelebrationSound() {
+            if (!uiState.soundEnabled) return;
+            try {
+                ensureAudio();
+                if (!audioCtx) return;
+                const notes = [523.25, 659.25, 783.99, 1046.50]; // C5, E5, G5, C6
+                notes.forEach((freq, idx) => {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'sine';
+                    const start = audioCtx.currentTime + idx * 0.1;
+                    osc.frequency.setValueAtTime(freq, start);
+                    gain.gain.setValueAtTime(0.12, start);
+                    gain.gain.exponentialRampToValueAtTime(0.001, start + 0.45);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(start);
+                    osc.stop(start + 0.46);
+                });
+            } catch (e) {}
+        }
+
+        function fireConfetti() {
+            const canvas = document.getElementById('confettiCanvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+
+            const colors = ['#be123c', '#059669', '#f59e0b', '#fbbf24', '#e11d48', '#10b981'];
+            const pieces = Array.from({ length: 90 }, () => ({
+                x: Math.random() * canvas.width,
+                y: -20 - Math.random() * canvas.height * 0.4,
+                w: 8 + Math.random() * 6,
+                h: 5 + Math.random() * 6,
+                color: colors[Math.floor(Math.random() * colors.length)],
+                vy: 2.5 + Math.random() * 4,
+                vx: (Math.random() - 0.5) * 3,
+                rot: Math.random() * 360,
+                vRot: (Math.random() - 0.5) * 10
+            }));
+
+            let frame = 0;
+            function animate() {
+                frame++;
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                let active = 0;
+                pieces.forEach(p => {
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.rot += p.vRot;
+                    if (p.y < canvas.height + 30) active++;
+                    ctx.save();
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate((p.rot * Math.PI) / 180);
+                    ctx.fillStyle = p.color;
+                    ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+                    ctx.restore();
+                });
+                if (active > 0 && frame < 220) {
+                    requestAnimationFrame(animate);
+                } else {
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                }
+            }
+            requestAnimationFrame(animate);
+        }
+
+        /* ==========================================================================
+           6. TAB SWITCHING & RAFFLE WHEEL CANVAS RENDERER
            ========================================================================== */
         async function switchTab(tab) {
             if (uiState.isSpinning) return;
             uiState.activeTab = tab;
 
-            const tabRaffle = document.getElementById('tabRaffle');
-            const tabAdmin = document.getElementById('tabAdmin');
+            const tabRaffleBtn = document.getElementById('tabRaffleBtn');
+            const tabAdminBtn = document.getElementById('tabAdminBtn');
             const sectionRaffle = document.getElementById('sectionRaffle');
             const sectionAdmin = document.getElementById('sectionAdmin');
 
             if (tab === 'raffle') {
-                tabRaffle.className = "flex-1 sm:flex-initial flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold transition-all duration-200 bg-gradient-to-r from-crimson-600 to-crimson-700 text-white shadow-md";
-                tabAdmin.className = "flex-1 sm:flex-initial flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold transition-all duration-200 text-emerald-200/80 hover:text-white";
+                tabRaffleBtn.className = 'flex-1 sm:flex-initial flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl text-sm font-bold transition-all bg-white text-crimson-700 shadow-sm';
+                tabAdminBtn.className = 'flex-1 sm:flex-initial flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl text-sm font-bold transition-all text-slate-600 hover:text-slate-900';
                 sectionRaffle.classList.remove('hidden');
                 sectionAdmin.classList.add('hidden');
-                if (isGitHubConfigured()) {
-                    await fetchFromGitHub(true);
-                }
-                renderRaffleSection();
+                if (isGitHubConfigured()) await fetchGitHubJson(true);
+                renderRaffleView();
             } else {
-                tabAdmin.className = "flex-1 sm:flex-initial flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold transition-all duration-200 bg-gradient-to-r from-crimson-600 to-crimson-700 text-white shadow-md";
-                tabRaffle.className = "flex-1 sm:flex-initial flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold transition-all duration-200 text-emerald-200/80 hover:text-white";
+                tabAdminBtn.className = 'flex-1 sm:flex-initial flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl text-sm font-bold transition-all bg-white text-crimson-700 shadow-sm';
+                tabRaffleBtn.className = 'flex-1 sm:flex-initial flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl text-sm font-bold transition-all text-slate-600 hover:text-slate-900';
                 sectionAdmin.classList.remove('hidden');
                 sectionRaffle.classList.add('hidden');
-                if (isGitHubConfigured()) {
-                    await fetchFromGitHub(true);
-                }
-                renderAdminSection();
+                if (isGitHubConfigured()) await fetchGitHubJson(true);
+                renderAdminView();
             }
         }
-<!-- ... existing code ... -->
-        async function startSpin() {
+
+        const SLICE_PALETTE = [
+            { bg: '#be123c', text: '#ffffff' }, // Festive Crimson
+            { bg: '#047857', text: '#ffffff' }, // Evergreen
+            { bg: '#d97706', text: '#ffffff' }, // Warm Gold
+            { bg: '#1e293b', text: '#ffffff' }, // Deep Slate
+            { bg: '#e11d48', text: '#ffffff' }, // Rose Crimson
+            { bg: '#059669', text: '#ffffff' }, // Emerald
+        ];
+
+        function drawRaffleWheel() {
+            const canvas = document.getElementById('wheelCanvas');
+            if (!canvas) return;
+            const rect = canvas.getBoundingClientRect();
+            const dpr = window.devicePixelRatio || 1;
+            const size = Math.max(260, Math.floor(rect.width || 380));
+
+            if (canvas.width !== size * dpr || canvas.height !== size * dpr) {
+                canvas.width = size * dpr;
+                canvas.height = size * dpr;
+            }
+
+            const ctx = canvas.getContext('2d');
+            ctx.save();
+            ctx.scale(dpr, dpr);
+
+            const cx = size / 2;
+            const cy = size / 2;
+            const radius = cx - 4;
+            ctx.clearRect(0, 0, size, size);
+
+            const slices = uiState.wheelSlices.length > 0
+                ? uiState.wheelSlices
+                : (raffleData.participants.length > 0 ? raffleData.participants : ['Add Names', 'In Admin', 'To Start']);
+
+            const count = slices.length;
+            const arc = (2 * Math.PI) / count;
+
+            for (let i = 0; i < count; i++) {
+                const startAngle = uiState.wheelAngle + i * arc;
+                const endAngle = startAngle + arc;
+                const theme = SLICE_PALETTE[i % SLICE_PALETTE.length];
+
+                // Draw Slice
+                ctx.beginPath();
+                ctx.moveTo(cx, cy);
+                ctx.arc(cx, cy, radius, startAngle, endAngle);
+                ctx.closePath();
+                ctx.fillStyle = theme.bg;
+                ctx.fill();
+                ctx.lineWidth = 2;
+                ctx.strokeStyle = '#ffffff';
+                ctx.stroke();
+
+                // Draw Participant Name along radius
+                ctx.save();
+                ctx.translate(cx, cy);
+                ctx.rotate(startAngle + arc / 2);
+                ctx.textAlign = 'right';
+                ctx.textBaseline = 'middle';
+                ctx.fillStyle = theme.text;
+
+                const fontSize = count > 14 ? 11 : count > 9 ? 13 : 15;
+                ctx.font = `700 ${fontSize}px "Plus Jakarta Sans", sans-serif`;
+
+                let label = slices[i];
+                if (label.length > 15) label = label.slice(0, 14) + '…';
+                ctx.fillText(label, radius - 18, 0);
+                ctx.restore();
+            }
+
+            // Center Hub Medallion
+            ctx.beginPath();
+            ctx.arc(cx, cy, 26, 0, 2 * Math.PI);
+            ctx.fillStyle = '#ffffff';
+            ctx.fill();
+            ctx.lineWidth = 4;
+            ctx.strokeStyle = '#f59e0b';
+            ctx.stroke();
+
+            ctx.fillStyle = '#be123c';
+            ctx.font = '800 12px "Playfair Display", serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('★', cx, cy + 1);
+
+            ctx.restore();
+        }
+
+        function renderRaffleView() {
+            const emptyState = document.getElementById('raffleEmptyState');
+            const workspace = document.getElementById('raffleActiveWorkspace');
+
+            if (raffleData.participants.length < 3) {
+                emptyState.classList.remove('hidden');
+                workspace.classList.add('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            workspace.classList.remove('hidden');
+
+            // Populate Dropdown
+            const select = document.getElementById('participantSelect');
+            const prevVal = uiState.selectedUser;
+            select.innerHTML = '<option value="">-- Choose your name --</option>';
+
+            raffleData.participants.forEach(name => {
+                const opt = document.createElement('option');
+                opt.value = name;
+                const hasDrawn = Object.prototype.hasOwnProperty.call(raffleData.assignments, name);
+                opt.textContent = hasDrawn ? `${name} (✓ Already Drawn)` : name;
+                select.appendChild(opt);
+            });
+
+            if (prevVal && raffleData.participants.includes(prevVal)) {
+                select.value = prevVal;
+            } else {
+                uiState.selectedUser = '';
+                select.value = '';
+            }
+
+            // Update Progress Bar
+            const total = raffleData.participants.length;
+            const drawnCount = Object.keys(raffleData.assignments).filter(g => raffleData.participants.includes(g)).length;
+            const pct = total > 0 ? Math.round((drawnCount / total) * 100) : 0;
+            document.getElementById('raffleProgressLabel').textContent = `${drawnCount} / ${total} Drawn`;
+            document.getElementById('raffleProgressBar').style.width = `${pct}%`;
+
+            updateSelectedUserPanel();
+        }
+
+        async function handleUserSelection() {
+            const select = document.getElementById('participantSelect');
+            uiState.selectedUser = select.value;
+            uiState.matchHiddenInCard = false;
+
+            // Refresh from GitHub when a user picks their name so status is always fresh
+            if (uiState.selectedUser && isGitHubConfigured()) {
+                await fetchGitHubJson(true);
+                // Re-sync dropdown labels in case someone else just spun
+                const current = uiState.selectedUser;
+                Array.from(select.options).forEach(opt => {
+                    if (opt.value) {
+                        const done = Object.prototype.hasOwnProperty.call(raffleData.assignments, opt.value);
+                        opt.textContent = done ? `${opt.value} (✓ Already Drawn)` : opt.value;
+                    }
+                });
+                select.value = current;
+            }
+
+            updateSelectedUserPanel();
+        }
+
+        function updateSelectedUserPanel() {
+            const user = uiState.selectedUser;
+            const drawnCard = document.getElementById('alreadyDrawnCard');
+            const spinBtn = document.getElementById('spinWheelBtn');
+            const spinBtnText = document.getElementById('spinWheelBtnText');
+            const wheelHeading = document.getElementById('wheelHeading');
+            const wheelSubheading = document.getElementById('wheelSubheading');
+
+            if (!user) {
+                uiState.wheelSlices = [...raffleData.participants];
+                drawnCard.classList.add('hidden');
+                spinBtn.disabled = true;
+                spinBtnText.textContent = 'Select Your Name First';
+                wheelHeading.textContent = 'Select your name to load the wheel';
+                wheelSubheading.textContent = 'All other participants appear on the wheel so previous picks remain secret.';
+                drawRaffleWheel();
+                return;
+            }
+
+            // Wheel ALWAYS displays all other participants (never revealing who has already been claimed)
+            uiState.wheelSlices = raffleData.participants.filter(p => p !== user);
+            drawRaffleWheel();
+
+            const existingDraw = raffleData.assignments[user];
+            if (existingDraw && existingDraw.recipient) {
+                // User already spun: show their saved match & disable spinning again
+                drawnCard.classList.remove('hidden');
+                const matchNameEl = document.getElementById('revealedMatchName');
+                matchNameEl.textContent = uiState.matchHiddenInCard ? '••••••••' : existingDraw.recipient;
+                document.getElementById('toggleMatchBtnText').textContent = uiState.matchHiddenInCard ? 'Show Name' : 'Hide Name';
+
+                const tsEl = document.getElementById('drawnTimestampText');
+                if (existingDraw.drawnAt) {
+                    const d = new Date(existingDraw.drawnAt);
+                    tsEl.textContent = `Drawn on ${d.toLocaleDateString()} at ${d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
+                } else {
+                    tsEl.textContent = 'Saved in raffle records';
+                }
+
+                spinBtn.disabled = true;
+                spinBtnText.textContent = 'You Have Already Drawn';
+                wheelHeading.textContent = `Hi ${user}, your draw is complete!`;
+                wheelSubheading.textContent = 'Your Secret Santa match is shown on the left.';
+            } else {
+                // User hasn't spun yet
+                drawnCard.classList.add('hidden');
+                spinBtn.disabled = false;
+                spinBtnText.textContent = `Spin the Wheel as ${user}!`;
+                wheelHeading.textContent = `Ready, ${user}? Spin to reveal your match!`;
+                wheelSubheading.textContent = `Showing all ${uiState.wheelSlices.length} other participants on the wheel.`;
+            }
+        }
+
+        function toggleMatchVisibility() {
+            uiState.matchHiddenInCard = !uiState.matchHiddenInCard;
+            updateSelectedUserPanel();
+        }
+
+        /* ==========================================================================
+           7. SPIN EXECUTION WITH ATOMIC GITHUB FETCH & 409 CONFLICT RETRY
+           ========================================================================== */
+        async function executeRaffleSpin() {
             if (uiState.isSpinning || !uiState.selectedUser) return;
             const giver = uiState.selectedUser;
 
             uiState.isSpinning = true;
-            document.getElementById('userSelect').disabled = true;
-            const spinBtn = document.getElementById('spinBtn');
-            spinBtn.disabled = true;
-            document.getElementById('spinBtnText').textContent = isGitHubConfigured() ? 'Syncing with GitHub...' : 'Preparing Wheel...';
-            document.getElementById('spinBtnIcon').classList.add('animate-spin');
+            const selectEl = document.getElementById('participantSelect');
+            const spinBtn = document.getElementById('spinWheelBtn');
+            const spinBtnText = document.getElementById('spinWheelBtnText');
+            const spinIcon = document.getElementById('spinWheelIcon');
 
-            // 1. Fetch latest JSON from GitHub before spinning to ensure up-to-date assignments & SHA
+            selectEl.disabled = true;
+            spinBtn.disabled = true;
+            spinIcon.classList.add('animate-spin');
+            spinBtnText.textContent = isGitHubConfigured() ? 'Syncing Latest State...' : 'Preparing Wheel...';
+
+            // 1. Always fetch the freshest JSON + SHA from GitHub before choosing a recipient
             if (isGitHubConfigured()) {
-                const fetched = await fetchFromGitHub(true);
+                const fetched = await fetchGitHubJson(true);
                 if (!fetched) {
                     uiState.isSpinning = false;
-                    document.getElementById('userSelect').disabled = false;
+                    selectEl.disabled = false;
                     spinBtn.disabled = false;
-                    document.getElementById('spinBtnText').textContent = 'Spin the Wheel!';
-                    document.getElementById('spinBtnIcon').classList.remove('animate-spin');
-                    showToast('Could not connect to GitHub. Check your internet or token.', 'alert-triangle');
+                    spinIcon.classList.remove('animate-spin');
+                    spinBtnText.textContent = `Spin the Wheel as ${giver}!`;
+                    showToast('Cannot connect to GitHub. Check your internet or token.', 'error');
                     return;
                 }
             }
 
-            // 2. Check if this participant already spun on another phone/device
-            if (Object.prototype.hasOwnProperty.call(appState.assignments, giver)) {
+            // 2. Check if this user already spun on another device in the meantime
+            if (Object.prototype.hasOwnProperty.call(raffleData.assignments, giver)) {
                 uiState.isSpinning = false;
-                document.getElementById('userSelect').disabled = false;
-                document.getElementById('spinBtnIcon').classList.remove('animate-spin');
-                renderRaffleSection();
-                showToast('You already drew on another device! Showing your saved match.', 'info');
-                openRevealModal(giver, appState.assignments[giver]);
+                selectEl.disabled = false;
+                spinIcon.classList.remove('animate-spin');
+                renderRaffleView();
+                showToast('You already spun on another device! Showing your saved match.', 'info');
+                openWinnerModal(giver, raffleData.assignments[giver].recipient);
                 return;
             }
 
-            // 3. Pick a valid secret recipient behind the scenes using latest assignments
-            const validRecipients = getValidRecipientsFor(giver);
-            if (validRecipients.length === 0) {
+            // 3. Pick a deadlock-free recipient from remaining valid pool
+            const validPool = getValidRecipientsFor(giver);
+            if (validPool.length === 0) {
                 uiState.isSpinning = false;
-                document.getElementById('userSelect').disabled = false;
+                selectEl.disabled = false;
                 spinBtn.disabled = false;
-                document.getElementById('spinBtnText').textContent = 'Spin the Wheel!';
-                document.getElementById('spinBtnIcon').classList.remove('animate-spin');
-                showToast('No valid recipients left. Check Admin settings.', 'alert-triangle');
+                spinIcon.classList.remove('animate-spin');
+                spinBtnText.textContent = `Spin the Wheel as ${giver}!`;
+                showToast('No valid recipients remaining. Ask Admin to check participant list.', 'error');
                 return;
             }
 
-            let chosenRecipient = validRecipients[Math.floor(Math.random() * validRecipients.length)];
-            const targetIndex = uiState.wheelSlices.indexOf(chosenRecipient);
+            let chosenRecipient = validPool[Math.floor(Math.random() * validPool.length)];
+            const targetSliceIndex = uiState.wheelSlices.indexOf(chosenRecipient);
 
-            if (targetIndex === -1) {
+            if (targetSliceIndex === -1) {
                 uiState.isSpinning = false;
-                document.getElementById('userSelect').disabled = false;
+                selectEl.disabled = false;
                 spinBtn.disabled = false;
-                document.getElementById('spinBtnText').textContent = 'Spin the Wheel!';
-                document.getElementById('spinBtnIcon').classList.remove('animate-spin');
-                showToast('Error aligning wheel slice.', 'alert-triangle');
+                spinIcon.classList.remove('animate-spin');
+                spinBtnText.textContent = `Spin the Wheel as ${giver}!`;
+                showToast('Wheel slice alignment error. Please refresh.', 'error');
                 return;
             }
 
-            document.getElementById('spinBtnText').textContent = 'Spinning...';
-            ensureAudioContext();
+            spinBtnText.textContent = 'Spinning...';
+            ensureAudio();
 
-            // Calculate exact target angle so `targetIndex` lands squarely under the top pointer (-PI/2)
-            const count = uiState.wheelSlices.length;
-            const arc = (2 * Math.PI) / count;
-            // Random slight offset within the slice (between 20% and 80% of slice width) so it feels organic
-            const sliceOffset = (0.2 + Math.random() * 0.6) * arc;
-            const desiredFinalMod = ((-Math.PI / 2) - (targetIndex * arc + sliceOffset)) % (2 * Math.PI);
-            const normalizedTarget = (desiredFinalMod + 2 * Math.PI) % (2 * Math.PI);
+            // Compute exact target rotation so `targetSliceIndex` stops directly under top pointer (-PI/2)
+            const sliceCount = uiState.wheelSlices.length;
+            const arc = (2 * Math.PI) / sliceCount;
+            const randomIntraSliceOffset = (0.25 + Math.random() * 0.5) * arc;
+            const desiredMod = ((-Math.PI / 2) - (targetSliceIndex * arc + randomIntraSliceOffset)) % (2 * Math.PI);
+            const normalizedTarget = (desiredMod + 2 * Math.PI) % (2 * Math.PI);
 
             const currentMod = ((uiState.wheelAngle % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
             let delta = normalizedTarget - currentMod;
             if (delta < 0) delta += 2 * Math.PI;
 
-            const extraSpins = (6 + Math.floor(Math.random() * 3)) * 2 * Math.PI;
+            const fullSpins = (6 + Math.floor(Math.random() * 3)) * 2 * Math.PI;
             const startAngle = uiState.wheelAngle;
-            const totalRotation = extraSpins + delta;
-            const duration = 4600; // 4.6 seconds smooth spin
+            const totalRotation = fullSpins + delta;
+            const durationMs = 4500;
             const startTime = performance.now();
+            let lastTickSlice = -1;
 
-            let lastSlicePassed = -1;
+            async function commitResultAndReveal() {
+                spinBtnText.textContent = isGitHubConfigured() ? 'Saving to GitHub...' : 'Saving Match...';
 
-            async function finishSpinAndCommit() {
-                document.getElementById('spinBtnText').textContent = isGitHubConfigured() ? 'Saving to GitHub...' : 'Saving...';
-
-                // Attempt to commit assignment to GitHub (with automatic 409 conflict retry loop)
-                let savedSuccessfully = false;
-                let attempts = 0;
-
-                while (!savedSuccessfully && attempts < 4) {
-                    attempts++;
-
-                    // Ensure our chosenRecipient is still valid given current appState
-                    if (Object.prototype.hasOwnProperty.call(appState.assignments, giver)) {
-                        chosenRecipient = appState.assignments[giver];
-                        savedSuccessfully = true;
+                let committed = false;
+                for (let attempt = 1; attempt <= 3; attempt++) {
+                    // Verify giver hasn't been assigned during concurrent spin
+                    if (Object.prototype.hasOwnProperty.call(raffleData.assignments, giver)) {
+                        chosenRecipient = raffleData.assignments[giver].recipient;
+                        committed = true;
                         break;
                     }
 
-                    const currentValid = getValidRecipientsFor(giver);
-                    if (!currentValid.includes(chosenRecipient)) {
-                        if (currentValid.length === 0) break;
-                        chosenRecipient = currentValid[Math.floor(Math.random() * currentValid.length)];
+                    // Ensure chosenRecipient wasn't just claimed by a concurrent spinner
+                    const freshValid = getValidRecipientsFor(giver);
+                    if (!freshValid.includes(chosenRecipient)) {
+                        if (freshValid.length === 0) break;
+                        chosenRecipient = freshValid[Math.floor(Math.random() * freshValid.length)];
                     }
 
-                    appState.assignments[giver] = chosenRecipient;
-                    const pushRes = await pushToGitHub(`Secret Santa draw recorded for ${giver}`);
+                    raffleData.assignments[giver] = {
+                        recipient: chosenRecipient,
+                        drawnAt: new Date().toISOString()
+                    };
 
-                    if (pushRes.ok) {
-                        savedSuccessfully = true;
-                    } else if (pushRes.conflict) {
-                        // Another device committed right before us; re-fetch latest JSON and retry
-                        await fetchFromGitHub(true);
+                    const res = await pushGitHubJson(`Secret Santa draw completed by ${giver}`);
+                    if (res.ok) {
+                        committed = true;
+                        break;
+                    } else if (res.conflict) {
+                        // Another device committed right before us: fetch latest SHA & assignments and retry
+                        delete raffleData.assignments[giver];
+                        await fetchGitHubJson(true);
                     } else {
-                        // Non-conflict error (e.g., network/auth): rollback local optimistic write
-                        delete appState.assignments[giver];
-                        saveLocalCache();
+                        delete raffleData.assignments[giver];
+                        saveToLocalCache();
                         break;
                     }
                 }
 
                 uiState.isSpinning = false;
-                document.getElementById('userSelect').disabled = false;
-                document.getElementById('spinBtnIcon').classList.remove('animate-spin');
+                selectEl.disabled = false;
+                spinIcon.classList.remove('animate-spin');
 
-                if (savedSuccessfully) {
-                    playWinChime();
-                    launchConfetti();
-                    openRevealModal(giver, chosenRecipient);
+                if (committed) {
+                    playCelebrationSound();
+                    fireConfetti();
+                    openWinnerModal(giver, chosenRecipient);
                 }
-                renderRaffleSection();
+                renderRaffleView();
             }
 
-            function animateSpin(now) {
+            function stepWheelAnimation(now) {
                 const elapsed = now - startTime;
-                const progress = Math.min(elapsed / duration, 1);
-
-                // Quintic ease-out for realistic deceleration
+                const progress = Math.min(elapsed / durationMs, 1);
+                // Smooth quintic ease-out
                 const easeOut = 1 - Math.pow(1 - progress, 5);
                 uiState.wheelAngle = startAngle + totalRotation * easeOut;
 
-                // Determine which slice is currently under the top pointer for tick audio
+                // Tick audio when crossing slice boundaries
                 const pointerAngle = ((-Math.PI / 2 - uiState.wheelAngle) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI);
-                const currentSlice = Math.floor(pointerAngle / arc);
-                if (currentSlice !== lastSlicePassed) {
-                    lastSlicePassed = currentSlice;
+                const activeSlice = Math.floor(pointerAngle / arc);
+                if (activeSlice !== lastTickSlice) {
+                    lastTickSlice = activeSlice;
                     playTickSound();
                 }
 
-                resizeAndDrawWheel();
+                drawRaffleWheel();
 
                 if (progress < 1) {
-                    requestAnimationFrame(animateSpin);
+                    requestAnimationFrame(stepWheelAnimation);
                 } else {
-                    finishSpinAndCommit();
+                    commitResultAndReveal();
                 }
             }
 
-            requestAnimationFrame(animateSpin);
-        }
-<!-- ... existing code ... -->
-            // Update PIN UI status
-            const pinStatusText = document.getElementById('pinStatusText');
-            const clearPinBtn = document.getElementById('clearPinBtn');
-            if (appState.adminPin) {
-                pinStatusText.textContent = `Protected with PIN (${'*'.repeat(appState.adminPin.length)})`;
-                clearPinBtn.classList.remove('hidden');
-            } else {
-                pinStatusText.textContent = 'Currently unlocked for anyone';
-                clearPinBtn.classList.add('hidden');
-            }
-
-            // Populate GitHub Cloud Sync inputs
-            document.getElementById('ghOwnerInput').value = ghConfig.owner || '';
-            document.getElementById('ghRepoInput').value = ghConfig.repo || '';
-            document.getElementById('ghPathInput').value = ghConfig.path || 'secret-santa-data.json';
-            document.getElementById('ghBranchInput').value = ghConfig.branch || 'main';
-            document.getElementById('ghTokenInput').value = ghConfig.token || '';
-
-            const disconnectBtn = document.getElementById('disconnectGhBtn');
-            if (isGitHubConfigured()) {
-                disconnectBtn.classList.remove('hidden');
-            } else {
-                disconnectBtn.classList.add('hidden');
-            }
-            updateSyncBadge(uiState.syncStatus);
-
-            // Render Roster Table
-<!-- ... existing code ... -->
-        async function addSingleParticipant() {
-            const input = document.getElementById('singleNameInput');
-            const raw = input.value.trim();
-            if (!raw) return;
-
-            input.value = '';
-            const added = await addNamesList([raw]);
-            if (added > 0) {
-                showToast(`Added ${raw}!`, 'user-plus');
-            }
+            requestAnimationFrame(stepWheelAnimation);
         }
 
-        async function addBulkParticipants() {
-            const textarea = document.getElementById('bulkNamesInput');
-            const raw = textarea.value;
-            if (!raw.trim()) return;
-
-            const names = raw.split(/[\n,]+/).map(s => s.trim()).filter(Boolean);
-            textarea.value = '';
-            const added = await addNamesList(names);
-            if (added > 0) {
-                showToast(`Added ${added} participant${added > 1 ? 's' : ''}!`, 'users');
-            }
+        function openWinnerModal(giver, recipient) {
+            document.getElementById('modalGiverName').textContent = giver;
+            document.getElementById('modalRecipientName').textContent = recipient;
+            document.getElementById('winnerRevealModal').classList.remove('hidden');
         }
 
-        async function addNamesList(names) {
-            let addedCount = 0;
-
-            await mutateAndSync(() => {
-                addedCount = 0;
-                const existingLower = new Set(appState.participants.map(p => p.toLowerCase()));
-                names.forEach(name => {
-                    const clean = name.replace(/\s+/g, ' ').trim();
-                    if (!clean) return;
-                    if (existingLower.has(clean.toLowerCase())) {
-                        showToast(`"${clean}" is already in the list.`, 'info');
-                        return;
-                    }
-                    appState.participants.push(clean);
-                    existingLower.add(clean.toLowerCase());
-                    addedCount++;
-                });
-            }, `Add ${names.length} participant(s) to Secret Santa`);
-
-            renderAdminSection();
-            return addedCount;
+        function closeWinnerModal() {
+            document.getElementById('winnerRevealModal').classList.add('hidden');
         }
 
-        async function removeParticipant(name) {
-            await mutateAndSync(() => {
-                appState.participants = appState.participants.filter(p => p !== name);
-                delete appState.assignments[name];
-                for (const [giver, recipient] of Object.entries(appState.assignments)) {
-                    if (recipient === name) {
-                        delete appState.assignments[giver];
-                    }
-                }
-            }, `Remove participant ${name}`);
-
-            if (uiState.selectedUser === name) {
-                uiState.selectedUser = '';
-            }
-            renderAdminSection();
-            showToast(`Removed ${name}`, 'trash-2');
-        }
-<!-- ... existing code ... -->
         /* ==========================================================================
-           ADMIN PIN PROTECTION
+           8. ADMIN SECTION LOGIC (GITHUB CONFIG, PARTICIPANTS, PIN, RESETS)
            ========================================================================== */
-        async function saveAdminPin() {
-            const val = document.getElementById('setPinInput').value.trim();
-            if (!val) {
-                showToast('Enter a PIN first.', 'info');
+        function renderAdminView() {
+            const lockBox = document.getElementById('adminPinLockBox');
+            const unlockedContent = document.getElementById('adminUnlockedContent');
+
+            if (raffleData.adminPin && !uiState.adminUnlocked) {
+                lockBox.classList.remove('hidden');
+                unlockedContent.classList.add('hidden');
                 return;
             }
-            document.getElementById('setPinInput').value = '';
-            uiState.adminUnlocked = true;
-            await mutateAndSync(() => {
-                appState.adminPin = val;
-            }, 'Set Admin PIN');
-            renderAdminSection();
-            showToast('Admin PIN saved!', 'lock');
+
+            lockBox.classList.add('hidden');
+            unlockedContent.classList.remove('hidden');
+
+            // Populate GitHub Sync fields
+            document.getElementById('cfgOwnerInput').value = ghConfig.owner || '';
+            document.getElementById('cfgRepoInput').value = ghConfig.repo || '';
+            document.getElementById('cfgBranchInput').value = ghConfig.branch || 'main';
+            document.getElementById('cfgPathInput').value = ghConfig.path || 'data/secret-santa.json';
+            document.getElementById('cfgTokenInput').value = ghConfig.token || '';
+            setSyncIndicator(uiState.syncState);
+
+            // Populate PIN status
+            const pinBadge = document.getElementById('pinBadgeStatus');
+            const removePinBtn = document.getElementById('removePinBtn');
+            if (raffleData.adminPin) {
+                pinBadge.textContent = `Locked (${'•'.repeat(raffleData.adminPin.length)})`;
+                pinBadge.className = 'text-[11px] font-bold text-crimson-600';
+                removePinBtn.classList.remove('hidden');
+            } else {
+                pinBadge.textContent = 'Unlocked';
+                pinBadge.className = 'text-[11px] font-semibold text-slate-500';
+                removePinBtn.classList.add('hidden');
+            }
+
+            // Render Live Draw Tracker Table
+            document.getElementById('participantCountLabel').textContent = raffleData.participants.length;
+            const tbody = document.getElementById('participantsTableBody');
+            tbody.innerHTML = '';
+
+            if (raffleData.participants.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="4" class="py-8 px-4 text-center text-xs text-slate-400">
+                            No participants added yet. Add names above to get started!
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            raffleData.participants.forEach(name => {
+                const draw = raffleData.assignments[name];
+                const hasDrawn = Boolean(draw && draw.recipient);
+
+                let statusHtml = `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200 text-xs font-bold">Pending</span>`;
+                if (hasDrawn) {
+                    const timeStr = draw.drawnAt
+                        ? new Date(draw.drawnAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+                        : '';
+                    statusHtml = `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-evergreen-50 text-evergreen-700 border border-evergreen-200 text-xs font-bold">✓ Completed ${timeStr ? `(${timeStr})` : ''}</span>`;
+                }
+
+                let recipientHtml = `<span class="text-xs text-slate-400 italic">Not drawn yet</span>`;
+                if (hasDrawn) {
+                    recipientHtml = uiState.adminSpoilersVisible
+                        ? `<span class="font-bold text-crimson-700">${escapeHtml(draw.recipient)}</span>`
+                        : `<span class="px-2.5 py-1 rounded-md bg-slate-100 text-slate-500 text-xs font-mono">Hidden (Spoiler-Safe)</span>`;
+                }
+
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-slate-50/80 transition-colors';
+                tr.innerHTML = `
+                    <td class="py-3.5 px-4 font-bold text-slate-800">${escapeHtml(name)}</td>
+                    <td class="py-3.5 px-4">${statusHtml}</td>
+                    <td class="py-3.5 px-4">${recipientHtml}</td>
+                    <td class="py-3.5 px-4 text-right">
+                        <button onclick="promptRemoveParticipant('${escapeAttr(name)}')" class="text-xs font-bold text-slate-400 hover:text-red-600 px-2.5 py-1 rounded-lg hover:bg-red-50 transition-colors">
+                            Remove
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
         }
 
-        async function clearAdminPin() {
-            uiState.adminUnlocked = false;
-            await mutateAndSync(() => {
-                appState.adminPin = '';
-            }, 'Clear Admin PIN');
-            renderAdminSection();
-            showToast('Admin PIN removed.', 'unlock');
+        function verifyAdminPin() {
+            const entered = document.getElementById('unlockPinInput').value.trim();
+            if (entered === raffleData.adminPin) {
+                uiState.adminUnlocked = true;
+                document.getElementById('unlockPinInput').value = '';
+                renderAdminView();
+                showToast('Admin panel unlocked!', 'success');
+            } else {
+                showToast('Incorrect PIN. Try again.', 'error');
+            }
         }
-<!-- ... existing code ... -->
-        async function executeReset() {
-            const resetType = uiState.pendingResetType;
+
+        async function handleSaveAdminPin() {
+            const val = document.getElementById('newAdminPinInput').value.trim();
+            if (!val) {
+                showToast('Please enter a PIN first.', 'info');
+                return;
+            }
+            document.getElementById('newAdminPinInput').value = '';
+            uiState.adminUnlocked = true;
+            await mutateAndSyncAdmin(() => {
+                raffleData.adminPin = val;
+            }, 'Set Admin PIN');
+            renderAdminView();
+            showToast('Admin PIN saved & synced!', 'success');
+        }
+
+        async function handleRemoveAdminPin() {
+            uiState.adminUnlocked = false;
+            await mutateAndSyncAdmin(() => {
+                raffleData.adminPin = '';
+            }, 'Remove Admin PIN');
+            renderAdminView();
+            showToast('Admin PIN removed.', 'info');
+        }
+
+        function toggleAdminSpoilers() {
+            uiState.adminSpoilersVisible = !uiState.adminSpoilersVisible;
+            document.getElementById('revealSpoilersLabel').textContent = uiState.adminSpoilersVisible ? 'Hide Matches' : 'Reveal Matches';
+            renderAdminView();
+        }
+
+        async function handleAddSingleParticipant() {
+            const input = document.getElementById('singleParticipantInput');
+            const raw = input.value.trim();
+            if (!raw) return;
+            input.value = '';
+            await addParticipantsBatch([raw]);
+        }
+
+        async function handleAddBulkParticipants() {
+            const area = document.getElementById('bulkParticipantsInput');
+            const raw = area.value;
+            if (!raw.trim()) return;
+            const names = raw.split(/[\n,]+/).map(s => s.trim()).filter(Boolean);
+            area.value = '';
+            await addParticipantsBatch(names);
+        }
+
+        async function addParticipantsBatch(names) {
+            let added = 0;
+            await mutateAndSyncAdmin(() => {
+                added = 0;
+                const existingLower = new Set(raffleData.participants.map(p => p.toLowerCase()));
+                names.forEach(n => {
+                    const clean = n.replace(/\s+/g, ' ').trim();
+                    if (!clean || existingLower.has(clean.toLowerCase())) return;
+                    raffleData.participants.push(clean);
+                    existingLower.add(clean.toLowerCase());
+                    added++;
+                });
+            }, `Add ${names.length} participant(s)`);
+
+            renderAdminView();
+            if (added > 0) {
+                showToast(`Added ${added} participant${added > 1 ? 's' : ''}!`, 'success');
+            } else {
+                showToast('Name(s) already exist in the list.', 'info');
+            }
+        }
+
+        function promptRemoveParticipant(name) {
+            const hasActiveDraws = Object.keys(raffleData.assignments).length > 0;
+            uiState.pendingConfirmAction = 'remove_participant';
+            uiState.pendingRemoveName = name;
+            document.getElementById('confirmModalTitle').textContent = `Remove ${name}?`;
+            document.getElementById('confirmModalMessage').textContent = hasActiveDraws
+                ? `Warning: Draws are already in progress. Removing "${name}" will also clear any draw involving them so the remaining pool stays valid.`
+                : `Are you sure you want to remove "${name}" from the Secret Santa list?`;
+            document.getElementById('confirmActionModal').classList.remove('hidden');
+        }
+
+        function promptResetConfirmation(type) {
+            uiState.pendingConfirmAction = type === 'draws' ? 'reset_draws' : 'reset_all';
+            document.getElementById('confirmModalTitle').textContent = type === 'draws'
+                ? 'Reset All Draws?'
+                : 'Reset Everything?';
+            document.getElementById('confirmModalMessage').textContent = type === 'draws'
+                ? 'This will clear all completed Secret Santa matches in your GitHub JSON file while keeping your participant names intact.'
+                : 'This will permanently delete all participant names and draw assignments from your GitHub JSON file.';
+            document.getElementById('confirmActionModal').classList.remove('hidden');
+        }
+
+        function closeConfirmModal() {
+            document.getElementById('confirmActionModal').classList.add('hidden');
+        }
+
+        async function executeConfirmedAction() {
+            const action = uiState.pendingConfirmAction;
+            const targetName = uiState.pendingRemoveName;
             closeConfirmModal();
 
-            if (resetType === 'draws') {
-                await mutateAndSync(() => {
-                    appState.assignments = {};
+            if (action === 'remove_participant' && targetName) {
+                await mutateAndSyncAdmin(() => {
+                    raffleData.participants = raffleData.participants.filter(p => p !== targetName);
+                    delete raffleData.assignments[targetName];
+                    for (const [giver, draw] of Object.entries(raffleData.assignments)) {
+                        if (draw && draw.recipient === targetName) {
+                            delete raffleData.assignments[giver];
+                        }
+                    }
+                }, `Remove participant ${targetName}`);
+                if (uiState.selectedUser === targetName) uiState.selectedUser = '';
+                renderAdminView();
+                showToast(`Removed ${targetName}.`, 'info');
+            } else if (action === 'reset_draws') {
+                await mutateAndSyncAdmin(() => {
+                    raffleData.assignments = {};
                 }, 'Reset all Secret Santa draws');
                 uiState.selectedUser = '';
-                showToast('All draws cleared! Ready for a fresh round.', 'rotate-ccw');
-            } else if (resetType === 'all') {
-                await mutateAndSync(() => {
-                    appState = { participants: [], assignments: {}, adminPin: "" };
+                renderAdminView();
+                showToast('All draws cleared! Ready for a new round.', 'success');
+            } else if (action === 'reset_all') {
+                await mutateAndSyncAdmin(() => {
+                    raffleData = { participants: [], assignments: {}, adminPin: "" };
                 }, 'Reset entire Secret Santa raffle');
                 uiState.selectedUser = '';
-                uiState.spoilersRevealed = false;
-                showToast('Everything has been reset.', 'trash-2');
+                uiState.adminSpoilersVisible = false;
+                renderAdminView();
+                showToast('All participants and draws cleared.', 'info');
             }
-            renderAdminSection();
         }
 
         /* ==========================================================================
-           GITHUB CLOUD SYNC CONFIGURATION & SHAREABLE PARTICIPANT LINK
+           9. GITHUB SYNC CONFIG ACTIONS & MAGIC LINK GENERATOR
            ========================================================================== */
-        async function saveAndConnectGitHub() {
-            const owner = document.getElementById('ghOwnerInput').value.trim();
-            const repo = document.getElementById('ghRepoInput').value.trim();
-            const path = document.getElementById('ghPathInput').value.trim() || 'secret-santa-data.json';
-            const branch = document.getElementById('ghBranchInput').value.trim() || 'main';
-            const token = document.getElementById('ghTokenInput').value.trim();
+        async function connectAndSyncGitHub() {
+            const owner = document.getElementById('cfgOwnerInput').value.trim();
+            const repo = document.getElementById('cfgRepoInput').value.trim();
+            const branch = document.getElementById('cfgBranchInput').value.trim() || 'main';
+            const path = document.getElementById('cfgPathInput').value.trim() || 'data/secret-santa.json';
+            const token = document.getElementById('cfgTokenInput').value.trim();
 
             if (!owner || !repo || !token) {
-                showToast('Please enter GitHub Owner, Repository Name, and Token.', 'alert-triangle');
+                showToast('Please fill in GitHub Owner, Repository Name, and Token.', 'error');
                 return;
             }
 
             ghConfig.owner = owner;
             ghConfig.repo = repo;
-            ghConfig.path = path;
             ghConfig.branch = branch;
+            ghConfig.path = path;
             ghConfig.token = token;
             ghConfig.sha = null;
-            saveLocalCache();
+            saveToLocalCache();
 
-            const ok = await fetchFromGitHub(false);
+            const ok = await fetchGitHubJson(false);
             if (ok) {
-                // If the JSON file didn't exist yet in the repo, create it now with current state
+                // Auto-create file in repo if it doesn't exist yet
                 if (!ghConfig.sha) {
-                    await pushToGitHub('Initialize secret-santa-data.json');
+                    await pushGitHubJson('Initialize Secret Santa JSON data file');
                 }
-                renderAdminSection();
-                showToast('Connected & synced with GitHub!', 'check-circle-2');
+                renderAdminView();
+                showToast('Connected & synced with GitHub repository!', 'success');
             } else {
-                renderAdminSection();
+                renderAdminView();
             }
         }
 
-        function disconnectGitHub() {
+        function disconnectGitHubConfig() {
             ghConfig = {
                 owner: '',
                 repo: '',
-                path: 'secret-santa-data.json',
                 branch: 'main',
+                path: 'data/secret-santa.json',
                 token: '',
                 sha: null
             };
-            saveLocalCache();
-            updateSyncBadge('local');
-            renderAdminSection();
+            autoDetectGitHubPagesRepo();
+            saveToLocalCache();
+            setSyncIndicator('offline');
+            renderAdminView();
             showToast('Disconnected from GitHub. Switched to Local Mode.', 'info');
         }
 
-        function copyParticipantSyncLink() {
+        function copyMagicSetupLink() {
             if (!isGitHubConfigured()) {
-                showToast('Connect GitHub Cloud Sync first before copying the link!', 'alert-triangle');
+                showToast('Connect & sync with GitHub first before generating the Magic Link!', 'error');
                 return;
             }
+            const payload = {
+                owner: ghConfig.owner,
+                repo: ghConfig.repo,
+                branch: ghConfig.branch,
+                path: ghConfig.path,
+                token: ghConfig.token
+            };
+            const encoded = btoa(encodeURIComponent(JSON.stringify(payload)));
+            const baseUrl = window.location.href.split('#')[0];
+            const magicUrl = `${baseUrl}#cfg=${encoded}`;
+            copyStringToClipboard(magicUrl);
+            showToast('Participant Magic Link copied! Share it on WhatsApp or email.', 'success');
+        }
+
+        /* ==========================================================================
+           10. JSON SNAPSHOT VIEWER & UTILITIES
+           ========================================================================== */
+        function openJsonModal() {
+            document.getElementById('jsonSnapshotTextarea').value = JSON.stringify(raffleData, null, 2);
+            document.getElementById('jsonSnapshotModal').classList.remove('hidden');
+        }
+
+        function closeJsonModal() {
+            document.getElementById('jsonSnapshotModal').classList.add('hidden');
+        }
+
+        function copyJsonSnapshot() {
+            const text = document.getElementById('jsonSnapshotTextarea').value;
+            copyStringToClipboard(text);
+            showToast('JSON copied to clipboard!', 'success');
+        }
+
+        async function importJsonSnapshot() {
             try {
-                const syncPayload = {
-                    owner: ghConfig.owner,
-                    repo: ghConfig.repo,
-                    path: ghConfig.path,
-                    branch: ghConfig.branch,
-                    token: ghConfig.token
-                };
-                const encoded = btoa(encodeURIComponent(JSON.stringify(syncPayload)));
-                const baseUrl = window.location.href.split('#')[0];
-                const shareUrl = `${baseUrl}#sync=${encoded}`;
-                copyTextFallback(shareUrl);
-                showToast('Participant sync link copied! Share this URL with everyone.', 'share-2');
-            } catch (e) {
-                showToast('Could not generate share link.', 'alert-triangle');
-            }
-        }
-
-        function openBackupModal() {
-            document.getElementById('jsonBackupArea').value = JSON.stringify(appState, null, 2);
-            document.getElementById('backupModal').classList.remove('hidden');
-        }
-
-        function closeBackupModal() {
-            document.getElementById('backupModal').classList.add('hidden');
-        }
-
-        function copyJsonBackup() {
-            const area = document.getElementById('jsonBackupArea');
-            copyTextFallback(area.value);
-            showToast('JSON backup copied!', 'copy');
-        }
-
-        async function importJsonBackup() {
-            try {
-                const raw = document.getElementById('jsonBackupArea').value.trim();
+                const raw = document.getElementById('jsonSnapshotTextarea').value.trim();
                 const parsed = JSON.parse(raw);
                 if (!parsed || !Array.isArray(parsed.participants)) {
-                    throw new Error('Invalid format');
+                    throw new Error('JSON must contain a "participants" array.');
                 }
-                closeBackupModal();
-                await mutateAndSync(() => {
-                    appState.participants = parsed.participants;
-                    appState.assignments = parsed.assignments || {};
-                    appState.adminPin = parsed.adminPin || "";
-                }, 'Import JSON snapshot into Secret Santa raffle');
-                renderAdminSection();
-                showToast('Raffle data imported & synced!', 'check-circle-2');
+                closeJsonModal();
+                await mutateAndSyncAdmin(() => {
+                    raffleData.participants = parsed.participants;
+                    raffleData.assignments = normalizeAssignments(parsed.assignments);
+                    raffleData.adminPin = typeof parsed.adminPin === 'string' ? parsed.adminPin : "";
+                }, 'Import JSON snapshot into Secret Santa');
+                renderAdminView();
+                showToast('JSON snapshot saved & synced!', 'success');
             } catch (e) {
-                showToast('Invalid JSON data. Please check format.', 'alert-triangle');
+                showToast(`Invalid JSON: ${e.message}`, 'error');
             }
         }
-<!-- ... existing code ... -->
+
+        function copyStringToClipboard(str) {
+            const temp = document.createElement('textarea');
+            temp.value = str;
+            temp.style.position = 'fixed';
+            temp.style.opacity = '0';
+            document.body.appendChild(temp);
+            temp.select();
+            try {
+                document.execCommand('copy');
+            } catch (err) {
+                console.error('Copy fallback failed:', err);
+            }
+            document.body.removeChild(temp);
+        }
+
+        let toastTimer = null;
+        function showToast(message, type = 'info') {
+            const toast = document.getElementById('toastNotification');
+            const dot = document.getElementById('toastDot');
+            const text = document.getElementById('toastText');
+
+            text.textContent = message;
+            if (type === 'success') dot.className = 'w-2.5 h-2.5 rounded-full bg-evergreen-400 shrink-0';
+            else if (type === 'error') dot.className = 'w-2.5 h-2.5 rounded-full bg-red-400 shrink-0';
+            else dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400 shrink-0';
+
+            toast.classList.remove('hidden');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 4000);
+        }
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function escapeAttr(str) {
+            return String(str).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+        }
+
+        /* ==========================================================================
+           11. BOOTSTRAP ON WINDOW LOAD & RESPONSIVE RESIZE
+           ========================================================================== */
+        window.addEventListener('resize', () => {
+            if (uiState.activeTab === 'raffle') drawRaffleWheel();
+        });
+
         window.onload = async function () {
-            lucide.createIcons();
-            initSnowfall();
-            await loadState();
-            renderRaffleSection();
+            await initializeAppStorage();
+            renderRaffleView();
         };
     </script>
 </body>
