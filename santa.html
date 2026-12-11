@@ -1,0 +1,946 @@
+<!-- ... existing code ... -->
+            <!-- Sound & Quick Status -->
+            <div class="flex items-center gap-2 ml-auto">
+                <!-- Live GitHub Sync Status Badge -->
+                <div id="syncStatusBadge" class="px-3 py-2 rounded-xl glass-card text-xs font-medium flex items-center gap-2 border border-amber-400/20">
+                    <span id="syncDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+                    <span id="syncStatusText" class="text-emerald-100">Local Mode</span>
+                </div>
+                <button id="refreshSyncBtn" onclick="manualRefreshFromGitHub()" title="Sync latest data from GitHub" class="hidden p-2.5 rounded-xl glass-card text-amber-300 hover:bg-emerald-800/70 transition-colors flex items-center gap-1.5 text-xs font-medium">
+                    <i id="refreshSyncIcon" data-lucide="refresh-cw" class="w-4 h-4"></i>
+                    <span class="hidden sm:inline">Sync</span>
+                </button>
+                <button id="soundToggleBtn" onclick="toggleSound()" title="Toggle Sound Effects" class="p-2.5 rounded-xl glass-card text-amber-300 hover:bg-emerald-800/70 transition-colors flex items-center gap-2 text-xs font-medium">
+                    <i id="soundIcon" data-lucide="volume-2" class="w-4 h-4"></i>
+                    <span class="hidden sm:inline" id="soundLabel">Sound On</span>
+                </button>
+            </div>
+        </div>
+<!-- ... existing code ... -->
+                        <div class="pt-2 border-t border-emerald-800/50">
+                            <label for="bulkNamesInput" class="block text-xs font-medium text-emerald-200/80 mb-1.5">
+                                Or paste multiple names (separated by commas or new lines):
+                            </label>
+                            <textarea id="bulkNamesInput" rows="3" placeholder="Alice, Bob, Charlie, Diana..." class="w-full rounded-xl bg-pine-950/90 border border-amber-400/20 focus:border-amber-400 p-3 text-sm text-white placeholder-emerald-400/40 outline-none"></textarea>
+                            <div class="flex justify-end mt-2">
+                                <button onclick="addBulkParticipants()" class="px-4 py-2 rounded-xl bg-emerald-800/80 hover:bg-emerald-700 border border-emerald-500/30 text-emerald-100 text-xs font-semibold flex items-center gap-1.5 transition-colors">
+                                    <i data-lucide="list-plus" class="w-4 h-4"></i>
+                                    <span>Add All Names</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Admin Controls, PIN & Reset Card -->
+                    <div class="lg:col-span-6 glass-card rounded-3xl p-6 flex flex-col justify-between space-y-5">
+                        <div class="space-y-4">
+                            <h2 class="font-serif text-xl font-bold text-white flex items-center gap-2">
+                                <i data-lucide="sliders" class="w-5 h-5 text-amber-400"></i>
+                                <span>Raffle Controls & Backup</span>
+                            </h2>
+
+                            <!-- Optional PIN Protection Setup -->
+                            <div class="p-3.5 rounded-2xl bg-pine-950/60 border border-emerald-800/60 flex flex-wrap items-center justify-between gap-3">
+                                <div>
+                                    <p class="text-xs font-semibold text-white">Admin PIN Lock (Optional)</p>
+                                    <p class="text-[11px] text-emerald-200/70" id="pinStatusText">Currently unlocked for anyone</p>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <input type="text" id="setPinInput" maxlength="8" placeholder="New PIN" class="w-24 rounded-lg bg-pine-900 border border-amber-400/30 px-2.5 py-1.5 text-xs text-white outline-none">
+                                    <button onclick="saveAdminPin()" class="px-3 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-300 text-xs font-semibold">
+                                        Set
+                                    </button>
+                                    <button id="clearPinBtn" onclick="clearAdminPin()" class="hidden px-2.5 py-1.5 rounded-lg bg-red-500/20 hover:bg-red-500/30 text-red-300 text-xs font-semibold">
+                                        Remove
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- JSON Backup / Manual Export -->
+                            <div class="p-3.5 rounded-2xl bg-pine-950/60 border border-emerald-800/60 space-y-2.5">
+                                <div class="flex items-center justify-between">
+                                    <p class="text-xs font-semibold text-white">Manual JSON Snapshot</p>
+                                    <span class="text-[11px] text-amber-300/90">Backup / Restore</span>
+                                </div>
+                                <p class="text-[11px] text-emerald-200/70 leading-relaxed">
+                                    Download or inspect the raw JSON structure saved to GitHub (`secret-santa-data.json`) or local browser storage.
+                                </p>
+                                <div class="flex flex-wrap gap-2 pt-1">
+                                    <button onclick="openBackupModal()" class="w-full py-2 px-3 rounded-xl bg-pine-900 hover:bg-pine-800 border border-amber-400/30 text-amber-300 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors">
+                                        <i data-lucide="database" class="w-3.5 h-3.5"></i>
+                                        <span>View / Export / Import JSON</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Reset Buttons -->
+                        <div class="pt-3 border-t border-emerald-800/60 flex flex-wrap gap-3">
+                            <button onclick="confirmReset('draws')" class="flex-1 py-2.5 px-4 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 text-amber-300 text-xs font-bold flex items-center justify-center gap-2 transition-colors">
+                                <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                                <span>Reset Draws Only</span>
+                            </button>
+                            <button onclick="confirmReset('all')" class="flex-1 py-2.5 px-4 rounded-xl bg-crimson-600/80 hover:bg-crimson-600 border border-red-400/40 text-white text-xs font-bold flex items-center justify-center gap-2 transition-colors">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                <span>Reset Everything</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- GitHub Cloud Sync Configuration Card -->
+                <div class="glass-card rounded-3xl p-6 space-y-5 border border-amber-400/30">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                            <h2 class="font-serif text-xl font-bold text-white flex items-center gap-2">
+                                <i data-lucide="github" class="w-5 h-5 text-amber-400"></i>
+                                <span>GitHub Cloud Sync (`secret-santa-data.json`)</span>
+                            </h2>
+                            <p class="text-xs text-emerald-200/75 mt-0.5">
+                                Connect to a GitHub repository so all participants on different phones & computers sync to the same JSON file in real time.
+                            </p>
+                        </div>
+                        <span id="ghConfigStatusPill" class="px-3 py-1 rounded-full bg-slate-800/90 border border-slate-600/50 text-slate-300 text-xs font-semibold">
+                            Not Connected
+                        </span>
+                    </div>
+
+                    <!-- Setup Instructions Accordion / Box -->
+                    <div class="p-4 rounded-2xl bg-pine-950/70 border border-emerald-700/40 text-xs text-emerald-200/85 space-y-1.5">
+                        <p class="font-semibold text-amber-300 flex items-center gap-1.5">
+                            <i data-lucide="info" class="w-4 h-4"></i>
+                            <span>Quick Setup Guide (2 Minutes):</span>
+                        </p>
+                        <ol class="list-decimal list-inside space-y-1 text-[11px] text-emerald-200/75 leading-relaxed">
+                            <li>Go to <strong class="text-white">GitHub Settings &rarr; Developer settings &rarr; Personal access tokens &rarr; Fine-grained tokens</strong>.</li>
+                            <li>Click <strong class="text-white">Generate new token</strong>, select your GitHub Pages repository under <em>Repository access</em>, and set <strong class="text-amber-200">Contents: Read and write</strong> under <em>Repository permissions</em>.</li>
+                            <li>Paste your username, repo name, and token below, click <strong class="text-white">Connect & Sync</strong>, then copy the <strong class="text-amber-200">Shareable Link for Participants</strong>!</li>
+                        </ol>
+                    </div>
+
+                    <!-- Config Inputs Grid -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                        <div>
+                            <label class="block text-[11px] font-semibold uppercase tracking-wider text-amber-300/90 mb-1">GitHub Owner / Username</label>
+                            <input type="text" id="ghOwnerInput" placeholder="e.g., octocat" class="w-full rounded-xl bg-pine-950/90 border border-amber-400/30 focus:border-amber-400 px-3.5 py-2.5 text-xs text-white outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-semibold uppercase tracking-wider text-amber-300/90 mb-1">Repository Name</label>
+                            <input type="text" id="ghRepoInput" placeholder="e.g., secret-santa" class="w-full rounded-xl bg-pine-950/90 border border-amber-400/30 focus:border-amber-400 px-3.5 py-2.5 text-xs text-white outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-semibold uppercase tracking-wider text-amber-300/90 mb-1">JSON File Path</label>
+                            <input type="text" id="ghPathInput" value="secret-santa-data.json" placeholder="secret-santa-data.json" class="w-full rounded-xl bg-pine-950/90 border border-amber-400/30 focus:border-amber-400 px-3.5 py-2.5 text-xs text-white outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-semibold uppercase tracking-wider text-amber-300/90 mb-1">Branch</label>
+                            <input type="text" id="ghBranchInput" value="main" placeholder="main" class="w-full rounded-xl bg-pine-950/90 border border-amber-400/30 focus:border-amber-400 px-3.5 py-2.5 text-xs text-white outline-none">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-end">
+                        <div class="lg:col-span-6">
+                            <label class="block text-[11px] font-semibold uppercase tracking-wider text-amber-300/90 mb-1">GitHub Personal Access Token (Fine-Grained)</label>
+                            <input type="password" id="ghTokenInput" placeholder="github_pat_..." class="w-full rounded-xl bg-pine-950/90 border border-amber-400/30 focus:border-amber-400 px-3.5 py-2.5 text-xs text-white outline-none">
+                        </div>
+                        <div class="lg:col-span-6 flex flex-wrap gap-2">
+                            <button onclick="saveAndConnectGitHub()" class="flex-1 py-2.5 px-4 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-pine-950 font-bold text-xs shadow-md flex items-center justify-center gap-1.5 transition-all">
+                                <i data-lucide="cloud-upload" class="w-4 h-4"></i>
+                                <span>Connect & Sync</span>
+                            </button>
+                            <button onclick="copyParticipantSyncLink()" class="flex-1 py-2.5 px-4 rounded-xl bg-emerald-700 hover:bg-emerald-600 border border-emerald-400/40 text-white font-bold text-xs shadow-md flex items-center justify-center gap-1.5 transition-all">
+                                <i data-lucide="share-2" class="w-4 h-4 text-amber-300"></i>
+                                <span>Share Link for Participants</span>
+                            </button>
+                            <button id="disconnectGhBtn" onclick="disconnectGitHub()" title="Disconnect GitHub Sync" class="hidden py-2.5 px-3 rounded-xl bg-red-500/20 hover:bg-red-500/30 border border-red-400/30 text-red-300 text-xs font-semibold">
+                                <i data-lucide="unplug" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bottom Row: Participant Roster & Draw Status -->
+<!-- ... existing code ... -->
+        <!-- Footer -->
+        <footer class="mt-10 text-center text-xs text-emerald-200/50">
+            <p>Secret Santa Raffle &bull; Multi-Device GitHub JSON Sync &bull; Ready for GitHub Pages</p>
+        </footer>
+    </div>
+<!-- ... existing code ... -->
+    <script>
+        /* ==========================================================================
+           STATE MANAGEMENT & GITHUB CONTENTS API PERSISTENCE
+           ========================================================================== */
+        const STORAGE_KEY = 'secret_santa_raffle_v1';
+        const GH_CONFIG_KEY = 'secret_santa_gh_config_v1';
+
+        let appState = {
+            participants: [],      // Array of strings, e.g., ["Alice", "Bob", "Charlie"]
+            assignments: {},       // Map of giver -> recipient, e.g., { "Alice": "Charlie" }
+            adminPin: ""           // Optional PIN string
+        };
+
+        let ghConfig = {
+            owner: '',
+            repo: '',
+            path: 'secret-santa-data.json',
+            branch: 'main',
+            token: '',
+            sha: null              // Latest blob SHA from GitHub Contents API
+        };
+
+        let uiState = {
+            activeTab: 'raffle',
+            selectedUser: '',
+            isSpinning: false,
+            wheelAngle: 0,
+            wheelSlices: [],       // Names currently displayed on the wheel (all except selectedUser)
+            soundEnabled: true,
+            spoilersRevealed: false,
+            adminUnlocked: false,
+            pendingResetType: null,
+            syncStatus: 'local'    // 'local' | 'syncing' | 'synced' | 'error'
+        };
+
+        function isGitHubConfigured() {
+            return Boolean(ghConfig.owner && ghConfig.repo && ghConfig.path && ghConfig.token);
+        }
+
+        function updateSyncBadge(status, customText = null) {
+            uiState.syncStatus = status;
+            const dot = document.getElementById('syncDot');
+            const text = document.getElementById('syncStatusText');
+            const refreshBtn = document.getElementById('refreshSyncBtn');
+            const refreshIcon = document.getElementById('refreshSyncIcon');
+            const pill = document.getElementById('ghConfigStatusPill');
+
+            if (isGitHubConfigured()) {
+                refreshBtn.classList.remove('hidden');
+            } else {
+                refreshBtn.classList.add('hidden');
+            }
+
+            if (status === 'syncing') {
+                dot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-ping';
+                text.textContent = customText || 'Syncing...';
+                if (refreshIcon) refreshIcon.classList.add('animate-spin');
+            } else if (status === 'synced') {
+                dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+                text.textContent = customText || 'Synced with GitHub';
+                if (refreshIcon) refreshIcon.classList.remove('animate-spin');
+                if (pill) {
+                    pill.className = 'px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-xs font-semibold';
+                    pill.textContent = `Connected: ${ghConfig.owner}/${ghConfig.repo}`;
+                }
+            } else if (status === 'error') {
+                dot.className = 'w-2 h-2 rounded-full bg-red-500';
+                text.textContent = customText || 'Sync Error';
+                if (refreshIcon) refreshIcon.classList.remove('animate-spin');
+                if (pill) {
+                    pill.className = 'px-3 py-1 rounded-full bg-red-500/20 border border-red-400/40 text-red-300 text-xs font-semibold';
+                    pill.textContent = 'Connection Error';
+                }
+            } else {
+                dot.className = 'w-2 h-2 rounded-full bg-amber-400';
+                text.textContent = customText || 'Local Mode';
+                if (refreshIcon) refreshIcon.classList.remove('animate-spin');
+                if (pill) {
+                    pill.className = 'px-3 py-1 rounded-full bg-slate-800/90 border border-slate-600/50 text-slate-300 text-xs font-semibold';
+                    pill.textContent = 'Not Connected';
+                }
+            }
+        }
+
+        // UTF-8 safe Base64 encoding/decoding for GitHub Contents API
+        function utf8ToBase64(str) {
+            const bytes = new TextEncoder().encode(str);
+            let bin = '';
+            bytes.forEach(b => { bin += String.fromCharCode(b); });
+            return btoa(bin);
+        }
+
+        function base64ToUtf8(b64) {
+            const bin = atob(b64.replace(/\s/g, ''));
+            const bytes = new Uint8Array(bin.length);
+            for (let i = 0; i < bin.length; i++) {
+                bytes[i] = bin.charCodeAt(i);
+            }
+            return new TextDecoder().decode(bytes);
+        }
+
+        function saveLocalCache() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+                localStorage.setItem(GH_CONFIG_KEY, JSON.stringify({
+                    owner: ghConfig.owner,
+                    repo: ghConfig.repo,
+                    path: ghConfig.path,
+                    branch: ghConfig.branch,
+                    token: ghConfig.token
+                }));
+            } catch (err) {
+                console.error('Error saving to localStorage:', err);
+            }
+        }
+
+        // Fetch latest JSON file from GitHub Contents API (bypassing CDN cache)
+        async function fetchFromGitHub(silent = false) {
+            if (!isGitHubConfigured()) return false;
+            if (!silent) updateSyncBadge('syncing', 'Fetching...');
+
+            const cleanPath = ghConfig.path.replace(/^\/+/, '');
+            const url = `https://api.github.com/repos/${encodeURIComponent(ghConfig.owner)}/${encodeURIComponent(ghConfig.repo)}/contents/${cleanPath}?ref=${encodeURIComponent(ghConfig.branch || 'main')}&_t=${Date.now()}`;
+
+            try {
+                const res = await fetch(url, {
+                    method: 'GET',
+                    headers: {
+                        'Authorization': `Bearer ${ghConfig.token}`,
+                        'Accept': 'application/vnd.github+json',
+                        'X-GitHub-Api-Version': '2022-11-28'
+                    },
+                    cache: 'no-store'
+                });
+
+                if (res.status === 404) {
+                    // File does not exist yet in the repo; sha remains null until first save
+                    ghConfig.sha = null;
+                    updateSyncBadge('synced', 'Synced (New File)');
+                    return true;
+                }
+
+                if (!res.ok) {
+                    const errBody = await res.json().catch(() => ({}));
+                    throw new Error(errBody.message || `HTTP ${res.status}`);
+                }
+
+                const data = await res.json();
+                ghConfig.sha = data.sha;
+
+                if (data.content) {
+                    const decoded = base64ToUtf8(data.content);
+                    const parsed = JSON.parse(decoded);
+                    appState.participants = Array.isArray(parsed.participants) ? parsed.participants : [];
+                    appState.assignments = parsed.assignments && typeof parsed.assignments === 'object' ? parsed.assignments : {};
+                    appState.adminPin = typeof parsed.adminPin === 'string' ? parsed.adminPin : "";
+                    saveLocalCache();
+                }
+
+                updateSyncBadge('synced');
+                return true;
+            } catch (err) {
+                console.error('GitHub Fetch Error:', err);
+                updateSyncBadge('error', 'Sync Error');
+                if (!silent) {
+                    showToast(`GitHub sync failed: ${err.message}`, 'alert-triangle');
+                }
+                return false;
+            }
+        }
+
+        // Commit updated JSON state to GitHub Contents API
+        async function pushToGitHub(commitMessage = 'Update Secret Santa raffle data') {
+            saveLocalCache();
+            if (!isGitHubConfigured()) return { ok: true };
+
+            updateSyncBadge('syncing', 'Saving...');
+            const cleanPath = ghConfig.path.replace(/^\/+/, '');
+            const url = `https://api.github.com/repos/${encodeURIComponent(ghConfig.owner)}/${encodeURIComponent(ghConfig.repo)}/contents/${cleanPath}`;
+
+            const payloadObj = {
+                participants: appState.participants,
+                assignments: appState.assignments,
+                adminPin: appState.adminPin,
+                updatedAt: new Date().toISOString()
+            };
+
+            const body = {
+                message: commitMessage,
+                content: utf8ToBase64(JSON.stringify(payloadObj, null, 2)),
+                branch: ghConfig.branch || 'main'
+            };
+            if (ghConfig.sha) {
+                body.sha = ghConfig.sha;
+            }
+
+            try {
+                const res = await fetch(url, {
+                    method: 'PUT',
+                    headers: {
+                        'Authorization': `Bearer ${ghConfig.token}`,
+                        'Accept': 'application/vnd.github+json',
+                        'Content-Type': 'application/json',
+                        'X-GitHub-Api-Version': '2022-11-28'
+                    },
+                    body: JSON.stringify(body)
+                });
+
+                if (res.status === 409 || res.status === 422) {
+                    // Concurrent modification conflict (someone else committed right before us)
+                    updateSyncBadge('syncing', 'Resolving conflict...');
+                    return { ok: false, conflict: true };
+                }
+
+                if (!res.ok) {
+                    const errBody = await res.json().catch(() => ({}));
+                    throw new Error(errBody.message || `HTTP ${res.status}`);
+                }
+
+                const result = await res.json();
+                if (result.content && result.content.sha) {
+                    ghConfig.sha = result.content.sha;
+                }
+                updateSyncBadge('synced');
+                return { ok: true };
+            } catch (err) {
+                console.error('GitHub Push Error:', err);
+                updateSyncBadge('error', 'Save Failed');
+                showToast(`Could not save to GitHub: ${err.message}`, 'alert-triangle');
+                return { ok: false, error: err.message };
+            }
+        }
+
+        // Wrapper for Admin mutations: fetch latest state first, apply mutation, push with 409 retry
+        async function mutateAndSync(mutatorFn, commitMessage) {
+            if (isGitHubConfigured()) {
+                await fetchFromGitHub(true);
+            }
+            mutatorFn();
+            const res = await pushToGitHub(commitMessage);
+            if (res.conflict) {
+                await fetchFromGitHub(true);
+                mutatorFn();
+                await pushToGitHub(commitMessage);
+            }
+        }
+
+        // Load state from URL hash (#sync=... or legacy #data=...) or localStorage
+        async function loadState() {
+            try {
+                // 1. Load saved local cache first
+                const savedLocal = localStorage.getItem(STORAGE_KEY);
+                if (savedLocal) {
+                    const parsed = JSON.parse(savedLocal);
+                    appState.participants = Array.isArray(parsed.participants) ? parsed.participants : [];
+                    appState.assignments = parsed.assignments && typeof parsed.assignments === 'object' ? parsed.assignments : {};
+                    appState.adminPin = typeof parsed.adminPin === 'string' ? parsed.adminPin : "";
+                }
+
+                const savedGh = localStorage.getItem(GH_CONFIG_KEY);
+                if (savedGh) {
+                    const parsedGh = JSON.parse(savedGh);
+                    Object.assign(ghConfig, parsedGh);
+                }
+
+                // 2. Check URL hash for #sync=... (shared participant link with GitHub repo credentials)
+                const hash = window.location.hash;
+                if (hash && hash.startsWith('#sync=')) {
+                    const encoded = hash.slice(6);
+                    const decodedJson = decodeURIComponent(atob(encoded));
+                    const parsedSync = JSON.parse(decodedJson);
+                    if (parsedSync && parsedSync.owner && parsedSync.repo && parsedSync.token) {
+                        ghConfig.owner = parsedSync.owner;
+                        ghConfig.repo = parsedSync.repo;
+                        ghConfig.path = parsedSync.path || 'secret-santa-data.json';
+                        ghConfig.branch = parsedSync.branch || 'main';
+                        ghConfig.token = parsedSync.token;
+                        ghConfig.sha = null;
+                        saveLocalCache();
+                        history.replaceState(null, '', window.location.pathname + window.location.search);
+                        showToast('Connected to shared GitHub Raffle!', 'sparkles');
+                    }
+                } else if (hash && hash.startsWith('#data=')) {
+                    // Legacy offline snapshot link fallback
+                    const encoded = hash.slice(6);
+                    const decodedJson = decodeURIComponent(atob(encoded));
+                    const parsed = JSON.parse(decodedJson);
+                    if (parsed && Array.isArray(parsed.participants)) {
+                        appState.participants = parsed.participants;
+                        appState.assignments = parsed.assignments || {};
+                        appState.adminPin = parsed.adminPin || "";
+                        saveLocalCache();
+                        history.replaceState(null, '', window.location.pathname + window.location.search);
+                        showToast('Loaded shared raffle snapshot!', 'sparkles');
+                    }
+                }
+
+                // 3. If GitHub is configured, pull the latest shared JSON immediately
+                if (isGitHubConfigured()) {
+                    await fetchFromGitHub(false);
+                } else {
+                    updateSyncBadge('local');
+                }
+            } catch (err) {
+                console.error('Error initializing state:', err);
+            }
+        }
+
+        async function manualRefreshFromGitHub() {
+            if (!isGitHubConfigured() || uiState.isSpinning) return;
+            const ok = await fetchFromGitHub(false);
+            if (ok) {
+                if (uiState.activeTab === 'raffle') {
+                    renderRaffleSection();
+                } else {
+                    renderAdminSection();
+                }
+                showToast('Synced latest raffle data from GitHub!', 'check-circle-2');
+            }
+        }
+<!-- ... existing code ... -->
+        /* ==========================================================================
+           TAB NAVIGATION & UI UPDATES
+           ========================================================================== */
+        async function switchTab(tab) {
+            if (uiState.isSpinning) return;
+            uiState.activeTab = tab;
+
+            const tabRaffle = document.getElementById('tabRaffle');
+            const tabAdmin = document.getElementById('tabAdmin');
+            const sectionRaffle = document.getElementById('sectionRaffle');
+            const sectionAdmin = document.getElementById('sectionAdmin');
+
+            if (tab === 'raffle') {
+                tabRaffle.className = "flex-1 sm:flex-initial flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold transition-all duration-200 bg-gradient-to-r from-crimson-600 to-crimson-700 text-white shadow-md";
+                tabAdmin.className = "flex-1 sm:flex-initial flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold transition-all duration-200 text-emerald-200/80 hover:text-white";
+                sectionRaffle.classList.remove('hidden');
+                sectionAdmin.classList.add('hidden');
+                if (isGitHubConfigured()) {
+                    await fetchFromGitHub(true);
+                }
+                renderRaffleSection();
+            } else {
+                tabAdmin.className = "flex-1 sm:flex-initial flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold transition-all duration-200 bg-gradient-to-r from-crimson-600 to-crimson-700 text-white shadow-md";
+                tabRaffle.className = "flex-1 sm:flex-initial flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold transition-all duration-200 text-emerald-200/80 hover:text-white";
+                sectionAdmin.classList.remove('hidden');
+                sectionRaffle.classList.add('hidden');
+                if (isGitHubConfigured()) {
+                    await fetchFromGitHub(true);
+                }
+                renderAdminSection();
+            }
+        }
+<!-- ... existing code ... -->
+        async function startSpin() {
+            if (uiState.isSpinning || !uiState.selectedUser) return;
+            const giver = uiState.selectedUser;
+
+            uiState.isSpinning = true;
+            document.getElementById('userSelect').disabled = true;
+            const spinBtn = document.getElementById('spinBtn');
+            spinBtn.disabled = true;
+            document.getElementById('spinBtnText').textContent = isGitHubConfigured() ? 'Syncing with GitHub...' : 'Preparing Wheel...';
+            document.getElementById('spinBtnIcon').classList.add('animate-spin');
+
+            // 1. Fetch latest JSON from GitHub before spinning to ensure up-to-date assignments & SHA
+            if (isGitHubConfigured()) {
+                const fetched = await fetchFromGitHub(true);
+                if (!fetched) {
+                    uiState.isSpinning = false;
+                    document.getElementById('userSelect').disabled = false;
+                    spinBtn.disabled = false;
+                    document.getElementById('spinBtnText').textContent = 'Spin the Wheel!';
+                    document.getElementById('spinBtnIcon').classList.remove('animate-spin');
+                    showToast('Could not connect to GitHub. Check your internet or token.', 'alert-triangle');
+                    return;
+                }
+            }
+
+            // 2. Check if this participant already spun on another phone/device
+            if (Object.prototype.hasOwnProperty.call(appState.assignments, giver)) {
+                uiState.isSpinning = false;
+                document.getElementById('userSelect').disabled = false;
+                document.getElementById('spinBtnIcon').classList.remove('animate-spin');
+                renderRaffleSection();
+                showToast('You already drew on another device! Showing your saved match.', 'info');
+                openRevealModal(giver, appState.assignments[giver]);
+                return;
+            }
+
+            // 3. Pick a valid secret recipient behind the scenes using latest assignments
+            const validRecipients = getValidRecipientsFor(giver);
+            if (validRecipients.length === 0) {
+                uiState.isSpinning = false;
+                document.getElementById('userSelect').disabled = false;
+                spinBtn.disabled = false;
+                document.getElementById('spinBtnText').textContent = 'Spin the Wheel!';
+                document.getElementById('spinBtnIcon').classList.remove('animate-spin');
+                showToast('No valid recipients left. Check Admin settings.', 'alert-triangle');
+                return;
+            }
+
+            let chosenRecipient = validRecipients[Math.floor(Math.random() * validRecipients.length)];
+            const targetIndex = uiState.wheelSlices.indexOf(chosenRecipient);
+
+            if (targetIndex === -1) {
+                uiState.isSpinning = false;
+                document.getElementById('userSelect').disabled = false;
+                spinBtn.disabled = false;
+                document.getElementById('spinBtnText').textContent = 'Spin the Wheel!';
+                document.getElementById('spinBtnIcon').classList.remove('animate-spin');
+                showToast('Error aligning wheel slice.', 'alert-triangle');
+                return;
+            }
+
+            document.getElementById('spinBtnText').textContent = 'Spinning...';
+            ensureAudioContext();
+
+            // Calculate exact target angle so `targetIndex` lands squarely under the top pointer (-PI/2)
+            const count = uiState.wheelSlices.length;
+            const arc = (2 * Math.PI) / count;
+            // Random slight offset within the slice (between 20% and 80% of slice width) so it feels organic
+            const sliceOffset = (0.2 + Math.random() * 0.6) * arc;
+            const desiredFinalMod = ((-Math.PI / 2) - (targetIndex * arc + sliceOffset)) % (2 * Math.PI);
+            const normalizedTarget = (desiredFinalMod + 2 * Math.PI) % (2 * Math.PI);
+
+            const currentMod = ((uiState.wheelAngle % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+            let delta = normalizedTarget - currentMod;
+            if (delta < 0) delta += 2 * Math.PI;
+
+            const extraSpins = (6 + Math.floor(Math.random() * 3)) * 2 * Math.PI;
+            const startAngle = uiState.wheelAngle;
+            const totalRotation = extraSpins + delta;
+            const duration = 4600; // 4.6 seconds smooth spin
+            const startTime = performance.now();
+
+            let lastSlicePassed = -1;
+
+            async function finishSpinAndCommit() {
+                document.getElementById('spinBtnText').textContent = isGitHubConfigured() ? 'Saving to GitHub...' : 'Saving...';
+
+                // Attempt to commit assignment to GitHub (with automatic 409 conflict retry loop)
+                let savedSuccessfully = false;
+                let attempts = 0;
+
+                while (!savedSuccessfully && attempts < 4) {
+                    attempts++;
+
+                    // Ensure our chosenRecipient is still valid given current appState
+                    if (Object.prototype.hasOwnProperty.call(appState.assignments, giver)) {
+                        chosenRecipient = appState.assignments[giver];
+                        savedSuccessfully = true;
+                        break;
+                    }
+
+                    const currentValid = getValidRecipientsFor(giver);
+                    if (!currentValid.includes(chosenRecipient)) {
+                        if (currentValid.length === 0) break;
+                        chosenRecipient = currentValid[Math.floor(Math.random() * currentValid.length)];
+                    }
+
+                    appState.assignments[giver] = chosenRecipient;
+                    const pushRes = await pushToGitHub(`Secret Santa draw recorded for ${giver}`);
+
+                    if (pushRes.ok) {
+                        savedSuccessfully = true;
+                    } else if (pushRes.conflict) {
+                        // Another device committed right before us; re-fetch latest JSON and retry
+                        await fetchFromGitHub(true);
+                    } else {
+                        // Non-conflict error (e.g., network/auth): rollback local optimistic write
+                        delete appState.assignments[giver];
+                        saveLocalCache();
+                        break;
+                    }
+                }
+
+                uiState.isSpinning = false;
+                document.getElementById('userSelect').disabled = false;
+                document.getElementById('spinBtnIcon').classList.remove('animate-spin');
+
+                if (savedSuccessfully) {
+                    playWinChime();
+                    launchConfetti();
+                    openRevealModal(giver, chosenRecipient);
+                }
+                renderRaffleSection();
+            }
+
+            function animateSpin(now) {
+                const elapsed = now - startTime;
+                const progress = Math.min(elapsed / duration, 1);
+
+                // Quintic ease-out for realistic deceleration
+                const easeOut = 1 - Math.pow(1 - progress, 5);
+                uiState.wheelAngle = startAngle + totalRotation * easeOut;
+
+                // Determine which slice is currently under the top pointer for tick audio
+                const pointerAngle = ((-Math.PI / 2 - uiState.wheelAngle) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI);
+                const currentSlice = Math.floor(pointerAngle / arc);
+                if (currentSlice !== lastSlicePassed) {
+                    lastSlicePassed = currentSlice;
+                    playTickSound();
+                }
+
+                resizeAndDrawWheel();
+
+                if (progress < 1) {
+                    requestAnimationFrame(animateSpin);
+                } else {
+                    finishSpinAndCommit();
+                }
+            }
+
+            requestAnimationFrame(animateSpin);
+        }
+<!-- ... existing code ... -->
+            // Update PIN UI status
+            const pinStatusText = document.getElementById('pinStatusText');
+            const clearPinBtn = document.getElementById('clearPinBtn');
+            if (appState.adminPin) {
+                pinStatusText.textContent = `Protected with PIN (${'*'.repeat(appState.adminPin.length)})`;
+                clearPinBtn.classList.remove('hidden');
+            } else {
+                pinStatusText.textContent = 'Currently unlocked for anyone';
+                clearPinBtn.classList.add('hidden');
+            }
+
+            // Populate GitHub Cloud Sync inputs
+            document.getElementById('ghOwnerInput').value = ghConfig.owner || '';
+            document.getElementById('ghRepoInput').value = ghConfig.repo || '';
+            document.getElementById('ghPathInput').value = ghConfig.path || 'secret-santa-data.json';
+            document.getElementById('ghBranchInput').value = ghConfig.branch || 'main';
+            document.getElementById('ghTokenInput').value = ghConfig.token || '';
+
+            const disconnectBtn = document.getElementById('disconnectGhBtn');
+            if (isGitHubConfigured()) {
+                disconnectBtn.classList.remove('hidden');
+            } else {
+                disconnectBtn.classList.add('hidden');
+            }
+            updateSyncBadge(uiState.syncStatus);
+
+            // Render Roster Table
+<!-- ... existing code ... -->
+        async function addSingleParticipant() {
+            const input = document.getElementById('singleNameInput');
+            const raw = input.value.trim();
+            if (!raw) return;
+
+            input.value = '';
+            const added = await addNamesList([raw]);
+            if (added > 0) {
+                showToast(`Added ${raw}!`, 'user-plus');
+            }
+        }
+
+        async function addBulkParticipants() {
+            const textarea = document.getElementById('bulkNamesInput');
+            const raw = textarea.value;
+            if (!raw.trim()) return;
+
+            const names = raw.split(/[\n,]+/).map(s => s.trim()).filter(Boolean);
+            textarea.value = '';
+            const added = await addNamesList(names);
+            if (added > 0) {
+                showToast(`Added ${added} participant${added > 1 ? 's' : ''}!`, 'users');
+            }
+        }
+
+        async function addNamesList(names) {
+            let addedCount = 0;
+
+            await mutateAndSync(() => {
+                addedCount = 0;
+                const existingLower = new Set(appState.participants.map(p => p.toLowerCase()));
+                names.forEach(name => {
+                    const clean = name.replace(/\s+/g, ' ').trim();
+                    if (!clean) return;
+                    if (existingLower.has(clean.toLowerCase())) {
+                        showToast(`"${clean}" is already in the list.`, 'info');
+                        return;
+                    }
+                    appState.participants.push(clean);
+                    existingLower.add(clean.toLowerCase());
+                    addedCount++;
+                });
+            }, `Add ${names.length} participant(s) to Secret Santa`);
+
+            renderAdminSection();
+            return addedCount;
+        }
+
+        async function removeParticipant(name) {
+            await mutateAndSync(() => {
+                appState.participants = appState.participants.filter(p => p !== name);
+                delete appState.assignments[name];
+                for (const [giver, recipient] of Object.entries(appState.assignments)) {
+                    if (recipient === name) {
+                        delete appState.assignments[giver];
+                    }
+                }
+            }, `Remove participant ${name}`);
+
+            if (uiState.selectedUser === name) {
+                uiState.selectedUser = '';
+            }
+            renderAdminSection();
+            showToast(`Removed ${name}`, 'trash-2');
+        }
+<!-- ... existing code ... -->
+        /* ==========================================================================
+           ADMIN PIN PROTECTION
+           ========================================================================== */
+        async function saveAdminPin() {
+            const val = document.getElementById('setPinInput').value.trim();
+            if (!val) {
+                showToast('Enter a PIN first.', 'info');
+                return;
+            }
+            document.getElementById('setPinInput').value = '';
+            uiState.adminUnlocked = true;
+            await mutateAndSync(() => {
+                appState.adminPin = val;
+            }, 'Set Admin PIN');
+            renderAdminSection();
+            showToast('Admin PIN saved!', 'lock');
+        }
+
+        async function clearAdminPin() {
+            uiState.adminUnlocked = false;
+            await mutateAndSync(() => {
+                appState.adminPin = '';
+            }, 'Clear Admin PIN');
+            renderAdminSection();
+            showToast('Admin PIN removed.', 'unlock');
+        }
+<!-- ... existing code ... -->
+        async function executeReset() {
+            const resetType = uiState.pendingResetType;
+            closeConfirmModal();
+
+            if (resetType === 'draws') {
+                await mutateAndSync(() => {
+                    appState.assignments = {};
+                }, 'Reset all Secret Santa draws');
+                uiState.selectedUser = '';
+                showToast('All draws cleared! Ready for a fresh round.', 'rotate-ccw');
+            } else if (resetType === 'all') {
+                await mutateAndSync(() => {
+                    appState = { participants: [], assignments: {}, adminPin: "" };
+                }, 'Reset entire Secret Santa raffle');
+                uiState.selectedUser = '';
+                uiState.spoilersRevealed = false;
+                showToast('Everything has been reset.', 'trash-2');
+            }
+            renderAdminSection();
+        }
+
+        /* ==========================================================================
+           GITHUB CLOUD SYNC CONFIGURATION & SHAREABLE PARTICIPANT LINK
+           ========================================================================== */
+        async function saveAndConnectGitHub() {
+            const owner = document.getElementById('ghOwnerInput').value.trim();
+            const repo = document.getElementById('ghRepoInput').value.trim();
+            const path = document.getElementById('ghPathInput').value.trim() || 'secret-santa-data.json';
+            const branch = document.getElementById('ghBranchInput').value.trim() || 'main';
+            const token = document.getElementById('ghTokenInput').value.trim();
+
+            if (!owner || !repo || !token) {
+                showToast('Please enter GitHub Owner, Repository Name, and Token.', 'alert-triangle');
+                return;
+            }
+
+            ghConfig.owner = owner;
+            ghConfig.repo = repo;
+            ghConfig.path = path;
+            ghConfig.branch = branch;
+            ghConfig.token = token;
+            ghConfig.sha = null;
+            saveLocalCache();
+
+            const ok = await fetchFromGitHub(false);
+            if (ok) {
+                // If the JSON file didn't exist yet in the repo, create it now with current state
+                if (!ghConfig.sha) {
+                    await pushToGitHub('Initialize secret-santa-data.json');
+                }
+                renderAdminSection();
+                showToast('Connected & synced with GitHub!', 'check-circle-2');
+            } else {
+                renderAdminSection();
+            }
+        }
+
+        function disconnectGitHub() {
+            ghConfig = {
+                owner: '',
+                repo: '',
+                path: 'secret-santa-data.json',
+                branch: 'main',
+                token: '',
+                sha: null
+            };
+            saveLocalCache();
+            updateSyncBadge('local');
+            renderAdminSection();
+            showToast('Disconnected from GitHub. Switched to Local Mode.', 'info');
+        }
+
+        function copyParticipantSyncLink() {
+            if (!isGitHubConfigured()) {
+                showToast('Connect GitHub Cloud Sync first before copying the link!', 'alert-triangle');
+                return;
+            }
+            try {
+                const syncPayload = {
+                    owner: ghConfig.owner,
+                    repo: ghConfig.repo,
+                    path: ghConfig.path,
+                    branch: ghConfig.branch,
+                    token: ghConfig.token
+                };
+                const encoded = btoa(encodeURIComponent(JSON.stringify(syncPayload)));
+                const baseUrl = window.location.href.split('#')[0];
+                const shareUrl = `${baseUrl}#sync=${encoded}`;
+                copyTextFallback(shareUrl);
+                showToast('Participant sync link copied! Share this URL with everyone.', 'share-2');
+            } catch (e) {
+                showToast('Could not generate share link.', 'alert-triangle');
+            }
+        }
+
+        function openBackupModal() {
+            document.getElementById('jsonBackupArea').value = JSON.stringify(appState, null, 2);
+            document.getElementById('backupModal').classList.remove('hidden');
+        }
+
+        function closeBackupModal() {
+            document.getElementById('backupModal').classList.add('hidden');
+        }
+
+        function copyJsonBackup() {
+            const area = document.getElementById('jsonBackupArea');
+            copyTextFallback(area.value);
+            showToast('JSON backup copied!', 'copy');
+        }
+
+        async function importJsonBackup() {
+            try {
+                const raw = document.getElementById('jsonBackupArea').value.trim();
+                const parsed = JSON.parse(raw);
+                if (!parsed || !Array.isArray(parsed.participants)) {
+                    throw new Error('Invalid format');
+                }
+                closeBackupModal();
+                await mutateAndSync(() => {
+                    appState.participants = parsed.participants;
+                    appState.assignments = parsed.assignments || {};
+                    appState.adminPin = parsed.adminPin || "";
+                }, 'Import JSON snapshot into Secret Santa raffle');
+                renderAdminSection();
+                showToast('Raffle data imported & synced!', 'check-circle-2');
+            } catch (e) {
+                showToast('Invalid JSON data. Please check format.', 'alert-triangle');
+            }
+        }
+<!-- ... existing code ... -->
+        window.onload = async function () {
+            lucide.createIcons();
+            initSnowfall();
+            await loadState();
+            renderRaffleSection();
+        };
+    </script>
+</body>
+</html>
