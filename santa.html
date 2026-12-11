@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Secret Santa Raffle</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -25,18 +25,33 @@
       --border: #e2e8f0;
       --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05);
       --shadow-lg: 0 18px 42px rgba(185, 28, 28, 0.11);
-      --radius: 20px;
+      --radius: clamp(16px, 2.5vw, 22px);
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      font-size: 16px;
+      scroll-behavior: smooth;
+    }
 
     body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       background: var(--bg-gradient);
       color: var(--text-main);
       min-height: 100vh;
+      min-height: 100dvh;
+      width: 100%;
       overflow-x: hidden;
       position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
     }
 
     .snow-container {
@@ -62,8 +77,8 @@
 
     .top-controls {
       position: fixed;
-      top: 16px;
-      right: 16px;
+      top: max(12px, env(safe-area-inset-top));
+      right: max(12px, env(safe-area-inset-right));
       z-index: 60;
       display: flex;
       gap: 8px;
@@ -75,7 +90,7 @@
       height: 40px;
       border-radius: 50%;
       border: 1px solid var(--border);
-      background: rgba(255, 255, 255, 0.92);
+      background: rgba(255, 255, 255, 0.94);
       backdrop-filter: blur(8px);
       color: var(--text-main);
       display: inline-flex;
@@ -84,6 +99,7 @@
       cursor: pointer;
       box-shadow: var(--shadow-sm);
       transition: all 0.2s ease;
+      flex-shrink: 0;
     }
 
     .icon-btn:hover {
@@ -100,14 +116,16 @@
     .app-wrapper {
       position: relative;
       z-index: 1;
+      width: 100%;
       max-width: 960px;
-      margin: 0 auto;
-      padding: 40px 20px 64px;
+      margin: auto;
+      padding: clamp(54px, 7vh, 44px) clamp(14px, 3vw, 24px) clamp(28px, 5vh, 56px);
     }
 
     header {
       text-align: center;
-      margin-bottom: 28px;
+      margin-bottom: clamp(18px, 3vh, 28px);
+      padding: 0 36px;
     }
 
     .badge-pill {
@@ -117,45 +135,61 @@
       background: var(--primary-soft);
       color: var(--primary);
       border: 1px solid #fecaca;
-      padding: 6px 14px;
+      padding: 5px 13px;
       border-radius: 999px;
-      font-size: 0.8rem;
+      font-size: clamp(0.74rem, 1.8vw, 0.82rem);
       font-weight: 600;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
     }
 
     h1 {
       font-family: 'Fredoka', sans-serif;
-      font-size: clamp(2rem, 5vw, 2.85rem);
+      font-size: clamp(1.75rem, 5.5vw, 2.8rem);
       color: #991b1b;
       letter-spacing: -0.02em;
-      line-height: 1.1;
+      line-height: 1.12;
+      word-wrap: break-word;
     }
 
     header p {
       color: var(--text-muted);
-      margin-top: 8px;
-      font-size: 0.98rem;
+      margin-top: 6px;
+      font-size: clamp(0.88rem, 2.2vw, 0.98rem);
+      line-height: 1.45;
+      max-width: 480px;
+      margin-left: auto;
+      margin-right: auto;
     }
 
     .card {
       background: var(--card-bg);
       border: 1px solid var(--card-border);
       border-radius: var(--radius);
-      padding: 26px;
+      padding: clamp(16px, 3.5vw, 28px);
       box-shadow: var(--shadow-lg);
+      width: 100%;
     }
 
     .draw-grid {
       display: grid;
-      grid-template-columns: 1fr 1.15fr;
-      gap: 28px;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+      gap: clamp(20px, 3.5vw, 32px);
       align-items: center;
     }
 
+    .draw-controls {
+      min-width: 0;
+      width: 100%;
+    }
+
     @media (max-width: 820px) {
-      .draw-grid { grid-template-columns: 1fr; }
-      .app-wrapper { padding-top: 56px; }
+      .draw-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 22px;
+      }
+      header {
+        padding: 0 8px;
+      }
     }
 
     .field-label {
@@ -168,14 +202,22 @@
 
     select, input[type="text"], input[type="password"], input[type="url"], textarea {
       width: 100%;
+      max-width: 100%;
+      min-width: 0;
       padding: 12px 14px;
       border-radius: 12px;
       border: 1.5px solid var(--border);
       font-family: inherit;
-      font-size: 0.95rem;
+      font-size: 16px; /* Prevents automatic zoom on iOS Safari */
       color: var(--text-main);
       background: #fff;
       transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    @media (min-width: 768px) {
+      select, input[type="text"], input[type="password"], input[type="url"], textarea {
+        font-size: 0.95rem;
+      }
     }
 
     select:focus, input:focus, textarea:focus {
@@ -189,14 +231,15 @@
       align-items: center;
       justify-content: center;
       gap: 8px;
-      padding: 12px 20px;
+      padding: 12px 18px;
       border-radius: 12px;
       border: none;
       font-family: inherit;
       font-weight: 600;
-      font-size: 0.95rem;
+      font-size: 0.94rem;
       cursor: pointer;
       transition: all 0.2s ease;
+      white-space: nowrap;
     }
 
     .btn:disabled {
@@ -249,26 +292,27 @@
     }
 
     .btn-sm {
-      padding: 8px 13px;
-      font-size: 0.84rem;
+      padding: 8px 12px;
+      font-size: 0.83rem;
       border-radius: 10px;
     }
 
     .spin-btn {
       width: 100%;
-      margin-top: 16px;
-      padding: 15px;
-      font-size: 1.08rem;
+      margin-top: 14px;
+      padding: 14px 16px;
+      font-size: clamp(1rem, 2.5vw, 1.1rem);
       font-family: 'Fredoka', sans-serif;
       letter-spacing: 0.02em;
     }
 
     .info-box {
-      margin-top: 16px;
-      padding: 14px 16px;
+      margin-top: 14px;
+      padding: 13px 15px;
       border-radius: 14px;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       line-height: 1.5;
+      word-wrap: break-word;
     }
 
     .info-neutral {
@@ -290,11 +334,11 @@
     }
 
     .reveal-card {
-      margin-top: 18px;
+      margin-top: 16px;
       background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
       border: 2px solid #86efac;
       border-radius: 16px;
-      padding: 20px;
+      padding: clamp(16px, 3vw, 22px);
       text-align: center;
       animation: popIn 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
     }
@@ -305,22 +349,23 @@
     }
 
     .reveal-label {
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       text-transform: uppercase;
-      letter-spacing: 0.08em;
+      letter-spacing: 0.07em;
       color: var(--secondary);
       font-weight: 700;
     }
 
     .reveal-name {
       font-family: 'Fredoka', sans-serif;
-      font-size: 2rem;
+      font-size: clamp(1.6rem, 5vw, 2.1rem);
       color: #14532d;
       margin: 6px 0;
+      word-break: break-word;
     }
 
     .reveal-sub {
-      font-size: 0.84rem;
+      font-size: 0.83rem;
       color: #166534;
     }
 
@@ -330,52 +375,66 @@
       align-items: center;
       justify-content: center;
       position: relative;
-      padding: 12px;
+      width: 100%;
+      min-width: 0;
+      padding: 8px 4px 4px;
     }
 
     .wheel-wrapper {
       position: relative;
-      width: min(370px, 82vw);
-      height: min(370px, 82vw);
+      width: min(350px, 74vw, 44vh);
+      height: min(350px, 74vw, 44vh);
+      min-width: 220px;
+      min-height: 220px;
+      aspect-ratio: 1 / 1;
       display: flex;
       align-items: center;
       justify-content: center;
+      margin: 0 auto;
+    }
+
+    @media (min-width: 821px) {
+      .wheel-wrapper {
+        width: min(360px, 38vw);
+        height: min(360px, 38vw);
+      }
     }
 
     .wheel-pointer {
       position: absolute;
-      top: -12px;
+      top: -11px;
       left: 50%;
       transform: translateX(-50%);
       width: 0;
       height: 0;
-      border-left: 16px solid transparent;
-      border-right: 16px solid transparent;
-      border-top: 28px solid #991b1b;
+      border-left: clamp(12px, 2.5vw, 16px) solid transparent;
+      border-right: clamp(12px, 2.5vw, 16px) solid transparent;
+      border-top: clamp(22px, 4vw, 28px) solid #991b1b;
       filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.25));
       z-index: 10;
     }
 
     canvas#raffleWheel {
+      display: block;
       width: 100%;
       height: 100%;
       border-radius: 50%;
-      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.16), 0 0 0 8px #ffffff, 0 0 0 11px #fecaca;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.15), 0 0 0 6px #ffffff, 0 0 0 9px #fecaca;
       background: #fff;
     }
 
     .wheel-hub {
       position: absolute;
-      width: 56px;
-      height: 56px;
+      width: clamp(44px, 14%, 56px);
+      height: clamp(44px, 14%, 56px);
       border-radius: 50%;
       background: linear-gradient(145deg, #dc2626, #991b1b);
-      border: 4px solid #fff;
+      border: 3px solid #fff;
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 1.4rem;
+      font-size: clamp(1.15rem, 3vw, 1.4rem);
       color: #fff;
       z-index: 5;
       pointer-events: none;
@@ -383,9 +442,11 @@
 
     .wheel-caption {
       margin-top: 14px;
-      font-size: 0.85rem;
+      font-size: 0.82rem;
       color: var(--text-muted);
       text-align: center;
+      max-width: 320px;
+      line-height: 1.4;
     }
 
     /* Settings / Admin Drawer Overlay */
@@ -393,13 +454,13 @@
       position: fixed;
       inset: 0;
       z-index: 80;
-      background: rgba(15, 23, 42, 0.45);
+      background: rgba(15, 23, 42, 0.48);
       backdrop-filter: blur(4px);
       display: flex;
       align-items: flex-start;
       justify-content: center;
       overflow-y: auto;
-      padding: 28px 16px 48px;
+      padding: max(16px, env(safe-area-inset-top)) 12px max(32px, env(safe-area-inset-bottom));
     }
 
     .settings-overlay.hidden {
@@ -410,49 +471,54 @@
       width: 100%;
       max-width: 880px;
       background: #ffffff;
-      border-radius: 22px;
+      border-radius: clamp(16px, 2.5vw, 22px);
       border: 1px solid var(--border);
       box-shadow: 0 24px 60px rgba(15, 23, 42, 0.25);
-      padding: 24px;
+      padding: clamp(16px, 3vw, 24px);
       animation: popIn 0.22s ease;
+      margin: auto 0;
     }
 
     .settings-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      padding-bottom: 16px;
-      margin-bottom: 20px;
+      gap: 10px;
+      padding-bottom: 14px;
+      margin-bottom: 18px;
       border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
     }
 
     .settings-header h2 {
       font-family: 'Fredoka', sans-serif;
-      font-size: 1.45rem;
+      font-size: clamp(1.2rem, 3.5vw, 1.45rem);
       color: var(--text-main);
     }
 
     .admin-grid {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 20px;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 18px;
     }
 
     @media (max-width: 760px) {
-      .admin-grid { grid-template-columns: 1fr; }
+      .admin-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
     }
 
     .sub-card {
       background: #f8fafc;
       border: 1px solid var(--border);
       border-radius: 16px;
-      padding: 20px;
+      padding: clamp(14px, 2.5vw, 20px);
+      min-width: 0;
     }
 
     .sub-card h3 {
       font-family: 'Fredoka', sans-serif;
-      font-size: 1.12rem;
+      font-size: 1.08rem;
       margin-bottom: 6px;
       color: var(--text-main);
       display: flex;
@@ -461,9 +527,9 @@
     }
 
     .sub-card p.desc {
-      font-size: 0.84rem;
+      font-size: 0.83rem;
       color: var(--text-muted);
-      margin-bottom: 14px;
+      margin-bottom: 12px;
       line-height: 1.45;
     }
 
@@ -471,27 +537,32 @@
       display: flex;
       gap: 8px;
       margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .input-row input {
+      flex: 1 1 160px;
     }
 
     .stats-bar {
       display: flex;
-      gap: 10px;
+      gap: 8px;
       flex-wrap: wrap;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
 
     .stat-chip {
       background: #fff;
       border: 1px solid var(--border);
-      padding: 6px 12px;
+      padding: 5px 11px;
       border-radius: 999px;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       font-weight: 600;
     }
 
     .participant-list {
       list-style: none;
-      max-height: 250px;
+      max-height: 240px;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
@@ -505,9 +576,9 @@
       justify-content: space-between;
       background: #fff;
       border: 1px solid var(--border);
-      padding: 10px 14px;
+      padding: 9px 12px;
       border-radius: 12px;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       gap: 8px;
     }
 
@@ -516,13 +587,16 @@
       align-items: center;
       gap: 8px;
       flex-wrap: wrap;
+      min-width: 0;
+      word-break: break-word;
     }
 
     .status-pill {
-      font-size: 0.74rem;
-      padding: 3px 9px;
+      font-size: 0.73rem;
+      padding: 3px 8px;
       border-radius: 999px;
       font-weight: 600;
+      white-space: nowrap;
     }
 
     .status-done {
@@ -544,10 +618,11 @@
       background: none;
       border: none;
       color: #94a3b8;
-      font-size: 1.15rem;
+      font-size: 1.1rem;
       cursor: pointer;
-      padding: 2px 6px;
+      padding: 4px 7px;
       border-radius: 6px;
+      flex-shrink: 0;
     }
 
     .remove-btn:hover {
@@ -558,27 +633,31 @@
     .action-group {
       display: flex;
       flex-wrap: wrap;
-      gap: 10px;
+      gap: 8px;
       margin-top: 12px;
+    }
+
+    .action-group .btn {
+      flex: 1 1 auto;
     }
 
     .toast {
       position: fixed;
-      bottom: 22px;
+      bottom: max(18px, env(safe-area-inset-bottom));
       left: 50%;
       transform: translateX(-50%) translateY(90px);
       background: #1e293b;
       color: #fff;
-      padding: 12px 20px;
+      padding: 11px 18px;
       border-radius: 12px;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       font-weight: 500;
       box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
       z-index: 120;
       opacity: 0;
       transition: all 0.3s ease;
       pointer-events: none;
-      max-width: 90vw;
+      max-width: calc(100vw - 24px);
       text-align: center;
     }
 
@@ -599,7 +678,7 @@
       gap: 6px;
       padding: 4px 10px;
       border-radius: 999px;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       font-weight: 600;
     }
 
@@ -609,9 +688,9 @@
 
     .rules-box {
       width: 100%;
-      height: 112px;
+      height: 110px;
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 0.76rem;
+      font-size: 0.74rem;
       background: #0f172a;
       color: #e2e8f0;
       border-radius: 10px;
@@ -654,7 +733,7 @@
     <!-- Main Raffle Draw Section -->
     <main class="card">
       <div class="draw-grid">
-        <div>
+        <div class="draw-controls">
           <label class="field-label" for="participantSelect">1. Who are you?</label>
           <select id="participantSelect">
             <option value="">-- Select your name --</option>
@@ -689,9 +768,7 @@
   <div class="settings-overlay hidden" id="settingsOverlay" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
     <div class="settings-modal">
       <div class="settings-header">
-        <div>
-          <h2 id="settingsTitle">⚙️ Raffle Admin &amp; Settings</h2>
-        </div>
+        <h2 id="settingsTitle">⚙️ Raffle Admin &amp; Settings</h2>
         <button class="btn btn-outline btn-sm" id="closeSettingsBtn">✕ Back to Raffle</button>
       </div>
 
@@ -726,7 +803,7 @@
 
             <div class="stats-bar" id="statsBar"></div>
 
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 8px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 8px; gap: 8px; flex-wrap: wrap;">
               <span style="font-size: 0.85rem; font-weight: 600;">Participant Roster</span>
               <button class="btn btn-outline btn-sm" id="toggleRevealAdminBtn">👁️ Reveal Matches</button>
             </div>
@@ -735,7 +812,7 @@
           </div>
 
           <!-- Right Column: Firebase Sync, Share Link & Reset -->
-          <div style="display: flex; flex-direction: column; gap: 18px;">
+          <div style="display: flex; flex-direction: column; gap: 18px; min-width: 0;">
             <!-- Firebase Realtime Database Sync -->
             <div class="sub-card">
               <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; gap: 8px; flex-wrap: wrap;">
@@ -755,7 +832,7 @@
               </div>
 
               <div style="margin-top: 12px;">
-                <div style="display: flex; justify-content: space-between; align-items: center;">
+                <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;">
                   <span style="font-size: 0.78rem; font-weight: 600; color: var(--text-muted);">Anti-Peek Security Rules (paste in Firebase Rules):</span>
                   <button class="btn btn-outline btn-sm" id="copyRulesBtn" style="padding: 4px 9px; font-size: 0.76rem;">📋 Copy Rules</button>
                 </div>
@@ -827,7 +904,6 @@
 
       const DEVICE_ID = getDeviceId();
 
-      // Lightweight XOR + Base64 obfuscation so pairings aren't plain text over the wire
       function encodeMatch(giver, receiver) {
         const key = 'SANTA::' + giver.toLowerCase();
         let out = '';
@@ -873,7 +949,6 @@
       let isSpinning = false;
       let currentAngle = 0;
       let soundEnabled = true;
-      let syncState = 'local';
 
       // DOM elements
       const participantSelect = document.getElementById('participantSelect');
@@ -948,7 +1023,6 @@
       }
 
       function updateSyncBadge(status, customText) {
-        syncState = status;
         if (status === 'ok') {
           settingsSyncBadge.className = 'sync-badge sync-ok';
           settingsSyncBadge.textContent = customText || 'Connected';
@@ -1055,7 +1129,6 @@
         return true;
       }
 
-      // Write-once anti-peek claim in Firebase
       async function claimDrawInFirebase(giver, receiver) {
         const base = normalizeDbUrl(state.fbConfig.databaseURL);
         const giverKey = toSafeKey(giver);
@@ -1099,11 +1172,10 @@
         showToast._timer = setTimeout(() => toastEl.classList.remove('show'), 3200);
       }
 
-      // Snowflakes
       function initSnow() {
         const container = document.getElementById('snowContainer');
         const flakes = ['❄', '❅', '❆', '•'];
-        for (let i = 0; i < 24; i++) {
+        for (let i = 0; i < 20; i++) {
           const span = document.createElement('span');
           span.className = 'snowflake';
           span.textContent = flakes[i % flakes.length];
@@ -1115,7 +1187,6 @@
         }
       }
 
-      // Sound effects
       const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
 
       function playTickSound() {
@@ -1163,15 +1234,16 @@
         showToast(soundEnabled ? 'Sound effects enabled' : 'Sound effects muted');
       });
 
-      // Settings Overlay controls
       function openSettings() {
         settingsOverlay.classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
         fbUrlInput.value = state.fbConfig.databaseURL || DEFAULT_FB_URL;
         renderAdmin();
       }
 
       function closeSettings() {
         settingsOverlay.classList.add('hidden');
+        document.body.style.overflow = '';
       }
 
       openSettingsBtn.addEventListener('click', openSettings);
@@ -1180,7 +1252,6 @@
         if (e.target === settingsOverlay) closeSettings();
       });
 
-      // Deadlock-free recipient selection
       function getDecodedAssignments() {
         const map = {};
         Object.values(state.claims).forEach((entry) => {
@@ -1211,7 +1282,6 @@
         return candidates[idx];
       }
 
-      // Draw Wheel
       function getWheelOptions(selectedUser) {
         if (!selectedUser) {
           return state.participants.length > 0
@@ -1250,7 +1320,7 @@
           wheelCtx.rotate(startAngle + arc / 2);
           wheelCtx.textAlign = 'right';
           wheelCtx.fillStyle = '#ffffff';
-          const fontSize = count > 14 ? 19 : count > 9 ? 23 : 27;
+          const fontSize = count > 14 ? 20 : count > 9 ? 24 : 28;
           wheelCtx.font = `700 ${fontSize}px Inter, sans-serif`;
           wheelCtx.shadowColor = 'rgba(0,0,0,0.35)';
           wheelCtx.shadowBlur = 4;
@@ -1330,7 +1400,7 @@
         if (thisDeviceOwner && thisDeviceOwner !== selected) {
           spinBtn.disabled = true;
           drawStatusBox.className = 'info-box info-locked';
-          drawStatusBox.innerHTML = `🔒 This device has already been used for <strong>${escapeHtml(thisDeviceOwner)}</strong> (1 draw per device). <button class="btn btn-outline btn-sm" id="switchBackOwnerBtn" style="margin-top:8px;">View ${escapeHtml(thisDeviceOwner)}'s Draw</button>`;
+          drawStatusBox.innerHTML = `🔒 This device has already been used for <strong>${escapeHtml(thisDeviceOwner)}</strong> (1 draw per device).<br><button class="btn btn-outline btn-sm" id="switchBackOwnerBtn" style="margin-top:8px;">View ${escapeHtml(thisDeviceOwner)}'s Draw</button>`;
           const switchBtn = document.getElementById('switchBackOwnerBtn');
           if (switchBtn) {
             switchBtn.addEventListener('click', () => {
@@ -1367,7 +1437,6 @@
         updateDrawView();
       });
 
-      // Spin Animation & Atomic Device Lock
       spinBtn.addEventListener('click', async () => {
         const giver = participantSelect.value;
         if (!giver || isSpinning) return;
@@ -1484,7 +1553,6 @@
         requestAnimationFrame(animate);
       });
 
-      // Confetti
       function launchConfetti() {
         const canvas = document.getElementById('confettiCanvas');
         const ctx = canvas.getContext('2d');
@@ -1529,7 +1597,6 @@
         requestAnimationFrame(tick);
       }
 
-      // Admin Functions
       function renderAdmin() {
         if (state.adminPin && !adminUnlocked) {
           pinGate.style.display = 'block';
@@ -1669,7 +1736,6 @@
         renderAdmin();
       });
 
-      // Firebase Config & Share Link handlers
       saveFbBtn.addEventListener('click', async () => {
         const url = normalizeDbUrl(fbUrlInput.value);
         if (!url || !url.startsWith('https://')) {
@@ -1718,7 +1784,6 @@
         }
       });
 
-      // PIN controls
       unlockAdminBtn.addEventListener('click', () => {
         if (pinInput.value === state.adminPin) {
           adminUnlocked = true;
@@ -1791,7 +1856,6 @@
           .replace(/'/g, '&#39;');
       }
 
-      // Initialize
       async function init() {
         initSnow();
         parseShareHash();
