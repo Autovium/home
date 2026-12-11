@@ -108,11 +108,12 @@
 </head>
 <body class="antialiased selection:bg-crimson-100 selection:text-crimson-800">
 
-    <!-- Confetti Canvas -->
+    <!-- Subtle Falling Snow & Confetti Canvases -->
+    <canvas id="snowCanvas" class="fixed inset-0 pointer-events-none z-10"></canvas>
     <canvas id="confettiCanvas" class="fixed inset-0 pointer-events-none z-50"></canvas>
 
-    <!-- Main Raffle Container (Zero technical/GitHub/CSV mentions) -->
-    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-10">
+    <!-- Main Raffle Container (Clean festive UI — zero database/technical mentions) -->
+    <div class="relative z-20 max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-10">
 
         <!-- Header -->
         <header class="flex items-center justify-between gap-4 pb-6 mb-8 border-b border-slate-200/80">
@@ -173,7 +174,7 @@
         <!-- Active Raffle Workspace -->
         <div id="raffleActiveWorkspace" class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
 
-            <!-- Left Column: Name Selector & Private Reveal Card -->
+            <!-- Left Column: Name Selector, Private Reveal Card & Anti-Peek Notices -->
             <div class="lg:col-span-5 space-y-5">
                 <div class="elevated-card rounded-3xl p-6 sm:p-7 space-y-5">
                     <div>
@@ -182,7 +183,7 @@
                         </span>
                         <h2 class="font-serif text-2xl font-bold text-slate-900">Who is spinning?</h2>
                         <p class="text-xs sm:text-sm text-slate-500 mt-1">
-                            Select your name below. Your spin is private and each person can only draw once.
+                            Select your name below. Each device is locked to one draw so results stay completely private.
                         </p>
                     </div>
 
@@ -195,7 +196,7 @@
                         </select>
                     </div>
 
-                    <!-- Already Drawn Reveal Card -->
+                    <!-- Card A: Already Drawn on THIS Device (Shows their private match) -->
                     <div id="alreadyDrawnCard" class="hidden rounded-2xl bg-gradient-to-br from-evergreen-50 to-emerald-50/70 border border-evergreen-200 p-5 space-y-3 animate-pop-in">
                         <div class="flex items-center justify-between">
                             <span class="text-xs font-extrabold uppercase tracking-wider text-evergreen-800 flex items-center gap-1.5">
@@ -213,6 +214,22 @@
                             </p>
                         </div>
                         <p id="drawnTimestampText" class="text-[11px] text-evergreen-800/80 text-center font-medium"></p>
+                    </div>
+
+                    <!-- Card B: Anti-Peek Device Lock Notice (Claimed on another device OR this device already drew another name) -->
+                    <div id="deviceLockedNoticeCard" class="hidden rounded-2xl bg-amber-50 border border-amber-200 p-5 space-y-2.5 animate-pop-in">
+                        <div class="flex items-center gap-2 text-amber-900 font-extrabold text-xs uppercase tracking-wider">
+                            <svg class="w-4 h-4 text-amber-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0110 0v4"/>
+                            </svg>
+                            <span id="deviceLockedTitle">Already Drawn</span>
+                        </div>
+                        <p id="deviceLockedMessage" class="text-xs sm:text-sm text-amber-900/90 leading-relaxed">
+                            This name has already been drawn on another device.
+                        </p>
+                        <button id="switchToMyDrawBtn" onclick="selectThisDeviceClaimedUser()" class="hidden mt-1 inline-flex items-center gap-1.5 text-xs font-bold text-crimson-700 hover:text-crimson-800 underline">
+                            <span>View my draw on this device &rarr;</span>
+                        </button>
                     </div>
 
                     <!-- Group Progress Bar -->
@@ -285,7 +302,7 @@
                         </div>
                         <div>
                             <h2 class="font-serif text-xl sm:text-2xl font-bold text-slate-900">Admin &amp; Settings</h2>
-                            <p class="text-xs text-slate-500">Manage participants, <code class="font-mono text-slate-700">santa_names.csv</code> sync, security PIN &amp; resets</p>
+                            <p class="text-xs text-slate-500">Firebase Realtime Sync, Anti-Peek Device Locks, Participants &amp; Resets</p>
                         </div>
                     </div>
 
@@ -315,14 +332,91 @@
                 <!-- Unlocked Admin Content -->
                 <div id="adminUnlockedContent" class="space-y-6">
 
-                    <!-- Card 1: Manage Participants & Security/Reset Controls -->
+                    <!-- Card 1: Firebase Realtime Database Connection (Zero GitHub Tokens!) -->
+                    <div class="elevated-card rounded-3xl p-6 sm:p-7 space-y-5 border-t-4 border-t-evergreen-600">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <svg class="w-5 h-5 text-amber-500" fill="currentColor" viewBox="0 0 24 24">
+                                        <path d="M3.89 15.672L6.255.461A.542.542 0 017.27.288l2.543 4.771zm16.794 3.692l-2.25-14a.54.54 0 00-.919-.295L3.316 19.365l7.856 4.427a1.621 1.621 0 001.588 0zM14.3 7.147l-1.82-3.482a.542.542 0 00-.96 0L3.53 17.984z"/>
+                                    </svg>
+                                    <h3 class="font-serif text-xl font-bold text-slate-900">Firebase Realtime Database Sync</h3>
+                                </div>
+                                <p class="text-xs sm:text-sm text-slate-500 mt-1">
+                                    Connect a free Firebase Realtime Database so all devices sync live with write-once anti-peek device locking—zero private tokens in your share link!
+                                </p>
+                            </div>
+
+                            <!-- Sync Status Pill -->
+                            <div id="syncStatusPill" class="self-start sm:self-center inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-xs font-bold shrink-0">
+                                <span id="syncStatusDot" class="w-2 h-2 rounded-full bg-amber-500"></span>
+                                <span id="syncStatusLabel">Local Demo Mode</span>
+                            </div>
+                        </div>
+
+                        <!-- Collapsible 60-Second Firebase Setup Guide -->
+                        <details class="group rounded-2xl bg-slate-50 border border-slate-200 p-4">
+                            <summary class="flex items-center justify-between cursor-pointer text-xs font-bold text-slate-800 select-none">
+                                <span class="flex items-center gap-2">
+                                    <span class="w-5 h-5 rounded-full bg-evergreen-100 text-evergreen-700 inline-flex items-center justify-center font-extrabold">?</span>
+                                    How to connect Firebase Realtime Database in 60 seconds
+                                </span>
+                                <svg class="w-4 h-4 text-slate-500 group-open:rotate-180 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                            </summary>
+                            <ol class="mt-3 pt-3 border-t border-slate-200 list-decimal list-inside space-y-1.5 text-xs text-slate-600 leading-relaxed">
+                                <li>Go to <a href="https://console.firebase.google.com/" target="_blank" rel="noopener" class="text-crimson-600 font-bold underline">Firebase Console</a>, create a free project, and open <strong>Build &rarr; Realtime Database &rarr; Create Database</strong>.</li>
+                                <li>Copy the <strong>Database URL</strong> shown at the top of the Data tab (e.g., <code class="font-mono text-slate-800">https://your-app-default-rtdb.firebaseio.com</code>).</li>
+                                <li>Click <strong>Copy Security Rules</strong> below, open the <strong>Rules</strong> tab in Firebase Console, paste them, and click <strong>Publish</strong> (this locks each draw write-once at the server level!).</li>
+                                <li>Paste your Database URL below, click <strong>Save &amp; Connect</strong>, then click <strong>Copy Single Share Link</strong> to share <code class="font-mono text-slate-800">https://autovium.com/santa.html#fb=...</code> with everyone!</li>
+                            </ol>
+                        </details>
+
+                        <!-- Firebase URL & Optional Auth Inputs -->
+                        <div class="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-end">
+                            <div class="lg:col-span-7">
+                                <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Firebase Realtime Database URL</label>
+                                <input type="url" id="fbUrlInput" placeholder="https://your-project-default-rtdb.firebaseio.com" class="w-full rounded-xl bg-slate-50 border border-slate-300 focus:border-evergreen-600 focus:bg-white px-3.5 py-2.5 text-sm font-medium text-slate-900 outline-none">
+                            </div>
+                            <div class="lg:col-span-5">
+                                <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Optional Database Secret / Auth (Leave Blank if Using Rules)</label>
+                                <input type="password" id="fbAuthInput" placeholder="Optional (not included in share link)" class="w-full rounded-xl bg-slate-50 border border-slate-300 focus:border-evergreen-600 focus:bg-white px-3.5 py-2.5 text-sm font-medium text-slate-900 outline-none">
+                            </div>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="flex flex-wrap gap-2.5">
+                            <button onclick="connectAndSyncFirebase()" class="flex-1 min-w-[155px] py-2.5 px-4 rounded-xl bg-evergreen-600 hover:bg-evergreen-700 text-white font-bold text-xs sm:text-sm shadow-sm transition-all flex items-center justify-center gap-2">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                                <span>Save &amp; Connect</span>
+                            </button>
+                            <button onclick="copySingleShareLink()" class="flex-1 min-w-[195px] py-2.5 px-4 rounded-xl bg-crimson-600 hover:bg-crimson-700 text-white font-bold text-xs sm:text-sm shadow-sm transition-all flex items-center justify-center gap-2">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/></svg>
+                                <span>Copy Single Share Link</span>
+                            </button>
+                            <button onclick="copyFirebaseSecurityRules()" class="py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-bold text-xs shadow-sm transition-all flex items-center justify-center gap-1.5">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+                                <span>Copy Security Rules</span>
+                            </button>
+                            <button id="disconnectFbBtn" onclick="disconnectFirebaseConfig()" class="hidden py-2.5 px-3.5 rounded-xl bg-slate-100 hover:bg-red-50 text-slate-600 hover:text-red-600 border border-slate-200 text-xs font-bold transition-colors">
+                                Disconnect
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Card 2: Participant Management & Security/Reset Controls -->
                     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
 
-                        <!-- Add Participants Card -->
+                        <!-- Add Participants & CSV Import Card -->
                         <div class="lg:col-span-7 elevated-card rounded-3xl p-6 space-y-5">
-                            <div>
-                                <h3 class="font-serif text-xl font-bold text-slate-900">Manage Participants</h3>
-                                <p class="text-xs text-slate-500 mt-0.5">Add family, friends, or teammates to <code class="font-mono text-slate-700">santa_names.csv</code>.</p>
+                            <div class="flex flex-wrap items-start justify-between gap-2">
+                                <div>
+                                    <h3 class="font-serif text-xl font-bold text-slate-900">Manage Participants</h3>
+                                    <p class="text-xs text-slate-500 mt-0.5">Add names manually or import from <code class="font-mono text-slate-700">./santa_names.csv</code>.</p>
+                                </div>
+                                <button onclick="importFromRootCsv(false)" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-evergreen-50 hover:bg-evergreen-100 border border-evergreen-200 text-evergreen-800 text-xs font-bold transition-colors">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+                                    <span>Import from santa_names.csv</span>
+                                </button>
                             </div>
 
                             <!-- Single Name Input -->
@@ -347,7 +441,7 @@
                             </div>
                         </div>
 
-                        <!-- Security & Reset Controls Card -->
+                        <!-- Security PIN & Reset Controls Card -->
                         <div class="lg:col-span-5 elevated-card rounded-3xl p-6 flex flex-col justify-between space-y-5">
                             <div class="space-y-4">
                                 <h3 class="font-serif text-xl font-bold text-slate-900">Security &amp; Reset</h3>
@@ -369,22 +463,19 @@
                                     </div>
                                 </div>
 
-                                <!-- CSV Preview & Export -->
-                                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
-                                    <div>
-                                        <p class="text-xs font-bold text-slate-800">CSV Preview &amp; Export</p>
-                                        <p class="text-[11px] text-slate-500">View, download, or import <code class="font-mono">santa_names.csv</code></p>
-                                    </div>
-                                    <button onclick="openCsvModal()" class="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 text-xs font-bold shadow-sm">
-                                        View CSV
-                                    </button>
+                                <!-- Device Lock Info Box -->
+                                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-1">
+                                    <p class="text-xs font-bold text-slate-800">Anti-Peek Device Protection Active</p>
+                                    <p class="text-[11px] text-slate-500 leading-relaxed">
+                                        Each phone/browser gets a private Device ID and is locked to 1 draw per round. Resetting draws increments the Round ID so devices can play again.
+                                    </p>
                                 </div>
                             </div>
 
                             <!-- Reset Buttons -->
                             <div class="pt-4 border-t border-slate-100 space-y-2.5">
                                 <button onclick="promptResetConfirmation('draws')" class="w-full py-2.5 px-4 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-900 text-xs font-bold transition-colors">
-                                    Reset Draws Only (Keep Names)
+                                    Reset Draws Only (New Round)
                                 </button>
                                 <button onclick="promptResetConfirmation('all')" class="w-full py-2.5 px-4 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold shadow-sm transition-colors">
                                     Reset Everything (Clear All)
@@ -393,19 +484,25 @@
                         </div>
                     </div>
 
-                    <!-- Card 2: Live Draw Tracker Table -->
+                    <!-- Card 3: Live Draw Tracker Table -->
                     <div class="elevated-card rounded-3xl p-6 sm:p-7 space-y-4">
                         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                             <div>
-                                <h3 class="font-serif text-xl font-bold text-slate-900">Live Draw Tracker (<span id="participantCountLabel">0</span>)</h3>
-                                <p class="text-xs text-slate-500 mt-0.5">Assignments stay hidden by default so you can participate without spoilers.</p>
+                                <h3 class="font-serif text-xl font-bold text-slate-900">Live Draw Status (<span id="participantCountLabel">0</span>)</h3>
+                                <p class="text-xs text-slate-500 mt-0.5">Matches remain hidden by default so you can participate without spoilers.</p>
                             </div>
-                            <button id="revealSpoilersBtn" onclick="toggleAdminSpoilers()" class="self-start sm:self-center inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition-colors">
-                                <svg class="w-4 h-4 text-crimson-600" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
-                                </svg>
-                                <span id="revealSpoilersLabel">Reveal Assignments</span>
-                            </button>
+                            <div class="flex items-center gap-2 self-start sm:self-center">
+                                <button onclick="manualRefreshFromFirebase()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-bold shadow-sm transition-colors">
+                                    <svg class="w-3.5 h-3.5 text-evergreen-600" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                                    <span>Refresh</span>
+                                </button>
+                                <button id="revealSpoilersBtn" onclick="toggleAdminSpoilers()" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition-colors">
+                                    <svg class="w-4 h-4 text-crimson-600" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                                    </svg>
+                                    <span id="revealSpoilersLabel">Reveal Matches</span>
+                                </button>
+                            </div>
                         </div>
 
                         <div class="overflow-x-auto rounded-2xl border border-slate-200">
@@ -424,92 +521,13 @@
                             </table>
                         </div>
                     </div>
-
-                    <!-- Card 3: Repository & CSV Sync (santa_names.csv) -->
-                    <div class="elevated-card rounded-3xl p-6 sm:p-7 space-y-5 border-t-4 border-t-evergreen-600">
-                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                            <div>
-                                <div class="flex items-center gap-2">
-                                    <svg class="w-5 h-5 text-slate-900" fill="currentColor" viewBox="0 0 24 24">
-                                        <path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/>
-                                    </svg>
-                                    <h3 class="font-serif text-xl font-bold text-slate-900">Repository &amp; CSV Sync (<span class="font-mono text-base text-evergreen-700">santa_names.csv</span>)</h3>
-                                </div>
-                                <p class="text-xs sm:text-sm text-slate-500 mt-1">
-                                    Syncs directly with <code class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 font-mono text-xs">santa_names.csv</code> in your repository root so wheel spins save across all devices.
-                                </p>
-                            </div>
-
-                            <!-- Sync Status Pill -->
-                            <div id="syncStatusPill" class="self-start sm:self-center inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-xs font-bold shrink-0">
-                                <span id="syncStatusDot" class="w-2 h-2 rounded-full bg-amber-500"></span>
-                                <span id="syncStatusLabel">Read-Only / Local Mode</span>
-                            </div>
-                        </div>
-
-                        <!-- Read-Only Mode Helpful Notice -->
-                        <div id="readOnlyNoticeBanner" class="rounded-2xl bg-amber-50 border border-amber-200 p-4 text-xs text-amber-900 space-y-1.5">
-                            <p class="font-extrabold flex items-center gap-1.5 text-amber-950">
-                                <svg class="w-4 h-4 text-amber-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                                <span>Cross-Device Saving Not Connected Yet</span>
-                            </p>
-                            <p class="leading-relaxed">
-                                Initial names are read from <code class="font-mono font-bold">./santa_names.csv</code>, but wheel draws cannot write back to GitHub until you enter your <strong>GitHub Username</strong>, <strong>Repository Name</strong>, and a <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener" class="underline font-bold text-crimson-700">Fine-Grained Personal Access Token</a> (with <strong>Contents: Read and write</strong> permission) below. Once connected, click <strong>Copy Participant Share Link</strong> to share <code class="font-mono">https://autovium.com/santa.html#cfg=...</code> so everyone's spins sync automatically!
-                            </p>
-                        </div>
-
-                        <!-- Repo & Token Form Grid -->
-                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-                            <div>
-                                <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">GitHub Username (Owner)</label>
-                                <input type="text" id="cfgOwnerInput" placeholder="e.g., your-username" class="w-full rounded-xl bg-slate-50 border border-slate-300 focus:border-evergreen-600 focus:bg-white px-3.5 py-2.5 text-sm font-medium text-slate-900 outline-none">
-                            </div>
-                            <div>
-                                <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Repository Name</label>
-                                <input type="text" id="cfgRepoInput" placeholder="e.g., autovium.github.io" class="w-full rounded-xl bg-slate-50 border border-slate-300 focus:border-evergreen-600 focus:bg-white px-3.5 py-2.5 text-sm font-medium text-slate-900 outline-none">
-                            </div>
-                            <div>
-                                <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Branch</label>
-                                <input type="text" id="cfgBranchInput" value="main" placeholder="main" class="w-full rounded-xl bg-slate-50 border border-slate-300 focus:border-evergreen-600 focus:bg-white px-3.5 py-2.5 text-sm font-medium text-slate-900 outline-none">
-                            </div>
-                            <div>
-                                <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">CSV File Path (Root)</label>
-                                <input type="text" id="cfgPathInput" value="santa_names.csv" placeholder="santa_names.csv" class="w-full rounded-xl bg-slate-50 border border-slate-300 focus:border-evergreen-600 focus:bg-white px-3.5 py-2.5 text-sm font-medium text-slate-900 outline-none">
-                            </div>
-                        </div>
-
-                        <div class="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-end">
-                            <div class="lg:col-span-5">
-                                <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Personal Access Token (Contents: Read &amp; Write)</label>
-                                <input type="password" id="cfgTokenInput" placeholder="github_pat_..." class="w-full rounded-xl bg-slate-50 border border-slate-300 focus:border-evergreen-600 focus:bg-white px-3.5 py-2.5 text-sm font-medium text-slate-900 outline-none">
-                            </div>
-                            <div class="lg:col-span-7 flex flex-wrap gap-2">
-                                <button onclick="connectAndSyncGitHub()" class="flex-1 min-w-[140px] py-2.5 px-4 rounded-xl bg-evergreen-600 hover:bg-evergreen-700 text-white font-bold text-xs shadow-sm transition-all">
-                                    Save &amp; Connect
-                                </button>
-                                <button id="pullNowBtn" onclick="manualPullCsv()" class="py-2.5 px-3.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-300 text-slate-800 font-bold text-xs shadow-sm transition-all">
-                                    Pull Now
-                                </button>
-                                <button id="pushNowBtn" onclick="manualPushCsv()" class="py-2.5 px-3.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-300 text-slate-800 font-bold text-xs shadow-sm transition-all">
-                                    Push Now
-                                </button>
-                                <button onclick="copyMagicSetupLink()" class="flex-1 min-w-[185px] py-2.5 px-4 rounded-xl bg-crimson-600 hover:bg-crimson-700 text-white font-bold text-xs shadow-sm transition-all flex items-center justify-center gap-1.5">
-                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/></svg>
-                                    <span>Copy Participant Share Link</span>
-                                </button>
-                                <button id="disconnectGhBtn" onclick="disconnectGitHubConfig()" title="Disconnect GitHub" class="hidden py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-red-50 text-slate-600 hover:text-red-600 border border-slate-200 text-xs font-bold transition-colors">
-                                    Disconnect
-                                </button>
-                            </div>
-                        </div>
-                    </div>
                 </div>
             </div>
         </div>
     </div>
 
     <!-- =========================================================================
-         MODALS (Reveal Match, Confirmation, CSV Preview & Export, Toast)
+         MODALS (Reveal Match, Confirmation, Toast)
          ========================================================================= -->
 
     <!-- Spin Winner Reveal Modal -->
@@ -530,7 +548,7 @@
                 </p>
             </div>
             <p class="text-xs text-slate-500 leading-relaxed">
-                Your result has been securely saved. Shhh—don't tell anyone who you drew!
+                Your draw is locked to this device so nobody else can peek at your match. Shhh—keep it secret!
             </p>
             <button onclick="closeWinnerModal()" class="w-full py-3.5 px-6 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm transition-colors">
                 Got It, Keep It Secret!
@@ -554,29 +572,6 @@
         </div>
     </div>
 
-    <!-- CSV Preview & Export Modal -->
-    <div id="csvSnapshotModal" class="hidden fixed inset-0 z-40 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl border border-slate-200 animate-pop-in space-y-4">
-            <div class="flex items-center justify-between">
-                <h3 class="font-serif text-xl font-bold text-slate-900"><code class="font-mono text-lg text-evergreen-700">santa_names.csv</code> Preview &amp; Export</h3>
-                <button onclick="closeCsvModal()" class="text-slate-400 hover:text-slate-700 font-bold text-lg">&times;</button>
-            </div>
-            <p class="text-xs text-slate-500">Standard CSV format (<code class="font-mono text-slate-700">participant,assigned_to,drawn_at</code>) stored in your repository home folder.</p>
-            <textarea id="csvSnapshotTextarea" rows="10" class="w-full rounded-xl bg-slate-900 text-emerald-300 font-mono text-xs p-4 outline-none whitespace-pre overflow-x-auto"></textarea>
-            <div class="flex flex-wrap gap-2">
-                <button onclick="copyCsvSnapshot()" class="flex-1 py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs">
-                    Copy CSV
-                </button>
-                <button onclick="downloadCsvFile()" class="flex-1 py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs">
-                    Download santa_names.csv
-                </button>
-                <button onclick="importCsvSnapshot()" class="flex-1 py-2.5 px-3 rounded-xl bg-evergreen-600 hover:bg-evergreen-700 text-white font-bold text-xs">
-                    Import &amp; Save CSV
-                </button>
-            </div>
-        </div>
-    </div>
-
     <!-- Floating Toast Notification -->
     <div id="toastNotification" class="hidden fixed bottom-5 right-5 z-50 max-w-sm bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-xl border border-slate-700 flex items-center gap-3 text-xs sm:text-sm font-semibold animate-pop-in">
         <span id="toastDot" class="w-2.5 h-2.5 rounded-full bg-evergreen-400 shrink-0"></span>
@@ -585,25 +580,84 @@
 
     <script>
         /* ==========================================================================
-           1. APPLICATION STATE & STORAGE KEYS
+           1. CRYPTOGRAPHIC DEVICE ID, OBFUSCATION & APPLICATION STATE
            ========================================================================== */
-        const LOCAL_DATA_KEY = 'autovium_santa_data_v1';
-        const LOCAL_GH_CFG_KEY = 'autovium_santa_gh_cfg_v1';
+        const LOCAL_DATA_KEY = 'autovium_santa_fb_cache_v1';
+        const LOCAL_FB_CFG_KEY = 'autovium_santa_fb_cfg_v1';
+        const LOCAL_DEVICE_ID_KEY = 'autovium_santa_device_secret_v1';
+        const OBFUSCATION_SALT = 'AutoviumSanta2026!SecretSalt#';
 
+        // Persistent cryptographic Device ID stored per browser/phone
+        function getOrCreateDeviceId() {
+            try {
+                let id = localStorage.getItem(LOCAL_DEVICE_ID_KEY);
+                if (id && id.length >= 16) return id;
+
+                if (window.crypto && window.crypto.getRandomValues) {
+                    const bytes = new Uint8Array(18);
+                    window.crypto.getRandomValues(bytes);
+                    id = Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
+                } else {
+                    id = 'dev_' + Math.random().toString(36).slice(2) + Date.now().toString(36);
+                }
+                localStorage.setItem(LOCAL_DEVICE_ID_KEY, id);
+                return id;
+            } catch (e) {
+                return 'session_' + Math.random().toString(36).slice(2);
+            }
+        }
+
+        const DEVICE_ID = getOrCreateDeviceId();
+
+        // Obfuscate/Deobfuscate recipient name in DB node (`c`) so casual network inspection doesn't expose plain text
+        function obfuscateRecipient(plainName, giverName, roundId) {
+            const key = `${OBFUSCATION_SALT}:${roundId}:${giverName}`;
+            const textBytes = new TextEncoder().encode(plainName);
+            const keyBytes = new TextEncoder().encode(key);
+            const xored = new Uint8Array(textBytes.length);
+            for (let i = 0; i < textBytes.length; i++) {
+                xored[i] = textBytes[i] ^ keyBytes[i % keyBytes.length];
+            }
+            let bin = '';
+            for (let i = 0; i < xored.length; i++) bin += String.fromCharCode(xored[i]);
+            return btoa(bin);
+        }
+
+        function deobfuscateRecipient(cipherB64, giverName, roundId) {
+            try {
+                const key = `${OBFUSCATION_SALT}:${roundId}:${giverName}`;
+                const bin = atob(cipherB64);
+                const xored = new Uint8Array(bin.length);
+                for (let i = 0; i < bin.length; i++) xored[i] = bin.charCodeAt(i);
+                const keyBytes = new TextEncoder().encode(key);
+                const plainBytes = new Uint8Array(xored.length);
+                for (let i = 0; i < xored.length; i++) {
+                    plainBytes[i] = xored[i] ^ keyBytes[i % keyBytes.length];
+                }
+                return new TextDecoder().decode(plainBytes);
+            } catch (e) {
+                return '';
+            }
+        }
+
+        // Convert participant name into a safe Firebase RTDB key (hex-encoded UTF-8)
+        function toSafeDbKey(name) {
+            const bytes = new TextEncoder().encode(name);
+            return 'p_' + Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
+        }
+
+        // Core raffle state
         let raffleData = {
+            roundId: 'r_' + Date.now().toString(36),
             participants: [],   // ["Alice", "Bob", "Charlie"]
-            assignments: {},    // { "Alice": { recipient: "Charlie", drawnAt: "2026-12-11T..." } }
+            claims: {},         // { "Alice": { recipient: "Charlie", deviceId: "...", drawnAt: "..." } }
             adminPin: ""
         };
 
-        // Pre-configured for autovium.com/santa.html with root file santa_names.csv
-        let ghConfig = {
-            owner: '',
-            repo: '',
-            branch: 'main',
-            path: 'santa_names.csv',
-            token: '',
-            sha: null
+        // Firebase RTDB connection config (only dbUrl is shared in #fb= link; auth is optional & never shared)
+        let fbConfig = {
+            dbUrl: '',
+            authToken: ''
         };
 
         let uiState = {
@@ -618,442 +672,382 @@
             adminSpoilersVisible: false,
             pendingConfirmAction: null,
             pendingRemoveName: null,
-            syncState: 'offline' // 'offline' | 'readonly_csv' | 'syncing' | 'synced' | 'error'
+            syncState: 'local' // 'local' | 'syncing' | 'synced' | 'error'
         };
 
-        /* ==========================================================================
-           2. CUSTOM DOMAIN DETECTION & RFC-4180 CSV SERIALIZATION
-           ========================================================================== */
-        function configureDomainDefaults() {
-            try {
-                const host = window.location.hostname.toLowerCase();
-                if (!ghConfig.path) {
-                    ghConfig.path = 'santa_names.csv';
-                }
-                if (host.endsWith('.github.io')) {
-                    const detectedOwner = host.replace('.github.io', '');
-                    const pathParts = window.location.pathname.split('/').filter(Boolean);
-                    const detectedRepo = pathParts.length > 0 ? pathParts[0] : `${detectedOwner}.github.io`;
-                    if (!ghConfig.owner) ghConfig.owner = detectedOwner;
-                    if (!ghConfig.repo) ghConfig.repo = detectedRepo;
-                }
-            } catch (e) {
-                console.warn('Domain default detection skipped:', e);
-            }
+        function isFirebaseConfigured() {
+            return Boolean(fbConfig.dbUrl && fbConfig.dbUrl.startsWith('https://'));
         }
 
-        function escapeCsvField(val) {
-            const str = val == null ? '' : String(val);
-            if (/[",\r\n]/.test(str)) {
-                return `"${str.replace(/"/g, '""')}"`;
+        function normalizeDbUrl(raw) {
+            let url = (raw || '').trim().replace(/\/+$/, '');
+            if (url && !url.startsWith('http://') && !url.startsWith('https://')) {
+                url = 'https://' + url;
             }
-            return str;
+            return url;
         }
 
-        function serializeRaffleToCsv() {
-            const lines = ['participant,assigned_to,drawn_at'];
-            raffleData.participants.forEach(name => {
-                const draw = raffleData.assignments[name];
-                const recipient = draw && draw.recipient ? draw.recipient : '';
-                const drawnAt = draw && draw.drawnAt ? draw.drawnAt : '';
-                lines.push([
-                    escapeCsvField(name),
-                    escapeCsvField(recipient),
-                    escapeCsvField(drawnAt)
-                ].join(','));
-            });
-            return lines.join('\n') + '\n';
-        }
-
-        function parseCsvToRaffleData(csvText) {
-            const rows = [];
-            let currentRow = [];
-            let currentField = '';
-            let inQuotes = false;
-
-            for (let i = 0; i < csvText.length; i++) {
-                const ch = csvText[i];
-                const next = csvText[i + 1];
-
-                if (inQuotes) {
-                    if (ch === '"' && next === '"') {
-                        currentField += '"';
-                        i++;
-                    } else if (ch === '"') {
-                        inQuotes = false;
-                    } else {
-                        currentField += ch;
-                    }
-                } else {
-                    if (ch === '"') {
-                        inQuotes = true;
-                    } else if (ch === ',') {
-                        currentRow.push(currentField.trim());
-                        currentField = '';
-                    } else if (ch === '\r' && next === '\n') {
-                        currentRow.push(currentField.trim());
-                        rows.push(currentRow);
-                        currentRow = [];
-                        currentField = '';
-                        i++;
-                    } else if (ch === '\n' || ch === '\r') {
-                        currentRow.push(currentField.trim());
-                        rows.push(currentRow);
-                        currentRow = [];
-                        currentField = '';
-                    } else {
-                        currentField += ch;
-                    }
-                }
-            }
-            if (currentField.length > 0 || currentRow.length > 0) {
-                currentRow.push(currentField.trim());
-                rows.push(currentRow);
-            }
-
-            const nonEmptyRows = rows.filter(r => r.some(cell => cell !== ''));
-            if (nonEmptyRows.length === 0) {
-                return { participants: [], assignments: {} };
-            }
-
-            const firstCol = nonEmptyRows[0][0].toLowerCase();
-            const hasHeader = ['participant', 'name', 'giver', 'person', 'member', 'santa'].includes(firstCol);
-            const dataRows = hasHeader ? nonEmptyRows.slice(1) : nonEmptyRows;
-
-            const participants = [];
-            const seenLower = new Set();
-            const assignments = {};
-
-            dataRows.forEach(cols => {
-                const name = (cols[0] || '').replace(/\s+/g, ' ').trim();
-                if (!name || seenLower.has(name.toLowerCase())) return;
-                seenLower.add(name.toLowerCase());
-                participants.push(name);
-
-                const assignedTo = (cols[1] || '').replace(/\s+/g, ' ').trim();
-                const drawnAt = (cols[2] || '').trim() || null;
-                if (assignedTo) {
-                    assignments[name] = { recipient: assignedTo, drawnAt };
-                }
-            });
-
-            return { participants, assignments };
-        }
-
-        function isGitHubConfigured() {
-            return Boolean(ghConfig.owner && ghConfig.repo && ghConfig.path && ghConfig.token);
+        function buildFirebaseEndpoint(nodePath) {
+            const base = normalizeDbUrl(fbConfig.dbUrl);
+            const cleanNode = nodePath.replace(/^\/+/, '');
+            const authQuery = fbConfig.authToken ? `?auth=${encodeURIComponent(fbConfig.authToken)}` : '';
+            return `${base}/secret_santa/${cleanNode}.json${authQuery}`;
         }
 
         function saveToLocalCache() {
             try {
                 localStorage.setItem(LOCAL_DATA_KEY, JSON.stringify(raffleData));
-                localStorage.setItem(LOCAL_GH_CFG_KEY, JSON.stringify({
-                    owner: ghConfig.owner,
-                    repo: ghConfig.repo,
-                    branch: ghConfig.branch,
-                    path: ghConfig.path,
-                    token: ghConfig.token
+                localStorage.setItem(LOCAL_FB_CFG_KEY, JSON.stringify({
+                    dbUrl: fbConfig.dbUrl,
+                    authToken: fbConfig.authToken
                 }));
             } catch (e) {
-                console.error('Local cache error:', e);
+                console.error('Local cache save warning:', e);
             }
         }
 
         /* ==========================================================================
-           3. DIRECT RELATIVE CSV FALLBACK & GITHUB CONTENTS API SYNC ENGINE
+           2. FIREBASE REALTIME DATABASE REST ENGINE & CSV FALLBACK LOADER
            ========================================================================== */
-        function encodeUtf8Base64(str) {
-            const bytes = new TextEncoder().encode(str);
-            let binary = '';
-            for (let i = 0; i < bytes.length; i++) {
-                binary += String.fromCharCode(bytes[i]);
-            }
-            return btoa(binary);
-        }
-
-        function decodeUtf8Base64(b64) {
-            const binary = atob(b64.replace(/\s/g, ''));
-            const bytes = new Uint8Array(binary.length);
-            for (let i = 0; i < binary.length; i++) {
-                bytes[i] = binary.charCodeAt(i);
-            }
-            return new TextDecoder().decode(bytes);
-        }
-
-        function normalizeAssignments(rawAssignments) {
-            const normalized = {};
-            if (!rawAssignments || typeof rawAssignments !== 'object') return normalized;
-            for (const [giver, val] of Object.entries(rawAssignments)) {
-                if (typeof val === 'string') {
-                    normalized[giver] = { recipient: val, drawnAt: null };
-                } else if (val && typeof val === 'object' && val.recipient) {
-                    normalized[giver] = { recipient: val.recipient, drawnAt: val.drawnAt || null };
-                }
-            }
-            return normalized;
-        }
-
         function setSyncIndicator(state, customLabel = null) {
             uiState.syncState = state;
             const pill = document.getElementById('syncStatusPill');
             const dot = document.getElementById('syncStatusDot');
             const label = document.getElementById('syncStatusLabel');
-            const disconnectBtn = document.getElementById('disconnectGhBtn');
-            const readOnlyBanner = document.getElementById('readOnlyNoticeBanner');
+            const disconnectBtn = document.getElementById('disconnectFbBtn');
 
             if (!pill || !dot || !label) return;
 
-            if (isGitHubConfigured()) {
+            if (isFirebaseConfigured()) {
                 if (disconnectBtn) disconnectBtn.classList.remove('hidden');
-                if (readOnlyBanner) readOnlyBanner.classList.add('hidden');
             } else {
                 if (disconnectBtn) disconnectBtn.classList.add('hidden');
-                if (readOnlyBanner) readOnlyBanner.classList.remove('hidden');
             }
 
             if (state === 'syncing') {
                 pill.className = 'self-start sm:self-center inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-xs font-bold shrink-0';
                 dot.className = 'w-2 h-2 rounded-full bg-amber-500 animate-ping';
-                label.textContent = customLabel || 'Syncing santa_names.csv...';
+                label.textContent = customLabel || 'Syncing with Firebase...';
             } else if (state === 'synced') {
                 pill.className = 'self-start sm:self-center inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-evergreen-50 border border-evergreen-200 text-evergreen-800 text-xs font-bold shrink-0';
                 dot.className = 'w-2 h-2 rounded-full bg-evergreen-600';
-                label.textContent = customLabel || `Synced: ${ghConfig.owner}/${ghConfig.repo}`;
+                label.textContent = customLabel || 'Connected & Synced';
             } else if (state === 'error') {
                 pill.className = 'self-start sm:self-center inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-red-50 border border-red-200 text-red-800 text-xs font-bold shrink-0';
                 dot.className = 'w-2 h-2 rounded-full bg-red-600';
-                label.textContent = customLabel || 'Sync Error — Check Repo/Token';
-            } else if (state === 'readonly_csv') {
-                pill.className = 'self-start sm:self-center inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-xs font-bold shrink-0';
-                dot.className = 'w-2 h-2 rounded-full bg-amber-500';
-                label.textContent = customLabel || 'Loaded ./santa_names.csv (Read-Only)';
+                label.textContent = customLabel || 'Connection / Rules Error';
             } else {
                 pill.className = 'self-start sm:self-center inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-xs font-bold shrink-0';
                 dot.className = 'w-2 h-2 rounded-full bg-amber-500';
-                label.textContent = customLabel || 'Read-Only / Local Mode';
+                label.textContent = customLabel || 'Local Demo Mode';
             }
         }
 
-        // Direct Relative CSV Read Fallback (./santa_names.csv)
-        async function fetchDirectRelativeCsv() {
-            const csvRelPath = `./${(ghConfig.path || 'santa_names.csv').replace(/^\/+/, '')}?t=${Date.now()}`;
-            try {
-                const resp = await fetch(csvRelPath, { cache: 'no-store' });
-                if (!resp.ok) return false;
-                const text = await resp.text();
-                // Guard against HTML 404 fallback pages on custom domains
-                if (/^\s*<!doctype html/i.test(text) || /^\s*<html/i.test(text)) {
-                    return false;
-                }
-                const parsed = parseCsvToRaffleData(text);
-                if (parsed.participants.length > 0) {
-                    raffleData.participants = parsed.participants;
-                    raffleData.assignments = parsed.assignments;
-                    saveToLocalCache();
-                    setSyncIndicator('readonly_csv');
-                    return true;
-                }
-                return false;
-            } catch (e) {
-                return false;
+        // Parse Firebase `/secret_santa` snapshot into `raffleData`
+        function applyFirebaseSnapshot(dbObj) {
+            if (!dbObj || typeof dbObj !== 'object') {
+                return;
             }
+            const roundId = typeof dbObj.roundId === 'string' && dbObj.roundId ? dbObj.roundId : raffleData.roundId;
+            const participants = Array.isArray(dbObj.participants)
+                ? dbObj.participants.filter(Boolean)
+                : (dbObj.participants && typeof dbObj.participants === 'object'
+                    ? Object.values(dbObj.participants).filter(Boolean)
+                    : []);
+
+            const claims = {};
+            if (dbObj.claims && typeof dbObj.claims === 'object') {
+                for (const entry of Object.values(dbObj.claims)) {
+                    if (!entry || typeof entry !== 'object') continue;
+                    const giver = entry.g;
+                    const deviceId = entry.d;
+                    const cipher = entry.c;
+                    const drawnAt = entry.t || null;
+                    if (giver && deviceId && cipher) {
+                        const plainRecipient = deobfuscateRecipient(cipher, giver, roundId);
+                        if (plainRecipient) {
+                            claims[giver] = {
+                                recipient: plainRecipient,
+                                deviceId: deviceId,
+                                drawnAt: drawnAt
+                            };
+                        }
+                    }
+                }
+            }
+
+            raffleData.roundId = roundId;
+            raffleData.participants = participants;
+            raffleData.claims = claims;
+            if (typeof dbObj.adminPin === 'string') {
+                raffleData.adminPin = dbObj.adminPin;
+            }
+            saveToLocalCache();
         }
 
-        // Fetch latest santa_names.csv + SHA from GitHub Contents API
-        async function fetchGitHubCsv(silent = false) {
-            if (!isGitHubConfigured()) {
-                return await fetchDirectRelativeCsv();
-            }
-            if (!silent) setSyncIndicator('syncing', 'Pulling santa_names.csv...');
-
-            const cleanPath = ghConfig.path.replace(/^\/+/, '');
-            const branch = encodeURIComponent(ghConfig.branch || 'main');
-            const apiUrl = `https://api.github.com/repos/${encodeURIComponent(ghConfig.owner)}/${encodeURIComponent(ghConfig.repo)}/contents/${cleanPath}?ref=${branch}&_cb=${Date.now()}`;
+        // Pull latest state from Firebase Realtime Database
+        async function fetchFirebaseState(silent = false) {
+            if (!isFirebaseConfigured()) return false;
+            if (!silent) setSyncIndicator('syncing');
 
             try {
-                const response = await fetch(apiUrl, {
-                    method: 'GET',
-                    headers: {
-                        'Authorization': `Bearer ${ghConfig.token}`,
-                        'Accept': 'application/vnd.github+json',
-                        'X-GitHub-Api-Version': '2022-11-28'
-                    },
-                    cache: 'no-store'
-                });
-
-                if (response.status === 404) {
-                    ghConfig.sha = null;
-                    setSyncIndicator('synced', 'Connected (Will Create CSV)');
-                    return true;
+                const url = buildFirebaseEndpoint('');
+                const resp = await fetch(url, { method: 'GET', cache: 'no-store' });
+                if (!resp.ok) {
+                    const errBody = await resp.json().catch(() => ({}));
+                    throw new Error(errBody.error || `HTTP ${resp.status}`);
                 }
-
-                if (!response.ok) {
-                    const errJson = await response.json().catch(() => ({}));
-                    throw new Error(errJson.message || `HTTP ${response.status}`);
+                const data = await resp.json();
+                if (data) {
+                    applyFirebaseSnapshot(data);
                 }
-
-                const payload = await response.json();
-                ghConfig.sha = payload.sha;
-
-                if (payload.content !== undefined) {
-                    const decodedCsv = decodeUtf8Base64(payload.content);
-                    const parsed = parseCsvToRaffleData(decodedCsv);
-                    raffleData.participants = parsed.participants;
-                    raffleData.assignments = parsed.assignments;
-                    saveToLocalCache();
-                }
-
                 setSyncIndicator('synced');
                 return true;
             } catch (err) {
-                console.error('GitHub CSV GET error:', err);
-                setSyncIndicator('error', 'Sync Error');
+                console.error('Firebase GET error:', err);
+                setSyncIndicator('error', 'Sync Error — Check URL/Rules');
                 if (!silent) {
-                    showToast(`CSV pull error: ${err.message}`, 'error');
+                    showToast(`Firebase error: ${err.message}`, 'error');
                 }
                 return false;
             }
         }
 
-        // Write updated santa_names.csv to GitHub Contents API using current blob SHA
-        async function pushGitHubCsv(commitMessage = 'Update santa_names.csv') {
+        // Write full admin state (participants, roundId, claims, adminPin) to Firebase
+        async function pushFullAdminStateToFirebase() {
             saveToLocalCache();
-            if (!isGitHubConfigured()) return { ok: true };
+            if (!isFirebaseConfigured()) return true;
 
-            setSyncIndicator('syncing', 'Saving santa_names.csv...');
-            const cleanPath = ghConfig.path.replace(/^\/+/, '');
-            const apiUrl = `https://api.github.com/repos/${encodeURIComponent(ghConfig.owner)}/${encodeURIComponent(ghConfig.repo)}/contents/${cleanPath}`;
+            setSyncIndicator('syncing', 'Saving...');
+            const claimsPayload = {};
+            const deviceLocksPayload = {};
 
-            const csvString = serializeRaffleToCsv();
-            const requestBody = {
-                message: commitMessage,
-                content: encodeUtf8Base64(csvString),
-                branch: ghConfig.branch || 'main'
-            };
-            if (ghConfig.sha) {
-                requestBody.sha = ghConfig.sha;
+            for (const [giver, info] of Object.entries(raffleData.claims)) {
+                const safeKey = toSafeDbKey(giver);
+                claimsPayload[safeKey] = {
+                    g: giver,
+                    c: obfuscateRecipient(info.recipient, giver, raffleData.roundId),
+                    d: info.deviceId,
+                    t: info.drawnAt || new Date().toISOString()
+                };
+                deviceLocksPayload[info.deviceId] = safeKey;
             }
 
+            const rootPayload = {
+                roundId: raffleData.roundId,
+                participants: raffleData.participants,
+                claims: claimsPayload,
+                deviceLocks: deviceLocksPayload,
+                adminPin: raffleData.adminPin || '',
+                updatedAt: new Date().toISOString()
+            };
+
             try {
-                const response = await fetch(apiUrl, {
+                const resp = await fetch(buildFirebaseEndpoint(''), {
                     method: 'PUT',
-                    headers: {
-                        'Authorization': `Bearer ${ghConfig.token}`,
-                        'Accept': 'application/vnd.github+json',
-                        'Content-Type': 'application/json',
-                        'X-GitHub-Api-Version': '2022-11-28'
-                    },
-                    body: JSON.stringify(requestBody)
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(rootPayload)
+                });
+                if (!resp.ok) {
+                    const errBody = await resp.json().catch(() => ({}));
+                    throw new Error(errBody.error || `HTTP ${resp.status}`);
+                }
+                setSyncIndicator('synced');
+                return true;
+            } catch (err) {
+                console.error('Firebase PUT error:', err);
+                setSyncIndicator('error', 'Save Failed');
+                showToast(`Could not save to Firebase: ${err.message}`, 'error');
+                return false;
+            }
+        }
+
+        // Atomic Write-Once Claim on Firebase (enforces 1 draw per device + 1 claim per participant)
+        async function atomicClaimInFirebase(giver, recipient, drawnAtIso) {
+            if (!isFirebaseConfigured()) {
+                raffleData.claims[giver] = {
+                    recipient,
+                    deviceId: DEVICE_ID,
+                    drawnAt: drawnAtIso
+                };
+                saveToLocalCache();
+                return { ok: true };
+            }
+
+            const safeKey = toSafeDbKey(giver);
+            const lockUrl = buildFirebaseEndpoint(`deviceLocks/${encodeURIComponent(DEVICE_ID)}`);
+            const claimUrl = buildFirebaseEndpoint(`claims/${safeKey}`);
+
+            try {
+                // Step 1: Claim this device's lock for the current round (write-once in Security Rules)
+                const lockResp = await fetch(lockUrl, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(safeKey)
                 });
 
-                if (response.status === 409 || response.status === 422) {
-                    setSyncIndicator('syncing', 'Resolving Conflict...');
-                    return { ok: false, conflict: true };
+                if (!lockResp.ok) {
+                    // Either this device already claimed a name or rules rejected duplicate write
+                    await fetchFirebaseState(true);
+                    return { ok: false, reason: 'device_already_claimed' };
                 }
 
-                if (!response.ok) {
-                    const errJson = await response.json().catch(() => ({}));
-                    throw new Error(errJson.message || `HTTP ${response.status}`);
+                // Step 2: Claim the participant node (write-once in Security Rules)
+                const claimBody = {
+                    g: giver,
+                    c: obfuscateRecipient(recipient, giver, raffleData.roundId),
+                    d: DEVICE_ID,
+                    t: drawnAtIso
+                };
+
+                const claimResp = await fetch(claimUrl, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(claimBody)
+                });
+
+                if (!claimResp.ok) {
+                    // Another phone claimed this participant a split-second earlier
+                    await fetchFirebaseState(true);
+                    return { ok: false, reason: 'participant_already_claimed' };
                 }
 
-                const result = await response.json();
-                if (result.content && result.content.sha) {
-                    ghConfig.sha = result.content.sha;
-                }
+                raffleData.claims[giver] = {
+                    recipient,
+                    deviceId: DEVICE_ID,
+                    drawnAt: drawnAtIso
+                };
+                saveToLocalCache();
                 setSyncIndicator('synced');
                 return { ok: true };
             } catch (err) {
-                console.error('GitHub CSV PUT error:', err);
-                setSyncIndicator('error', 'Save Failed');
-                showToast(`Could not save CSV: ${err.message}`, 'error');
-                return { ok: false, error: err.message };
+                console.error('Atomic claim network error:', err);
+                return { ok: false, reason: 'network_error', message: err.message };
             }
         }
 
-        // Atomic Admin Mutation with fetch-before-write & up to 3 conflict retries
-        async function mutateAndSyncAdmin(mutatorFn, commitMessage) {
-            if (isGitHubConfigured()) {
-                await fetchGitHubCsv(true);
-            }
-            mutatorFn();
+        // Parse ./santa_names.csv from root directory
+        function parseCsvNames(csvText) {
+            const lines = csvText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+            if (lines.length === 0) return [];
+            const firstCell = lines[0].split(',')[0].replace(/^["']|["']$/g, '').trim().toLowerCase();
+            const startIdx = ['participant', 'name', 'giver', 'person', 'member', 'santa'].includes(firstCell) ? 1 : 0;
 
-            if (!isGitHubConfigured()) {
-                saveToLocalCache();
-                return true;
-            }
-
-            for (let attempt = 1; attempt <= 3; attempt++) {
-                const res = await pushGitHubCsv(commitMessage);
-                if (res.ok) return true;
-                if (res.conflict) {
-                    await fetchGitHubCsv(true);
-                    mutatorFn();
-                } else {
-                    return false;
+            const names = [];
+            const seen = new Set();
+            for (let i = startIdx; i < lines.length; i++) {
+                const rawCell = lines[i].split(',')[0].replace(/^["']|["']$/g, '').replace(/\s+/g, ' ').trim();
+                if (rawCell && !seen.has(rawCell.toLowerCase())) {
+                    seen.add(rawCell.toLowerCase());
+                    names.push(rawCell);
                 }
             }
-            setSyncIndicator('error', 'Sync Conflict');
-            showToast('Conflict resolving failed after 3 retries. Please pull & retry.', 'error');
-            return false;
+            return names;
+        }
+
+        async function importFromRootCsv(silent = false) {
+            try {
+                const resp = await fetch(`./santa_names.csv?t=${Date.now()}`, { cache: 'no-store' });
+                if (!resp.ok) {
+                    if (!silent) showToast('Could not find ./santa_names.csv in root folder.', 'error');
+                    return false;
+                }
+                const text = await resp.text();
+                if (/^\s*<!doctype html/i.test(text) || /^\s*<html/i.test(text)) {
+                    if (!silent) showToast('santa_names.csv not found on server.', 'error');
+                    return false;
+                }
+                const csvNames = parseCsvNames(text);
+                if (csvNames.length === 0) {
+                    if (!silent) showToast('santa_names.csv has no names yet.', 'info');
+                    return false;
+                }
+
+                const existingLower = new Set(raffleData.participants.map(p => p.toLowerCase()));
+                let added = 0;
+                csvNames.forEach(n => {
+                    if (!existingLower.has(n.toLowerCase())) {
+                        raffleData.participants.push(n);
+                        existingLower.add(n.toLowerCase());
+                        added++;
+                    }
+                });
+
+                if (added > 0) {
+                    await pushFullAdminStateToFirebase();
+                    if (uiState.settingsOpen) renderAdminView();
+                    renderRaffleView();
+                    if (!silent) showToast(`Imported ${added} name(s) from santa_names.csv!`, 'success');
+                } else if (!silent) {
+                    showToast('All names from santa_names.csv are already loaded.', 'info');
+                }
+                return true;
+            } catch (e) {
+                if (!silent) showToast('Error reading santa_names.csv.', 'error');
+                return false;
+            }
         }
 
         async function initializeAppStorage() {
-            // 1. Load cached state
+            // 1. Restore local cache
             try {
                 const cachedData = localStorage.getItem(LOCAL_DATA_KEY);
                 if (cachedData) {
                     const parsed = JSON.parse(cachedData);
-                    raffleData.participants = Array.isArray(parsed.participants) ? parsed.participants : [];
-                    raffleData.assignments = normalizeAssignments(parsed.assignments);
-                    raffleData.adminPin = typeof parsed.adminPin === 'string' ? parsed.adminPin : "";
+                    if (parsed.roundId) raffleData.roundId = parsed.roundId;
+                    if (Array.isArray(parsed.participants)) raffleData.participants = parsed.participants;
+                    if (parsed.claims && typeof parsed.claims === 'object') raffleData.claims = parsed.claims;
+                    if (typeof parsed.adminPin === 'string') raffleData.adminPin = parsed.adminPin;
                 }
-                const cachedCfg = localStorage.getItem(LOCAL_GH_CFG_KEY);
+                const cachedCfg = localStorage.getItem(LOCAL_FB_CFG_KEY);
                 if (cachedCfg) {
-                    Object.assign(ghConfig, JSON.parse(cachedCfg));
+                    Object.assign(fbConfig, JSON.parse(cachedCfg));
                 }
-            } catch (e) {
-                console.warn('Cache parse warning:', e);
-            }
+            } catch (e) {}
 
-            // 2. Ensure custom domain defaults (santa_names.csv in root)
-            configureDomainDefaults();
-
-            // 3. Parse Magic Setup Link in URL hash (#cfg=...)
+            // 2. Check for single shareable link hash (#fb=<base64_db_url>)
             try {
                 const hash = window.location.hash;
-                if (hash && hash.startsWith('#cfg=')) {
-                    const encoded = hash.slice(5);
-                    const decoded = decodeURIComponent(atob(encoded));
-                    const cfg = JSON.parse(decoded);
-                    if (cfg && cfg.owner && cfg.repo && cfg.token) {
-                        ghConfig.owner = cfg.owner;
-                        ghConfig.repo = cfg.repo;
-                        ghConfig.branch = cfg.branch || 'main';
-                        ghConfig.path = cfg.path || 'santa_names.csv';
-                        ghConfig.token = cfg.token;
-                        ghConfig.sha = null;
+                if (hash && hash.startsWith('#fb=')) {
+                    const encoded = hash.slice(4);
+                    const decodedUrl = decodeURIComponent(atob(encoded));
+                    if (decodedUrl && decodedUrl.startsWith('https://')) {
+                        fbConfig.dbUrl = normalizeDbUrl(decodedUrl);
                         saveToLocalCache();
-                        history.replaceState(null, '', window.location.pathname + window.location.search);
+                        // Keep clean URL while preserving #fb= if user bookmarks/shares directly
                     }
                 }
             } catch (e) {
-                console.error('Magic link parse error:', e);
+                console.error('Share link parse error:', e);
             }
 
-            // 4. Sync from GitHub Contents API or fallback to relative ./santa_names.csv
-            if (isGitHubConfigured()) {
-                await fetchGitHubCsv(true);
+            // 3. Fetch live state from Firebase (or seed from ./santa_names.csv if empty)
+            if (isFirebaseConfigured()) {
+                const ok = await fetchFirebaseState(true);
+                if (ok && raffleData.participants.length === 0) {
+                    await importFromRootCsv(true);
+                }
             } else {
-                const loadedDirect = await fetchDirectRelativeCsv();
-                if (!loadedDirect) {
-                    setSyncIndicator('offline');
+                setSyncIndicator('local');
+                if (raffleData.participants.length === 0) {
+                    await importFromRootCsv(true);
                 }
             }
         }
 
         /* ==========================================================================
-           4. DEADLOCK-FREE SECRET SANTA MATCHING ENGINE
+           3. ANTI-PEEK DEVICE LOCK HELPERS & DEADLOCK-FREE MATCHING ENGINE
            ========================================================================== */
+        // Returns the participant name already claimed by THIS browser/phone in the current round (or null)
+        function getParticipantClaimedByThisDevice() {
+            for (const [giver, claim] of Object.entries(raffleData.claims)) {
+                if (claim && claim.deviceId === DEVICE_ID && raffleData.participants.includes(giver)) {
+                    return giver;
+                }
+            }
+            return null;
+        }
+
         function canCompleteValidDerangement(unassignedGivers, availableRecipients) {
             const n = unassignedGivers.length;
             if (n !== availableRecipients.length) return false;
@@ -1084,12 +1078,12 @@
         }
 
         function getValidRecipientsFor(giver) {
-            const claimedSet = new Set(Object.values(raffleData.assignments).map(a => a.recipient));
-            const unclaimed = raffleData.participants.filter(p => !claimedSet.has(p));
+            const claimedRecipients = new Set(Object.values(raffleData.claims).map(c => c.recipient));
+            const unclaimed = raffleData.participants.filter(p => !claimedRecipients.has(p));
             const candidates = unclaimed.filter(p => p !== giver);
 
             const otherUnassignedGivers = raffleData.participants.filter(
-                p => p !== giver && !Object.prototype.hasOwnProperty.call(raffleData.assignments, p)
+                p => p !== giver && !Object.prototype.hasOwnProperty.call(raffleData.claims, p)
             );
 
             return candidates.filter(candidate => {
@@ -1099,8 +1093,51 @@
         }
 
         /* ==========================================================================
-           5. WEB AUDIO API SOUND EFFECTS & CONFETTI
+           4. SUBTLE FALLING SNOW, WEB AUDIO API SOUNDS & CONFETTI
            ========================================================================== */
+        function initSnowfall() {
+            const canvas = document.getElementById('snowCanvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+
+            function resizeSnow() {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            }
+            resizeSnow();
+            window.addEventListener('resize', resizeSnow);
+
+            const flakes = Array.from({ length: 38 }, () => ({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height,
+                r: 1.5 + Math.random() * 2.5,
+                vy: 0.4 + Math.random() * 0.8,
+                vx: (Math.random() - 0.5) * 0.4,
+                alpha: 0.25 + Math.random() * 0.35
+            }));
+
+            function renderSnow() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                flakes.forEach(f => {
+                    f.y += f.vy;
+                    f.x += f.vx;
+                    if (f.y > canvas.height + 5) {
+                        f.y = -5;
+                        f.x = Math.random() * canvas.width;
+                    }
+                    if (f.x > canvas.width) f.x = 0;
+                    if (f.x < 0) f.x = canvas.width;
+
+                    ctx.beginPath();
+                    ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(203, 213, 225, ${f.alpha})`;
+                    ctx.fill();
+                });
+                requestAnimationFrame(renderSnow);
+            }
+            requestAnimationFrame(renderSnow);
+        }
+
         let audioCtx = null;
 
         function ensureAudio() {
@@ -1206,7 +1243,7 @@
         }
 
         /* ==========================================================================
-           6. SETTINGS OVERLAY & RAFFLE WHEEL CANVAS RENDERER
+           5. SETTINGS OVERLAY & RAFFLE WHEEL CANVAS RENDERER
            ========================================================================== */
         async function openAdminSettings() {
             if (uiState.isSpinning) return;
@@ -1214,8 +1251,8 @@
             document.getElementById('adminSettingsOverlay').classList.remove('hidden');
             document.body.classList.add('overflow-hidden');
             renderAdminView();
-            if (isGitHubConfigured()) {
-                await fetchGitHubCsv(true);
+            if (isFirebaseConfigured()) {
+                await fetchFirebaseState(true);
                 if (uiState.settingsOpen) renderAdminView();
             }
         }
@@ -1325,6 +1362,12 @@
             emptyState.classList.add('hidden');
             workspace.classList.remove('hidden');
 
+            // Auto-select this device's claimed participant if nothing is selected yet
+            const deviceClaimedUser = getParticipantClaimedByThisDevice();
+            if (!uiState.selectedUser && deviceClaimedUser) {
+                uiState.selectedUser = deviceClaimedUser;
+            }
+
             const select = document.getElementById('participantSelect');
             const prevVal = uiState.selectedUser;
             select.innerHTML = '<option value="">-- Choose your name --</option>';
@@ -1332,8 +1375,14 @@
             raffleData.participants.forEach(name => {
                 const opt = document.createElement('option');
                 opt.value = name;
-                const hasDrawn = Object.prototype.hasOwnProperty.call(raffleData.assignments, name);
-                opt.textContent = hasDrawn ? `${name} (✓ Already Drawn)` : name;
+                const claim = raffleData.claims[name];
+                if (claim) {
+                    opt.textContent = claim.deviceId === DEVICE_ID
+                        ? `${name} (✓ Your Draw)`
+                        : `${name} (✓ Drawn)`;
+                } else {
+                    opt.textContent = name;
+                }
                 select.appendChild(opt);
             });
 
@@ -1345,7 +1394,7 @@
             }
 
             const total = raffleData.participants.length;
-            const drawnCount = Object.keys(raffleData.assignments).filter(g => raffleData.participants.includes(g)).length;
+            const drawnCount = Object.keys(raffleData.claims).filter(g => raffleData.participants.includes(g)).length;
             const pct = total > 0 ? Math.round((drawnCount / total) * 100) : 0;
             document.getElementById('raffleProgressLabel').textContent = `${drawnCount} / ${total} Drawn`;
             document.getElementById('raffleProgressBar').style.width = `${pct}%`;
@@ -1358,14 +1407,20 @@
             uiState.selectedUser = select.value;
             uiState.matchHiddenInCard = false;
 
-            // Silently refresh latest santa_names.csv when a participant selects their name
-            if (uiState.selectedUser) {
-                await fetchGitHubCsv(true);
+            // Silently sync latest claims whenever a participant selects a name
+            if (uiState.selectedUser && isFirebaseConfigured()) {
+                await fetchFirebaseState(true);
                 const current = uiState.selectedUser;
                 Array.from(select.options).forEach(opt => {
                     if (opt.value) {
-                        const done = Object.prototype.hasOwnProperty.call(raffleData.assignments, opt.value);
-                        opt.textContent = done ? `${opt.value} (✓ Already Drawn)` : opt.value;
+                        const claim = raffleData.claims[opt.value];
+                        if (claim) {
+                            opt.textContent = claim.deviceId === DEVICE_ID
+                                ? `${opt.value} (✓ Your Draw)`
+                                : `${opt.value} (✓ Drawn)`;
+                        } else {
+                            opt.textContent = opt.value;
+                        }
                     }
                 });
                 select.value = current;
@@ -1374,17 +1429,31 @@
             updateSelectedUserPanel();
         }
 
+        function selectThisDeviceClaimedUser() {
+            const mine = getParticipantClaimedByThisDevice();
+            if (mine) {
+                uiState.selectedUser = mine;
+                document.getElementById('participantSelect').value = mine;
+                updateSelectedUserPanel();
+            }
+        }
+
         function updateSelectedUserPanel() {
             const user = uiState.selectedUser;
             const drawnCard = document.getElementById('alreadyDrawnCard');
+            const lockedCard = document.getElementById('deviceLockedNoticeCard');
+            const switchBtn = document.getElementById('switchToMyDrawBtn');
             const spinBtn = document.getElementById('spinWheelBtn');
             const spinBtnText = document.getElementById('spinWheelBtnText');
             const wheelHeading = document.getElementById('wheelHeading');
             const wheelSubheading = document.getElementById('wheelSubheading');
 
+            drawnCard.classList.add('hidden');
+            lockedCard.classList.add('hidden');
+            switchBtn.classList.add('hidden');
+
             if (!user) {
                 uiState.wheelSlices = [...raffleData.participants];
-                drawnCard.classList.add('hidden');
                 spinBtn.disabled = true;
                 spinBtnText.textContent = 'Select Your Name First';
                 wheelHeading.textContent = 'Select your name to load the wheel';
@@ -1397,27 +1466,58 @@
             uiState.wheelSlices = raffleData.participants.filter(p => p !== user);
             drawRaffleWheel();
 
-            const existingDraw = raffleData.assignments[user];
-            if (existingDraw && existingDraw.recipient) {
-                drawnCard.classList.remove('hidden');
-                const matchNameEl = document.getElementById('revealedMatchName');
-                matchNameEl.textContent = uiState.matchHiddenInCard ? '••••••••' : existingDraw.recipient;
-                document.getElementById('toggleMatchBtnText').textContent = uiState.matchHiddenInCard ? 'Show Name' : 'Hide Name';
+            const existingClaim = raffleData.claims[user];
+            const thisDeviceClaimedUser = getParticipantClaimedByThisDevice();
 
-                const tsEl = document.getElementById('drawnTimestampText');
-                if (existingDraw.drawnAt) {
-                    const d = new Date(existingDraw.drawnAt);
-                    tsEl.textContent = `Drawn on ${d.toLocaleDateString()} at ${d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
+            if (existingClaim && existingClaim.recipient) {
+                if (existingClaim.deviceId === DEVICE_ID) {
+                    // Case 1: Claimed on THIS exact device -> show their match
+                    drawnCard.classList.remove('hidden');
+                    const matchNameEl = document.getElementById('revealedMatchName');
+                    matchNameEl.textContent = uiState.matchHiddenInCard ? '••••••••' : existingClaim.recipient;
+                    document.getElementById('toggleMatchBtnText').textContent = uiState.matchHiddenInCard ? 'Show Name' : 'Hide Name';
+
+                    const tsEl = document.getElementById('drawnTimestampText');
+                    if (existingClaim.drawnAt) {
+                        const d = new Date(existingClaim.drawnAt);
+                        tsEl.textContent = `Drawn on ${d.toLocaleDateString()} at ${d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
+                    } else {
+                        tsEl.textContent = 'Locked to this device';
+                    }
+
+                    spinBtn.disabled = true;
+                    spinBtnText.textContent = 'You Have Already Drawn';
+                    wheelHeading.textContent = `Hi ${user}, your draw is complete!`;
+                    wheelSubheading.textContent = 'Your Secret Santa match is shown on the left.';
                 } else {
-                    tsEl.textContent = 'Saved in raffle records';
+                    // Case 2: Claimed on a DIFFERENT device -> ANTI-PEEK BLOCK!
+                    lockedCard.classList.remove('hidden');
+                    document.getElementById('deviceLockedTitle').textContent = 'Protected — Already Drawn';
+                    document.getElementById('deviceLockedMessage').textContent =
+                        'This name has already been drawn on another device. To protect everyone’s Secret Santa surprise, matches can only be viewed on the device that spun.';
+                    if (thisDeviceClaimedUser) {
+                        switchBtn.classList.remove('hidden');
+                    }
+
+                    spinBtn.disabled = true;
+                    spinBtnText.textContent = 'Already Drawn on Another Device';
+                    wheelHeading.textContent = `${user} has already spun`;
+                    wheelSubheading.textContent = 'Select your own name above to spin or view your match.';
                 }
+            } else if (thisDeviceClaimedUser && thisDeviceClaimedUser !== user) {
+                // Case 3: User hasn't spun yet, but THIS device already spun for someone else in this round -> ANTI-PEEK DEVICE LIMIT!
+                lockedCard.classList.remove('hidden');
+                document.getElementById('deviceLockedTitle').textContent = 'One Draw Per Device';
+                document.getElementById('deviceLockedMessage').textContent =
+                    `You have already drawn a name (${thisDeviceClaimedUser}) on this device. Each phone or browser can only spin once so nobody can claim multiple names.`;
+                switchBtn.classList.remove('hidden');
 
                 spinBtn.disabled = true;
-                spinBtnText.textContent = 'You Have Already Drawn';
-                wheelHeading.textContent = `Hi ${user}, your draw is complete!`;
-                wheelSubheading.textContent = 'Your Secret Santa match is shown on the left.';
+                spinBtnText.textContent = 'Device Already Used This Round';
+                wheelHeading.textContent = 'This device has already completed a draw';
+                wheelSubheading.textContent = 'Please use each person’s own phone or device to spin.';
             } else {
-                drawnCard.classList.add('hidden');
+                // Case 4: Eligible to spin!
                 spinBtn.disabled = false;
                 spinBtnText.textContent = `Spin the Wheel as ${user}!`;
                 wheelHeading.textContent = `Ready, ${user}? Spin to reveal your match!`;
@@ -1431,7 +1531,7 @@
         }
 
         /* ==========================================================================
-           7. SPIN EXECUTION WITH BACKGROUND FETCH & 409 CONFLICT RETRY
+           6. SPIN EXECUTION WITH ATOMIC FIREBASE DEVICE-LOCK CLAIM & RETRIES
            ========================================================================== */
         async function executeRaffleSpin() {
             if (uiState.isSpinning || !uiState.selectedUser) return;
@@ -1448,26 +1548,42 @@
             spinIcon.classList.add('animate-spin');
             spinBtnText.textContent = 'Preparing Wheel...';
 
-            // 1. Silently pull latest santa_names.csv before selecting match
-            const fetched = await fetchGitHubCsv(true);
-            if (!fetched && isGitHubConfigured()) {
-                uiState.isSpinning = false;
-                selectEl.disabled = false;
-                spinBtn.disabled = false;
-                spinIcon.classList.remove('animate-spin');
-                spinBtnText.textContent = `Spin the Wheel as ${giver}!`;
-                showToast('Unable to load latest raffle state. Please check your connection.', 'error');
-                return;
+            // 1. Fetch freshest state from Firebase before choosing a recipient
+            if (isFirebaseConfigured()) {
+                const fetched = await fetchFirebaseState(true);
+                if (!fetched) {
+                    uiState.isSpinning = false;
+                    selectEl.disabled = false;
+                    spinBtn.disabled = false;
+                    spinIcon.classList.remove('animate-spin');
+                    spinBtnText.textContent = `Spin the Wheel as ${giver}!`;
+                    showToast('Unable to connect right now. Please check your internet connection.', 'error');
+                    return;
+                }
             }
 
-            // 2. Check if this user already spun on another device
-            if (Object.prototype.hasOwnProperty.call(raffleData.assignments, giver)) {
+            // 2. Re-verify anti-peek locks after live sync
+            const deviceClaim = getParticipantClaimedByThisDevice();
+            if (deviceClaim && deviceClaim !== giver) {
                 uiState.isSpinning = false;
                 selectEl.disabled = false;
                 spinIcon.classList.remove('animate-spin');
                 renderRaffleView();
-                showToast('You already spun! Showing your saved match.', 'info');
-                openWinnerModal(giver, raffleData.assignments[giver].recipient);
+                showToast('You have already drawn a name on this device.', 'error');
+                return;
+            }
+
+            if (Object.prototype.hasOwnProperty.call(raffleData.claims, giver)) {
+                uiState.isSpinning = false;
+                selectEl.disabled = false;
+                spinIcon.classList.remove('animate-spin');
+                renderRaffleView();
+                const claim = raffleData.claims[giver];
+                if (claim.deviceId === DEVICE_ID) {
+                    openWinnerModal(giver, claim.recipient);
+                } else {
+                    showToast('This name has already been drawn on another device.', 'error');
+                }
                 return;
             }
 
@@ -1517,37 +1633,27 @@
             let lastTickSlice = -1;
 
             async function commitResultAndReveal() {
-                spinBtnText.textContent = 'Saving Match...';
+                spinBtnText.textContent = 'Locking Match...';
+                const drawnAtIso = new Date().toISOString();
 
                 let committed = false;
                 for (let attempt = 1; attempt <= 3; attempt++) {
-                    if (Object.prototype.hasOwnProperty.call(raffleData.assignments, giver)) {
-                        chosenRecipient = raffleData.assignments[giver].recipient;
-                        committed = true;
-                        break;
-                    }
-
+                    // Check if recipient was taken during the 4.5s spin animation
                     const freshValid = getValidRecipientsFor(giver);
                     if (!freshValid.includes(chosenRecipient)) {
                         if (freshValid.length === 0) break;
                         chosenRecipient = freshValid[Math.floor(Math.random() * freshValid.length)];
                     }
 
-                    raffleData.assignments[giver] = {
-                        recipient: chosenRecipient,
-                        drawnAt: new Date().toISOString()
-                    };
-
-                    const res = await pushGitHubCsv(`Secret Santa draw completed by ${giver}`);
+                    const res = await atomicClaimInFirebase(giver, chosenRecipient, drawnAtIso);
                     if (res.ok) {
                         committed = true;
                         break;
-                    } else if (res.conflict) {
-                        delete raffleData.assignments[giver];
-                        await fetchGitHubCsv(true);
-                    } else {
-                        delete raffleData.assignments[giver];
-                        saveToLocalCache();
+                    } else if (res.reason === 'device_already_claimed') {
+                        showToast('You have already drawn a name on this device.', 'error');
+                        break;
+                    } else if (res.reason === 'participant_already_claimed') {
+                        showToast('This name was just drawn on another device.', 'error');
                         break;
                     }
                 }
@@ -1600,7 +1706,7 @@
         }
 
         /* ==========================================================================
-           8. ADMIN SETTINGS LOGIC (GITHUB CSV SYNC, PARTICIPANTS, PIN, RESETS)
+           7. ADMIN SETTINGS LOGIC (FIREBASE URL, SECURITY RULES, PARTICIPANTS, RESETS)
            ========================================================================== */
         function renderAdminView() {
             const lockBox = document.getElementById('adminPinLockBox');
@@ -1615,11 +1721,8 @@
             lockBox.classList.add('hidden');
             unlockedContent.classList.remove('hidden');
 
-            document.getElementById('cfgOwnerInput').value = ghConfig.owner || '';
-            document.getElementById('cfgRepoInput').value = ghConfig.repo || '';
-            document.getElementById('cfgBranchInput').value = ghConfig.branch || 'main';
-            document.getElementById('cfgPathInput').value = ghConfig.path || 'santa_names.csv';
-            document.getElementById('cfgTokenInput').value = ghConfig.token || '';
+            document.getElementById('fbUrlInput').value = fbConfig.dbUrl || '';
+            document.getElementById('fbAuthInput').value = fbConfig.authToken || '';
             setSyncIndicator(uiState.syncState);
 
             const pinBadge = document.getElementById('pinBadgeStatus');
@@ -1642,7 +1745,7 @@
                 tbody.innerHTML = `
                     <tr>
                         <td colspan="4" class="py-8 px-4 text-center text-xs text-slate-400">
-                            No participants added yet. Add names above to get started!
+                            No participants added yet. Add names above or import from santa_names.csv!
                         </td>
                     </tr>
                 `;
@@ -1650,21 +1753,21 @@
             }
 
             raffleData.participants.forEach(name => {
-                const draw = raffleData.assignments[name];
-                const hasDrawn = Boolean(draw && draw.recipient);
+                const claim = raffleData.claims[name];
+                const hasDrawn = Boolean(claim && claim.recipient);
 
                 let statusHtml = `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200 text-xs font-bold">Pending</span>`;
                 if (hasDrawn) {
-                    const timeStr = draw.drawnAt
-                        ? new Date(draw.drawnAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+                    const timeStr = claim.drawnAt
+                        ? new Date(claim.drawnAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
                         : '';
-                    statusHtml = `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-evergreen-50 text-evergreen-700 border border-evergreen-200 text-xs font-bold">✓ Completed ${timeStr ? `(${timeStr})` : ''}</span>`;
+                    statusHtml = `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-evergreen-50 text-evergreen-700 border border-evergreen-200 text-xs font-bold">✓ Drawn ${timeStr ? `(${timeStr})` : ''}</span>`;
                 }
 
                 let recipientHtml = `<span class="text-xs text-slate-400 italic">Not drawn yet</span>`;
                 if (hasDrawn) {
                     recipientHtml = uiState.adminSpoilersVisible
-                        ? `<span class="font-bold text-crimson-700">${escapeHtml(draw.recipient)}</span>`
+                        ? `<span class="font-bold text-crimson-700">${escapeHtml(claim.recipient)}</span>`
                         : `<span class="px-2.5 py-1 rounded-md bg-slate-100 text-slate-500 text-xs font-mono">Hidden (Spoiler-Safe)</span>`;
                 }
 
@@ -1705,7 +1808,7 @@
             document.getElementById('newAdminPinInput').value = '';
             uiState.adminUnlocked = true;
             raffleData.adminPin = val;
-            saveToLocalCache();
+            await pushFullAdminStateToFirebase();
             renderAdminView();
             showToast('Admin PIN saved!', 'success');
         }
@@ -1713,14 +1816,14 @@
         async function handleRemoveAdminPin() {
             uiState.adminUnlocked = false;
             raffleData.adminPin = '';
-            saveToLocalCache();
+            await pushFullAdminStateToFirebase();
             renderAdminView();
             showToast('Admin PIN removed.', 'info');
         }
 
         function toggleAdminSpoilers() {
             uiState.adminSpoilersVisible = !uiState.adminSpoilersVisible;
-            document.getElementById('revealSpoilersLabel').textContent = uiState.adminSpoilersVisible ? 'Hide Assignments' : 'Reveal Assignments';
+            document.getElementById('revealSpoilersLabel').textContent = uiState.adminSpoilersVisible ? 'Hide Matches' : 'Reveal Matches';
             renderAdminView();
         }
 
@@ -1742,21 +1845,22 @@
         }
 
         async function addParticipantsBatch(names) {
+            if (isFirebaseConfigured()) {
+                await fetchFirebaseState(true);
+            }
             let added = 0;
-            await mutateAndSyncAdmin(() => {
-                added = 0;
-                const existingLower = new Set(raffleData.participants.map(p => p.toLowerCase()));
-                names.forEach(n => {
-                    const clean = n.replace(/\s+/g, ' ').trim();
-                    if (!clean || existingLower.has(clean.toLowerCase())) return;
-                    raffleData.participants.push(clean);
-                    existingLower.add(clean.toLowerCase());
-                    added++;
-                });
-            }, `Add ${names.length} participant(s) to santa_names.csv`);
+            const existingLower = new Set(raffleData.participants.map(p => p.toLowerCase()));
+            names.forEach(n => {
+                const clean = n.replace(/\s+/g, ' ').trim();
+                if (!clean || existingLower.has(clean.toLowerCase())) return;
+                raffleData.participants.push(clean);
+                existingLower.add(clean.toLowerCase());
+                added++;
+            });
 
-            renderAdminView();
             if (added > 0) {
+                await pushFullAdminStateToFirebase();
+                renderAdminView();
                 showToast(`Added ${added} participant${added > 1 ? 's' : ''}!`, 'success');
             } else {
                 showToast('Name(s) already exist in the list.', 'info');
@@ -1764,24 +1868,24 @@
         }
 
         function promptRemoveParticipant(name) {
-            const hasActiveDraws = Object.keys(raffleData.assignments).length > 0;
+            const hasActiveDraws = Object.keys(raffleData.claims).length > 0;
             uiState.pendingConfirmAction = 'remove_participant';
             uiState.pendingRemoveName = name;
             document.getElementById('confirmModalTitle').textContent = `Remove ${name}?`;
             document.getElementById('confirmModalMessage').textContent = hasActiveDraws
                 ? `Warning: Draws are already in progress. Removing "${name}" will also clear any draw involving them so the remaining pool stays valid.`
-                : `Are you sure you want to remove "${name}" from santa_names.csv?`;
+                : `Are you sure you want to remove "${name}" from the Secret Santa list?`;
             document.getElementById('confirmActionModal').classList.remove('hidden');
         }
 
         function promptResetConfirmation(type) {
             uiState.pendingConfirmAction = type === 'draws' ? 'reset_draws' : 'reset_all';
             document.getElementById('confirmModalTitle').textContent = type === 'draws'
-                ? 'Reset Draws Only?'
+                ? 'Reset Draws Only (Start New Round)?'
                 : 'Reset Everything?';
             document.getElementById('confirmModalMessage').textContent = type === 'draws'
-                ? 'This will clear all completed Secret Santa matches in santa_names.csv while keeping your participant names intact.'
-                : 'This will permanently delete all participant names and draw assignments from santa_names.csv.';
+                ? 'This clears all completed Secret Santa matches and unlocks all devices for a brand-new round while keeping your participant list intact.'
+                : 'This permanently deletes all participant names, matches, and device locks.';
             document.getElementById('confirmActionModal').classList.remove('hidden');
         }
 
@@ -1794,30 +1898,38 @@
             const targetName = uiState.pendingRemoveName;
             closeConfirmModal();
 
+            if (isFirebaseConfigured()) {
+                await fetchFirebaseState(true);
+            }
+
             if (action === 'remove_participant' && targetName) {
-                await mutateAndSyncAdmin(() => {
-                    raffleData.participants = raffleData.participants.filter(p => p !== targetName);
-                    delete raffleData.assignments[targetName];
-                    for (const [giver, draw] of Object.entries(raffleData.assignments)) {
-                        if (draw && draw.recipient === targetName) {
-                            delete raffleData.assignments[giver];
-                        }
+                raffleData.participants = raffleData.participants.filter(p => p !== targetName);
+                delete raffleData.claims[targetName];
+                for (const [giver, claim] of Object.entries(raffleData.claims)) {
+                    if (claim && claim.recipient === targetName) {
+                        delete raffleData.claims[giver];
                     }
-                }, `Remove participant ${targetName}`);
+                }
+                await pushFullAdminStateToFirebase();
                 if (uiState.selectedUser === targetName) uiState.selectedUser = '';
                 renderAdminView();
                 showToast(`Removed ${targetName}.`, 'info');
             } else if (action === 'reset_draws') {
-                await mutateAndSyncAdmin(() => {
-                    raffleData.assignments = {};
-                }, 'Reset all Secret Santa draws');
+                // Increment roundId so all devices can participate fresh in the new round
+                raffleData.roundId = 'r_' + Date.now().toString(36);
+                raffleData.claims = {};
+                await pushFullAdminStateToFirebase();
                 uiState.selectedUser = '';
                 renderAdminView();
-                showToast('All draws cleared! Ready for a new round.', 'success');
+                showToast('New round started! All draws & device locks cleared.', 'success');
             } else if (action === 'reset_all') {
-                await mutateAndSyncAdmin(() => {
-                    raffleData = { participants: [], assignments: {}, adminPin: raffleData.adminPin };
-                }, 'Reset all participants and draws');
+                raffleData = {
+                    roundId: 'r_' + Date.now().toString(36),
+                    participants: [],
+                    claims: {},
+                    adminPin: raffleData.adminPin
+                };
+                await pushFullAdminStateToFirebase();
                 uiState.selectedUser = '';
                 uiState.adminSpoilersVisible = false;
                 renderAdminView();
@@ -1826,154 +1938,91 @@
         }
 
         /* ==========================================================================
-           9. GITHUB CSV SYNC ACTIONS & SHARE LINK GENERATOR
+           8. FIREBASE CONNECTION, SINGLE SHARE LINK & SECURITY RULES GENERATOR
            ========================================================================== */
-        async function connectAndSyncGitHub() {
-            const owner = document.getElementById('cfgOwnerInput').value.trim();
-            const repo = document.getElementById('cfgRepoInput').value.trim();
-            const branch = document.getElementById('cfgBranchInput').value.trim() || 'main';
-            const path = document.getElementById('cfgPathInput').value.trim() || 'santa_names.csv';
-            const token = document.getElementById('cfgTokenInput').value.trim();
+        async function connectAndSyncFirebase() {
+            const rawUrl = document.getElementById('fbUrlInput').value;
+            const authToken = document.getElementById('fbAuthInput').value.trim();
 
-            if (!owner || !repo || !token) {
-                showToast('Please enter GitHub Username, Repository Name, and Personal Access Token.', 'error');
+            if (!rawUrl.trim()) {
+                showToast('Please enter your Firebase Realtime Database URL.', 'error');
                 return;
             }
 
-            ghConfig.owner = owner;
-            ghConfig.repo = repo;
-            ghConfig.branch = branch;
-            ghConfig.path = path;
-            ghConfig.token = token;
-            ghConfig.sha = null;
+            fbConfig.dbUrl = normalizeDbUrl(rawUrl);
+            fbConfig.authToken = authToken;
             saveToLocalCache();
 
-            const ok = await fetchGitHubCsv(false);
+            const ok = await fetchFirebaseState(false);
             if (ok) {
-                if (!ghConfig.sha) {
-                    await pushGitHubCsv('Initialize santa_names.csv');
+                // If Firebase node is empty, seed it with local participants or ./santa_names.csv
+                if (raffleData.participants.length === 0) {
+                    await importFromRootCsv(true);
+                }
+                if (raffleData.participants.length > 0) {
+                    await pushFullAdminStateToFirebase();
                 }
                 renderAdminView();
-                showToast(`Connected & synced (${raffleData.participants.length} participants)!`, 'success');
+                showToast(`Connected to Firebase (${raffleData.participants.length} participants)!`, 'success');
             } else {
                 renderAdminView();
             }
         }
 
-        async function manualPullCsv() {
-            if (!isGitHubConfigured()) {
-                const ok = await fetchDirectRelativeCsv();
-                renderAdminView();
-                showToast(ok ? 'Loaded latest ./santa_names.csv!' : 'Could not fetch ./santa_names.csv.', ok ? 'success' : 'error');
+        async function manualRefreshFromFirebase() {
+            if (!isFirebaseConfigured()) {
+                showToast('Connect Firebase first to sync across devices.', 'info');
                 return;
             }
-            const ok = await fetchGitHubCsv(false);
+            const ok = await fetchFirebaseState(false);
             if (ok) {
                 renderAdminView();
-                showToast('Pulled latest santa_names.csv from GitHub!', 'success');
+                showToast('Refreshed latest draw statuses!', 'success');
             }
         }
 
-        async function manualPushCsv() {
-            if (!isGitHubConfigured()) {
-                showToast('Enter your GitHub Username, Repository Name, and Token first.', 'error');
-                return;
-            }
-            const res = await pushGitHubCsv('Manual sync of santa_names.csv');
-            if (res.conflict) {
-                await fetchGitHubCsv(true);
-                const retry = await pushGitHubCsv('Manual sync of santa_names.csv');
-                if (retry.ok) {
-                    renderAdminView();
-                    showToast('Pushed santa_names.csv to GitHub!', 'success');
-                }
-            } else if (res.ok) {
-                renderAdminView();
-                showToast('Pushed santa_names.csv to GitHub!', 'success');
-            }
-        }
-
-        function disconnectGitHubConfig() {
-            ghConfig = {
-                owner: '',
-                repo: '',
-                branch: 'main',
-                path: 'santa_names.csv',
-                token: '',
-                sha: null
-            };
-            configureDomainDefaults();
+        function disconnectFirebaseConfig() {
+            fbConfig = { dbUrl: '', authToken: '' };
             saveToLocalCache();
-            setSyncIndicator('offline');
+            setSyncIndicator('local');
             renderAdminView();
-            showToast('Disconnected GitHub write sync.', 'info');
+            showToast('Disconnected Firebase. Switched to Local Demo Mode.', 'info');
         }
 
-        function copyMagicSetupLink() {
-            if (!isGitHubConfigured()) {
-                showToast('Save & Connect your GitHub repository first before copying the Share Link!', 'error');
+        function copySingleShareLink() {
+            if (!isFirebaseConfigured()) {
+                showToast('Save & Connect your Firebase URL first before copying the Share Link!', 'error');
                 return;
             }
-            const payload = {
-                owner: ghConfig.owner,
-                repo: ghConfig.repo,
-                branch: ghConfig.branch,
-                path: ghConfig.path,
-                token: ghConfig.token
-            };
-            const encoded = btoa(encodeURIComponent(JSON.stringify(payload)));
+            // Share link contains ONLY the public Firebase RTDB URL — never any private secrets or tokens
+            const encodedUrl = btoa(encodeURIComponent(fbConfig.dbUrl));
             const baseUrl = window.location.origin + window.location.pathname;
-            const magicUrl = `${baseUrl}#cfg=${encoded}`;
-            copyStringToClipboard(magicUrl);
-            showToast('Participant Share Link copied! Ready to share.', 'success');
+            const shareUrl = `${baseUrl}#fb=${encodedUrl}`;
+            copyStringToClipboard(shareUrl);
+            showToast('Single Share Link copied! Paste it into your group chat.', 'success');
         }
 
-        /* ==========================================================================
-           10. CSV PREVIEW, EXPORT & IMPORT UTILITIES
-           ========================================================================== */
-        function openCsvModal() {
-            document.getElementById('csvSnapshotTextarea').value = serializeRaffleToCsv();
-            document.getElementById('csvSnapshotModal').classList.remove('hidden');
-        }
-
-        function closeCsvModal() {
-            document.getElementById('csvSnapshotModal').classList.add('hidden');
-        }
-
-        function copyCsvSnapshot() {
-            const text = document.getElementById('csvSnapshotTextarea').value;
-            copyStringToClipboard(text);
-            showToast('CSV copied to clipboard!', 'success');
-        }
-
-        function downloadCsvFile() {
-            const csvContent = document.getElementById('csvSnapshotTextarea').value || serializeRaffleToCsv();
-            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-            const url = URL.createObjectURL(blob);
-            const link = document.createElement('a');
-            link.href = url;
-            link.download = 'santa_names.csv';
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
-            URL.revokeObjectURL(url);
-            showToast('Downloaded santa_names.csv', 'success');
-        }
-
-        async function importCsvSnapshot() {
-            try {
-                const raw = document.getElementById('csvSnapshotTextarea').value;
-                const parsed = parseCsvToRaffleData(raw);
-                closeCsvModal();
-                await mutateAndSyncAdmin(() => {
-                    raffleData.participants = parsed.participants;
-                    raffleData.assignments = parsed.assignments;
-                }, 'Import CSV data into santa_names.csv');
-                renderAdminView();
-                showToast(`Imported & saved (${parsed.participants.length} participants)!`, 'success');
-            } catch (e) {
-                showToast(`Invalid CSV: ${e.message}`, 'error');
-            }
+        function copyFirebaseSecurityRules() {
+            const rulesObj = {
+                rules: {
+                    secret_santa: {
+                        ".read": true,
+                        ".write": true,
+                        claims: {
+                            "$participantKey": {
+                                ".write": "!data.exists() || !newData.exists()"
+                            }
+                        },
+                        deviceLocks: {
+                            "$deviceId": {
+                                ".write": "!data.exists() || !newData.exists()"
+                            }
+                        }
+                    }
+                }
+            };
+            copyStringToClipboard(JSON.stringify(rulesObj, null, 2));
+            showToast('Firebase Security Rules copied! Paste into Firebase Console → Rules.', 'success');
         }
 
         function copyStringToClipboard(str) {
@@ -2022,13 +2071,14 @@
         }
 
         /* ==========================================================================
-           11. BOOTSTRAP ON WINDOW LOAD & RESPONSIVE RESIZE
+           9. BOOTSTRAP ON WINDOW LOAD & RESPONSIVE RESIZE
            ========================================================================== */
         window.addEventListener('resize', () => {
             drawRaffleWheel();
         });
 
         window.onload = async function () {
+            initSnowfall();
             await initializeAppStorage();
             renderRaffleView();
         };
