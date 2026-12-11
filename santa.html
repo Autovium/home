@@ -742,7 +742,7 @@
                 <h3 style="margin: 0;">🔥 Live Multi-Device Sync</h3>
                 <span class="sync-badge sync-local" id="settingsSyncBadge">Local Only</span>
               </div>
-              <p class="desc">Connect a free Firebase Realtime Database so everyone uses one single link with anti-peek device locking.</p>
+              <p class="desc">Connected to your Firebase Realtime Database so everyone uses one link with anti-peek device locking.</p>
 
               <div style="display: flex; flex-direction: column; gap: 8px;">
                 <input type="url" id="fbUrlInput" placeholder="https://your-project-default-rtdb.firebaseio.com" />
@@ -750,8 +750,8 @@
 
               <div class="action-group">
                 <button class="btn btn-primary btn-sm" id="saveFbBtn">💾 Save &amp; Connect</button>
-                <button class="btn btn-secondary btn-sm" id="copyShareLinkBtn">🔗 Copy Single Share Link</button>
-                <button class="btn btn-outline btn-sm" id="disconnectFbBtn">Disconnect</button>
+                <button class="btn btn-secondary btn-sm" id="copyShareLinkBtn">🔗 Copy Share Link</button>
+                <button class="btn btn-outline btn-sm" id="resetDefaultFbBtn">Restore Default</button>
               </div>
 
               <div style="margin-top: 12px;">
@@ -808,6 +808,7 @@
     (function () {
       const STORAGE_KEY = 'secret_santa_raffle_fb_v1';
       const DEVICE_ID_KEY = 'secret_santa_device_id_v1';
+      const DEFAULT_FB_URL = 'https://santa-a235f-default-rtdb.asia-southeast1.firebasedatabase.app';
 
       const WHEEL_COLORS = [
         '#dc2626', '#15803d', '#d97706', '#0f766e',
@@ -858,11 +859,11 @@
 
       const defaultState = {
         participants: [],
-        claims: {},      // { [safeKey]: { giver, cipher, deviceId, drawnAt } }
-        deviceLocks: {}, // { [deviceId]: giver }
+        claims: {},
+        deviceLocks: {},
         adminPin: '',
         fbConfig: {
-          databaseURL: ''
+          databaseURL: DEFAULT_FB_URL
         }
       };
 
@@ -872,7 +873,7 @@
       let isSpinning = false;
       let currentAngle = 0;
       let soundEnabled = true;
-      let syncState = 'local'; // 'local' | 'ok' | 'err'
+      let syncState = 'local';
 
       // DOM elements
       const participantSelect = document.getElementById('participantSelect');
@@ -902,7 +903,7 @@
       const fbUrlInput = document.getElementById('fbUrlInput');
       const saveFbBtn = document.getElementById('saveFbBtn');
       const copyShareLinkBtn = document.getElementById('copyShareLinkBtn');
-      const disconnectFbBtn = document.getElementById('disconnectFbBtn');
+      const resetDefaultFbBtn = document.getElementById('resetDefaultFbBtn');
       const copyRulesBtn = document.getElementById('copyRulesBtn');
       const rulesBox = document.getElementById('rulesBox');
       const settingsSyncBadge = document.getElementById('settingsSyncBadge');
@@ -915,6 +916,10 @@
       const soundToggle = document.getElementById('soundToggle');
       const toastEl = document.getElementById('toast');
 
+      function normalizeDbUrl(url) {
+        return (url || '').trim().replace(/\/+$/, '');
+      }
+
       function loadLocalState() {
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
@@ -926,7 +931,7 @@
             deviceLocks: parsed.deviceLocks && typeof parsed.deviceLocks === 'object' ? parsed.deviceLocks : {},
             adminPin: typeof parsed.adminPin === 'string' ? parsed.adminPin : '',
             fbConfig: {
-              databaseURL: parsed.fbConfig?.databaseURL || ''
+              databaseURL: normalizeDbUrl(parsed.fbConfig?.databaseURL) || DEFAULT_FB_URL
             }
           };
         } catch {
@@ -936,10 +941,6 @@
 
       function saveLocalState() {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      }
-
-      function normalizeDbUrl(url) {
-        return (url || '').trim().replace(/\/+$/, '');
       }
 
       function hasFirebaseConfig() {
@@ -978,10 +979,12 @@
       }
 
       function buildShareLink() {
-        const dbUrl = normalizeDbUrl(state.fbConfig.databaseURL);
-        if (!dbUrl) return '';
-        const payload = btoa(unescape(encodeURIComponent(JSON.stringify({ databaseURL: dbUrl }))));
+        const dbUrl = normalizeDbUrl(state.fbConfig.databaseURL) || DEFAULT_FB_URL;
         const base = window.location.href.split('#')[0];
+        if (dbUrl === DEFAULT_FB_URL) {
+          return base;
+        }
+        const payload = btoa(unescape(encodeURIComponent(JSON.stringify({ databaseURL: dbUrl }))));
         return `${base}#fb=${payload}`;
       }
 
@@ -1063,7 +1066,6 @@
           drawnAt: new Date().toISOString()
         };
 
-        // 1. Lock this device first (fails if this device already spun)
         const devRes = await fetch(`${base}/raffle/deviceLocks/${encodeURIComponent(DEVICE_ID)}.json`, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
@@ -1073,7 +1075,6 @@
           throw new Error('DEVICE_ALREADY_LOCKED');
         }
 
-        // 2. Write-once claim for this participant (fails if someone else already claimed this name)
         const claimRes = await fetch(`${base}/raffle/claims/${encodeURIComponent(giverKey)}.json`, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
@@ -1081,7 +1082,6 @@
         });
 
         if (!claimRes.ok) {
-          // Roll back device lock if participant name was taken at the exact same millisecond
           await fetch(`${base}/raffle/deviceLocks/${encodeURIComponent(DEVICE_ID)}.json`, { method: 'DELETE' });
           throw new Error('PARTICIPANT_ALREADY_CLAIMED');
         }
@@ -1166,7 +1166,7 @@
       // Settings Overlay controls
       function openSettings() {
         settingsOverlay.classList.remove('hidden');
-        fbUrlInput.value = state.fbConfig.databaseURL || '';
+        fbUrlInput.value = state.fbConfig.databaseURL || DEFAULT_FB_URL;
         renderAdmin();
       }
 
@@ -1273,7 +1273,6 @@
           participantSelect.appendChild(opt);
         });
 
-        // Auto-select this device's locked owner if they haven't picked another name yet
         const lockedOwner = state.deviceLocks[DEVICE_ID];
         if (prev && state.participants.includes(prev)) {
           participantSelect.value = prev;
@@ -1310,7 +1309,6 @@
         const existingClaim = state.claims[selectedKey];
         const thisDeviceOwner = state.deviceLocks[DEVICE_ID];
 
-        // Case 1: This participant was already drawn on THIS device -> show their match
         if (existingClaim && existingClaim.deviceId === DEVICE_ID) {
           const matchName = decodeMatch(selected, existingClaim.cipher);
           spinBtn.disabled = true;
@@ -1321,7 +1319,6 @@
           return;
         }
 
-        // Case 2: This participant was already claimed on ANOTHER device -> block peeking!
         if (existingClaim && existingClaim.deviceId !== DEVICE_ID) {
           spinBtn.disabled = true;
           drawStatusBox.className = 'info-box info-locked';
@@ -1330,7 +1327,6 @@
           return;
         }
 
-        // Case 3: This device already spun for a DIFFERENT name -> block multi-draws on one device!
         if (thisDeviceOwner && thisDeviceOwner !== selected) {
           spinBtn.disabled = true;
           drawStatusBox.className = 'info-box info-locked';
@@ -1346,7 +1342,6 @@
           return;
         }
 
-        // Case 4: Eligible to spin!
         spinBtn.disabled = isSpinning;
         drawStatusBox.className = 'info-box info-neutral';
         drawStatusBox.innerHTML = `Ready, <strong>${escapeHtml(selected)}</strong>? Make sure nobody is peeking at your screen, then hit spin!`;
@@ -1411,7 +1406,6 @@
           return;
         }
 
-        // Lock in Firebase (or locally) before spinning so no race condition can occur
         if (hasFirebaseConfig()) {
           try {
             await claimDrawInFirebase(giver, targetRecipient);
@@ -1695,24 +1689,22 @@
 
       copyShareLinkBtn.addEventListener('click', async () => {
         const link = buildShareLink();
-        if (!link) {
-          showToast('Enter and save your Firebase URL first.');
-          return;
-        }
         try {
           await navigator.clipboard.writeText(link);
-          showToast('Single participant share link copied!');
+          showToast('Share link copied!');
         } catch {
-          prompt('Copy this single link for all participants:', link);
+          prompt('Copy this link for participants:', link);
         }
       });
 
-      disconnectFbBtn.addEventListener('click', () => {
-        state.fbConfig.databaseURL = '';
-        fbUrlInput.value = '';
+      resetDefaultFbBtn.addEventListener('click', async () => {
+        state.fbConfig.databaseURL = DEFAULT_FB_URL;
+        fbUrlInput.value = DEFAULT_FB_URL;
         saveLocalState();
-        updateSyncBadge('local');
-        showToast('Disconnected from Firebase.');
+        await pullFromFirebase(false);
+        renderParticipantSelect();
+        renderAdmin();
+        showToast('Restored default Firebase Database.');
       });
 
       copyRulesBtn.addEventListener('click', async () => {
@@ -1803,6 +1795,9 @@
       async function init() {
         initSnow();
         parseShareHash();
+        if (!state.fbConfig.databaseURL) {
+          state.fbConfig.databaseURL = DEFAULT_FB_URL;
+        }
 
         if (hasFirebaseConfig()) {
           await pullFromFirebase(true);
