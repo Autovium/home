@@ -208,7 +208,7 @@
       border-radius: 12px;
       border: 1.5px solid var(--border);
       font-family: inherit;
-      font-size: 16px; /* Prevents automatic zoom on iOS Safari */
+      font-size: 16px;
       color: var(--text-main);
       background: #fff;
       transition: border-color 0.2s, box-shadow 0.2s;
@@ -367,6 +367,46 @@
     .reveal-sub {
       font-size: 0.83rem;
       color: #166534;
+    }
+
+    .event-rules-card {
+      margin-top: 14px;
+      background: #fffbeb;
+      border: 1.5px solid #fde68a;
+      border-radius: 14px;
+      padding: 14px 16px;
+      text-align: left;
+      animation: popIn 0.4s ease;
+    }
+
+    .event-rules-title {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 0.98rem;
+      color: #92400e;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .event-rules-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.84rem;
+      color: #78350f;
+      line-height: 1.45;
+    }
+
+    .event-rules-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .event-rules-list li span.bullet {
+      flex-shrink: 0;
     }
 
     .wheel-stage {
@@ -1062,7 +1102,6 @@
         return `${base}#fb=${payload}`;
       }
 
-      // Firebase REST API helpers
       async function fbGetRaffle() {
         const base = normalizeDbUrl(state.fbConfig.databaseURL);
         const res = await fetch(`${base}/raffle.json`, { cache: 'no-store' });
@@ -1424,6 +1463,16 @@
             <div class="reveal-label">🎁 ${escapeHtml(giver)}, you are Secret Santa for</div>
             <div class="reveal-name">${escapeHtml(receiver)}</div>
             <div class="reveal-sub">Keep it a secret until gift exchange day! 🤫</div>
+          </div>
+
+          <div class="event-rules-card">
+            <div class="event-rules-title">📜 Secret Santa Rules &amp; Exchange Details</div>
+            <ul class="event-rules-list">
+              <li><span class="bullet">🤫</span><span><strong>Keep it secret:</strong> Do not tell anyone who you picked until the gift reveal!</span></li>
+              <li><span class="bullet">💵</span><span><strong>Minimum gift value:</strong> <strong>Rs. 1,500</strong> (wrapped nicely with a fun clue or tag).</span></li>
+              <li><span class="bullet">📍</span><span><strong>Drop-off &amp; Exchange:</strong> Bring your gift to the <strong>SE Meeting Room</strong> on <strong>21st December at 10:00 AM</strong>.</span></li>
+              <li><span class="bullet">🎁</span><span><strong>No swaps or re-spins:</strong> Your draw is locked to you—have fun choosing a thoughtful gift!</span></li>
+            </ul>
           </div>
         `;
       }
