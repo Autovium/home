@@ -1,2087 +1,1821 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Secret Santa Draw</title>
-    <!-- Google Fonts: Playfair Display & Plus Jakarta Sans -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
-                        serif: ['"Playfair Display"', 'serif'],
-                    },
-                    colors: {
-                        crimson: {
-                            50: '#fff1f2',
-                            100: '#ffe4e6',
-                            500: '#e11d48',
-                            600: '#be123c',
-                            700: '#9f1239',
-                            800: '#881337',
-                        },
-                        evergreen: {
-                            50: '#ecfdf5',
-                            100: '#d1fae5',
-                            600: '#059669',
-                            700: '#047857',
-                            800: '#065f46',
-                            900: '#064e3b',
-                        },
-                        gold: {
-                            50: '#fffbeb',
-                            100: '#fef3c7',
-                            400: '#fbbf24',
-                            500: '#f59e0b',
-                            600: '#d97706',
-                        }
-                    }
-                }
-            }
-        }
-    </script>
-    <style>
-        body {
-            background-color: #faf9f6;
-            background-image:
-                radial-gradient(at 0% 0%, rgba(225, 29, 72, 0.05) 0px, transparent 50%),
-                radial-gradient(at 100% 0%, rgba(5, 150, 105, 0.06) 0px, transparent 50%),
-                radial-gradient(at 50% 100%, rgba(245, 158, 11, 0.05) 0px, transparent 50%);
-            min-height: 100vh;
-            color: #1e293b;
-            overflow-x: hidden;
-        }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Secret Santa Raffle</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-gradient: linear-gradient(145deg, #fff8f6 0%, #fef2f2 45%, #f0fdf4 100%);
+      --card-bg: #ffffff;
+      --card-border: #f1e4e4;
+      --primary: #dc2626;
+      --primary-hover: #b91c1c;
+      --primary-soft: #fef2f2;
+      --secondary: #15803d;
+      --secondary-hover: #166534;
+      --secondary-soft: #f0fdf4;
+      --gold: #d97706;
+      --gold-soft: #fffbeb;
+      --text-main: #1e293b;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05);
+      --shadow-lg: 0 18px 42px rgba(185, 28, 28, 0.11);
+      --radius: 20px;
+    }
 
-        .elevated-card {
-            background: #ffffff;
-            border: 1px solid #e2e8f0;
-            box-shadow: 0 10px 30px -5px rgba(15, 23, 42, 0.05), 0 4px 10px -2px rgba(15, 23, 42, 0.03);
-        }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
-        .wheel-container {
-            position: relative;
-            width: 100%;
-            max-width: 420px;
-            aspect-ratio: 1 / 1;
-            margin: 0 auto;
-        }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg-gradient);
+      color: var(--text-main);
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+    }
 
-        #wheelCanvas {
-            width: 100%;
-            height: 100%;
-            display: block;
-            border-radius: 9999px;
-            box-shadow: 0 18px 36px -8px rgba(15, 23, 42, 0.16), 0 0 0 8px #ffffff, 0 0 0 11px #e2e8f0;
-        }
+    .snow-container {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
 
-        .wheel-pointer {
-            position: absolute;
-            top: -14px;
-            left: 50%;
-            transform: translateX(-50%);
-            z-index: 20;
-            filter: drop-shadow(0 4px 6px rgba(15, 23, 42, 0.25));
-        }
+    .snowflake {
+      position: absolute;
+      top: -20px;
+      color: #cbd5e1;
+      opacity: 0.42;
+      user-select: none;
+      animation: fall linear infinite;
+    }
 
-        @keyframes popIn {
-            0% { transform: scale(0.92); opacity: 0; }
-            100% { transform: scale(1); opacity: 1; }
-        }
+    @keyframes fall {
+      to { transform: translateY(105vh) rotate(360deg); }
+    }
 
-        .animate-pop-in {
-            animation: popIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-        }
+    .top-controls {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      z-index: 60;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
 
-        ::-webkit-scrollbar { width: 6px; height: 6px; }
-        ::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 8px; }
-        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 8px; }
-        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
-    </style>
+    .icon-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(8px);
+      color: var(--text-main);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      transition: all 0.2s ease;
+    }
+
+    .icon-btn:hover {
+      background: #ffffff;
+      border-color: #cbd5e1;
+      transform: translateY(-1px);
+    }
+
+    .icon-btn svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    .app-wrapper {
+      position: relative;
+      z-index: 1;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 40px 20px 64px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    .badge-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid #fecaca;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+
+    h1 {
+      font-family: 'Fredoka', sans-serif;
+      font-size: clamp(2rem, 5vw, 2.85rem);
+      color: #991b1b;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+    }
+
+    header p {
+      color: var(--text-muted);
+      margin-top: 8px;
+      font-size: 0.98rem;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius);
+      padding: 26px;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .draw-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 28px;
+      align-items: center;
+    }
+
+    @media (max-width: 820px) {
+      .draw-grid { grid-template-columns: 1fr; }
+      .app-wrapper { padding-top: 56px; }
+    }
+
+    .field-label {
+      display: block;
+      font-weight: 600;
+      font-size: 0.9rem;
+      margin-bottom: 8px;
+      color: var(--text-main);
+    }
+
+    select, input[type="text"], input[type="password"], input[type="url"], textarea {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      font-family: inherit;
+      font-size: 0.95rem;
+      color: var(--text-main);
+      background: #fff;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    select:focus, input:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.12);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 20px;
+      border-radius: 12px;
+      border: none;
+      font-family: inherit;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none !important;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 6px 16px rgba(220, 38, 38, 0.25);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background: var(--secondary);
+      color: #fff;
+      box-shadow: 0 6px 16px rgba(21, 128, 61, 0.22);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--secondary-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-outline {
+      background: #fff;
+      color: var(--text-main);
+      border: 1.5px solid var(--border);
+    }
+
+    .btn-outline:hover:not(:disabled) {
+      background: #f8fafc;
+      border-color: #cbd5e1;
+    }
+
+    .btn-danger {
+      background: #fef2f2;
+      color: #b91c1c;
+      border: 1.5px solid #fecaca;
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      background: #fee2e2;
+    }
+
+    .btn-sm {
+      padding: 8px 13px;
+      font-size: 0.84rem;
+      border-radius: 10px;
+    }
+
+    .spin-btn {
+      width: 100%;
+      margin-top: 16px;
+      padding: 15px;
+      font-size: 1.08rem;
+      font-family: 'Fredoka', sans-serif;
+      letter-spacing: 0.02em;
+    }
+
+    .info-box {
+      margin-top: 16px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      font-size: 0.9rem;
+      line-height: 1.5;
+    }
+
+    .info-neutral {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+
+    .info-warning {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      color: #92400e;
+    }
+
+    .info-locked {
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #991b1b;
+    }
+
+    .reveal-card {
+      margin-top: 18px;
+      background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
+      border: 2px solid #86efac;
+      border-radius: 16px;
+      padding: 20px;
+      text-align: center;
+      animation: popIn 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.92); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .reveal-label {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--secondary);
+      font-weight: 700;
+    }
+
+    .reveal-name {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 2rem;
+      color: #14532d;
+      margin: 6px 0;
+    }
+
+    .reveal-sub {
+      font-size: 0.84rem;
+      color: #166534;
+    }
+
+    .wheel-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      padding: 12px;
+    }
+
+    .wheel-wrapper {
+      position: relative;
+      width: min(370px, 82vw);
+      height: min(370px, 82vw);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .wheel-pointer {
+      position: absolute;
+      top: -12px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0;
+      height: 0;
+      border-left: 16px solid transparent;
+      border-right: 16px solid transparent;
+      border-top: 28px solid #991b1b;
+      filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.25));
+      z-index: 10;
+    }
+
+    canvas#raffleWheel {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.16), 0 0 0 8px #ffffff, 0 0 0 11px #fecaca;
+      background: #fff;
+    }
+
+    .wheel-hub {
+      position: absolute;
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: linear-gradient(145deg, #dc2626, #991b1b);
+      border: 4px solid #fff;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.4rem;
+      color: #fff;
+      z-index: 5;
+      pointer-events: none;
+    }
+
+    .wheel-caption {
+      margin-top: 14px;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    /* Settings / Admin Drawer Overlay */
+    .settings-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(15, 23, 42, 0.45);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      overflow-y: auto;
+      padding: 28px 16px 48px;
+    }
+
+    .settings-overlay.hidden {
+      display: none;
+    }
+
+    .settings-modal {
+      width: 100%;
+      max-width: 880px;
+      background: #ffffff;
+      border-radius: 22px;
+      border: 1px solid var(--border);
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.25);
+      padding: 24px;
+      animation: popIn 0.22s ease;
+    }
+
+    .settings-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 16px;
+      margin-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .settings-header h2 {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.45rem;
+      color: var(--text-main);
+    }
+
+    .admin-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 760px) {
+      .admin-grid { grid-template-columns: 1fr; }
+    }
+
+    .sub-card {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+    }
+
+    .sub-card h3 {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.12rem;
+      margin-bottom: 6px;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .sub-card p.desc {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+      line-height: 1.45;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .stats-bar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .stat-chip {
+      background: #fff;
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .participant-list {
+      list-style: none;
+      max-height: 250px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .participant-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #fff;
+      border: 1px solid var(--border);
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 0.92rem;
+      gap: 8px;
+    }
+
+    .participant-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .status-pill {
+      font-size: 0.74rem;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    .status-done {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .status-pending {
+      background: #f1f5f9;
+      color: #475569;
+    }
+
+    .status-match {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .remove-btn {
+      background: none;
+      border: none;
+      color: #94a3b8;
+      font-size: 1.15rem;
+      cursor: pointer;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+
+    .remove-btn:hover {
+      background: #fee2e2;
+      color: #dc2626;
+    }
+
+    .action-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(90px);
+      background: #1e293b;
+      color: #fff;
+      padding: 12px 20px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+      z-index: 120;
+      opacity: 0;
+      transition: all 0.3s ease;
+      pointer-events: none;
+      max-width: 90vw;
+      text-align: center;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+
+    .pin-gate {
+      text-align: center;
+      max-width: 380px;
+      margin: 12px auto;
+    }
+
+    .sync-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .sync-ok { background: #dcfce7; color: #166534; }
+    .sync-local { background: #f1f5f9; color: #475569; }
+    .sync-err { background: #fee2e2; color: #991b1b; }
+
+    .rules-box {
+      width: 100%;
+      height: 112px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.76rem;
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: 10px;
+      padding: 10px;
+      border: 1px solid #334155;
+      resize: vertical;
+      margin-top: 8px;
+    }
+
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 90;
+    }
+  </style>
 </head>
-<body class="antialiased selection:bg-crimson-100 selection:text-crimson-800">
+<body>
+  <div class="snow-container" id="snowContainer" aria-hidden="true"></div>
+  <canvas id="confettiCanvas"></canvas>
 
-    <!-- Subtle Falling Snow & Confetti Canvases -->
-    <canvas id="snowCanvas" class="fixed inset-0 pointer-events-none z-10"></canvas>
-    <canvas id="confettiCanvas" class="fixed inset-0 pointer-events-none z-50"></canvas>
+  <!-- Minimal Top-Right Controls -->
+  <div class="top-controls">
+    <button class="icon-btn" id="soundToggle" title="Toggle sound effects" aria-label="Toggle sound effects">🔊</button>
+    <button class="icon-btn" id="openSettingsBtn" title="Settings" aria-label="Settings">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="3"></circle>
+        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+      </svg>
+    </button>
+  </div>
 
-    <!-- Main Raffle Container (Clean festive UI — zero database/technical mentions) -->
-    <div class="relative z-20 max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-10">
+  <div class="app-wrapper">
+    <header>
+      <div class="badge-pill">🎄 Holiday Gift Exchange</div>
+      <h1>Secret Santa Raffle</h1>
+      <p>Select your name and spin the wheel to discover who you're gifting!</p>
+    </header>
 
-        <!-- Header -->
-        <header class="flex items-center justify-between gap-4 pb-6 mb-8 border-b border-slate-200/80">
-            <div class="flex items-center gap-3.5 text-left">
-                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-crimson-600 to-crimson-700 text-white flex items-center justify-center shadow-lg shadow-crimson-600/20 shrink-0">
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M20 12v10H4V12M2 7h20v5H2V7zm10 0v15m0-15H7.5a2.5 2.5 0 010-5C11 2 12 7 12 7zm0 0h4.5a2.5 2.5 0 000-5C13 2 12 7 12 7z"/>
-                    </svg>
-                </div>
-                <div>
-                    <h1 class="font-serif text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-                        Secret Santa <span class="text-crimson-600">Draw</span>
-                    </h1>
-                    <p class="text-xs sm:text-sm text-slate-500 font-medium">
-                        Pick your name, spin the wheel, and discover who you're gifting!
-                    </p>
-                </div>
-            </div>
+    <!-- Main Raffle Draw Section -->
+    <main class="card">
+      <div class="draw-grid">
+        <div>
+          <label class="field-label" for="participantSelect">1. Who are you?</label>
+          <select id="participantSelect">
+            <option value="">-- Select your name --</option>
+          </select>
 
-            <!-- Right Controls: Sound Toggle & Compact Settings Gear -->
-            <div class="flex items-center gap-2">
-                <button id="soundToggleBtn" onclick="toggleSound()" title="Toggle Sound Effects" class="inline-flex items-center gap-1.5 p-2.5 sm:px-3.5 sm:py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-semibold shadow-sm transition-all active:scale-95">
-                    <svg id="soundOnIcon" class="w-4 h-4 text-crimson-600" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14"/>
-                    </svg>
-                    <svg id="soundOffIcon" class="hidden w-4 h-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM23 9l-6 6M17 9l6 6"/>
-                    </svg>
-                    <span id="soundBtnLabel" class="hidden sm:inline">Sound On</span>
-                </button>
+          <button class="btn btn-primary spin-btn" id="spinBtn" disabled>
+            🎡 Spin the Wheel
+          </button>
 
-                <button id="openSettingsBtn" onclick="openAdminSettings()" title="Settings" aria-label="Settings" class="p-2.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-600 hover:text-slate-900 shadow-sm transition-all active:scale-95">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
-                        <circle cx="12" cy="12" r="3"/>
-                    </svg>
-                </button>
-            </div>
-        </header>
+          <div id="drawStatusBox" class="info-box info-neutral">
+            Choose your name above to load your personal raffle wheel.
+          </div>
 
-        <!-- Empty State (Shown when fewer than 3 participants exist) -->
-        <div id="raffleEmptyState" class="hidden elevated-card rounded-3xl p-8 sm:p-12 text-center max-w-xl mx-auto">
-            <div class="w-16 h-16 rounded-2xl bg-crimson-50 text-crimson-600 flex items-center justify-center mx-auto mb-5">
-                <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/>
-                </svg>
-            </div>
-            <h2 class="font-serif text-2xl font-bold text-slate-900 mb-2">Getting the Gift Exchange Ready</h2>
-            <p class="text-sm text-slate-600 mb-6 leading-relaxed">
-                At least <strong>3 participants</strong> are needed before the Secret Santa wheel can spin. Open the top-right settings icon to add participants.
-            </p>
-            <button onclick="openAdminSettings()" class="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-crimson-600 hover:bg-crimson-700 text-white font-bold text-sm shadow-lg shadow-crimson-600/20 transition-all">
-                <span>Add Participants</span>
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
-            </button>
+          <div id="revealContainer"></div>
         </div>
 
-        <!-- Active Raffle Workspace -->
-        <div id="raffleActiveWorkspace" class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
-
-            <!-- Left Column: Name Selector, Private Reveal Card & Anti-Peek Notices -->
-            <div class="lg:col-span-5 space-y-5">
-                <div class="elevated-card rounded-3xl p-6 sm:p-7 space-y-5">
-                    <div>
-                        <span class="inline-block px-3 py-1 rounded-full bg-evergreen-50 text-evergreen-700 text-xs font-bold tracking-wide uppercase mb-2">
-                            Step 1 &bull; Identify Yourself
-                        </span>
-                        <h2 class="font-serif text-2xl font-bold text-slate-900">Who is spinning?</h2>
-                        <p class="text-xs sm:text-sm text-slate-500 mt-1">
-                            Select your name below. Each device is locked to one draw so results stay completely private.
-                        </p>
-                    </div>
-
-                    <div>
-                        <label for="participantSelect" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">
-                            Select Your Name
-                        </label>
-                        <select id="participantSelect" onchange="handleUserSelection()" class="w-full rounded-2xl bg-slate-50 border-2 border-slate-200 focus:border-crimson-500 focus:bg-white px-4 py-3.5 text-base font-bold text-slate-800 outline-none transition-all cursor-pointer">
-                            <option value="">-- Choose your name --</option>
-                        </select>
-                    </div>
-
-                    <!-- Card A: Already Drawn on THIS Device (Shows their private match) -->
-                    <div id="alreadyDrawnCard" class="hidden rounded-2xl bg-gradient-to-br from-evergreen-50 to-emerald-50/70 border border-evergreen-200 p-5 space-y-3 animate-pop-in">
-                        <div class="flex items-center justify-between">
-                            <span class="text-xs font-extrabold uppercase tracking-wider text-evergreen-800 flex items-center gap-1.5">
-                                <svg class="w-4 h-4 text-evergreen-600" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
-                                Your Secret Match
-                            </span>
-                            <button onclick="toggleMatchVisibility()" id="toggleMatchBtn" class="text-xs font-bold text-evergreen-700 hover:text-evergreen-900 underline">
-                                <span id="toggleMatchBtnText">Hide Name</span>
-                            </button>
-                        </div>
-                        <div class="py-3 px-4 rounded-xl bg-white border border-evergreen-200/80 text-center shadow-sm">
-                            <p class="text-xs text-slate-500 mb-0.5">You are Secret Santa for:</p>
-                            <p id="revealedMatchName" class="font-serif text-2xl sm:text-3xl font-extrabold text-crimson-700 tracking-tight">
-                                ••••••••
-                            </p>
-                        </div>
-                        <p id="drawnTimestampText" class="text-[11px] text-evergreen-800/80 text-center font-medium"></p>
-                    </div>
-
-                    <!-- Card B: Anti-Peek Device Lock Notice (Claimed on another device OR this device already drew another name) -->
-                    <div id="deviceLockedNoticeCard" class="hidden rounded-2xl bg-amber-50 border border-amber-200 p-5 space-y-2.5 animate-pop-in">
-                        <div class="flex items-center gap-2 text-amber-900 font-extrabold text-xs uppercase tracking-wider">
-                            <svg class="w-4 h-4 text-amber-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
-                                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0110 0v4"/>
-                            </svg>
-                            <span id="deviceLockedTitle">Already Drawn</span>
-                        </div>
-                        <p id="deviceLockedMessage" class="text-xs sm:text-sm text-amber-900/90 leading-relaxed">
-                            This name has already been drawn on another device.
-                        </p>
-                        <button id="switchToMyDrawBtn" onclick="selectThisDeviceClaimedUser()" class="hidden mt-1 inline-flex items-center gap-1.5 text-xs font-bold text-crimson-700 hover:text-crimson-800 underline">
-                            <span>View my draw on this device &rarr;</span>
-                        </button>
-                    </div>
-
-                    <!-- Group Progress Bar -->
-                    <div class="pt-2 border-t border-slate-100">
-                        <div class="flex items-center justify-between text-xs font-bold text-slate-600 mb-2">
-                            <span>Group Draw Progress</span>
-                            <span id="raffleProgressLabel" class="text-crimson-700">0 / 0 Drawn</span>
-                        </div>
-                        <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
-                            <div id="raffleProgressBar" class="h-full bg-gradient-to-r from-crimson-600 to-evergreen-600 rounded-full transition-all duration-500" style="width: 0%"></div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Right Column: Spinning Wheel & Action Button -->
-            <div class="lg:col-span-7 elevated-card rounded-3xl p-6 sm:p-8 flex flex-col items-center justify-center text-center">
-                <div class="mb-5">
-                    <span class="inline-block px-3 py-1 rounded-full bg-crimson-50 text-crimson-700 text-xs font-bold tracking-wide uppercase mb-1.5">
-                        Step 2 &bull; Spin the Wheel
-                    </span>
-                    <h3 id="wheelHeading" class="font-serif text-xl sm:text-2xl font-bold text-slate-900">
-                        Select your name to load the wheel
-                    </h3>
-                    <p id="wheelSubheading" class="text-xs sm:text-sm text-slate-500 mt-1">
-                        All other participants appear on the wheel so previous picks stay secret.
-                    </p>
-                </div>
-
-                <!-- Wheel Wrapper -->
-                <div class="wheel-container my-2">
-                    <div class="wheel-pointer" aria-hidden="true">
-                        <svg width="38" height="44" viewBox="0 0 38 44" fill="none">
-                            <path d="M19 42L4 12C4 6.47715 8.47715 2 14 2H24C29.5228 2 34 6.47715 34 12L19 42Z" fill="#be123c" stroke="#ffffff" stroke-width="3"/>
-                            <circle cx="19" cy="12" r="4.5" fill="#fbbf24"/>
-                        </svg>
-                    </div>
-                    <canvas id="wheelCanvas"></canvas>
-                </div>
-
-                <!-- Spin Trigger Button -->
-                <div class="w-full max-w-sm mt-7">
-                    <button id="spinWheelBtn" onclick="executeRaffleSpin()" disabled class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-crimson-600 to-crimson-700 hover:from-crimson-700 hover:to-crimson-800 disabled:from-slate-300 disabled:to-slate-300 disabled:cursor-not-allowed text-white font-extrabold text-base sm:text-lg shadow-xl shadow-crimson-600/25 disabled:shadow-none transition-all active:scale-[0.98] flex items-center justify-center gap-2.5">
-                        <svg id="spinWheelIcon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/>
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                        </svg>
-                        <span id="spinWheelBtnText">Select Your Name First</span>
-                    </button>
-                </div>
-            </div>
+        <div class="wheel-stage">
+          <div class="wheel-wrapper">
+            <div class="wheel-pointer"></div>
+            <canvas id="raffleWheel" width="640" height="640"></canvas>
+            <div class="wheel-hub">🎅</div>
+          </div>
+          <p class="wheel-caption" id="wheelCaption">
+            All other participants appear on the wheel for mystery &amp; fairness.
+          </p>
         </div>
-    </div>
+      </div>
+    </main>
+  </div>
 
-    <!-- =========================================================================
-         SETTINGS & ADMIN OVERLAY (Opened via Top-Right Gear Button)
-         ========================================================================= -->
-    <div id="adminSettingsOverlay" class="hidden fixed inset-0 z-30 bg-slate-900/55 backdrop-blur-sm overflow-y-auto">
-        <div class="min-h-screen px-4 sm:px-6 py-6 sm:py-10 flex items-start justify-center">
-            <div class="w-full max-w-4xl bg-[#faf9f6] rounded-3xl shadow-2xl border border-slate-200 p-5 sm:p-8 space-y-6 animate-pop-in">
-
-                <!-- Settings Header Bar -->
-                <div class="flex items-center justify-between gap-4 pb-4 border-b border-slate-200">
-                    <div class="flex items-center gap-3">
-                        <div class="w-10 h-10 rounded-xl bg-slate-900 text-white flex items-center justify-center shrink-0">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
-                                <circle cx="12" cy="12" r="3"/>
-                            </svg>
-                        </div>
-                        <div>
-                            <h2 class="font-serif text-xl sm:text-2xl font-bold text-slate-900">Admin &amp; Settings</h2>
-                            <p class="text-xs text-slate-500">Firebase Realtime Sync, Anti-Peek Device Locks, Participants &amp; Resets</p>
-                        </div>
-                    </div>
-
-                    <button onclick="closeAdminSettings()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold shadow-sm transition-all active:scale-95">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
-                        <span>Back to Raffle</span>
-                    </button>
-                </div>
-
-                <!-- Admin PIN Lock Screen -->
-                <div id="adminPinLockBox" class="hidden elevated-card rounded-3xl p-8 max-w-md mx-auto text-center space-y-4">
-                    <div class="w-14 h-14 rounded-2xl bg-crimson-50 text-crimson-600 flex items-center justify-center mx-auto">
-                        <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0110 0v4"/>
-                        </svg>
-                    </div>
-                    <h3 class="font-serif text-2xl font-bold text-slate-900">Admin Panel Locked</h3>
-                    <p class="text-xs sm:text-sm text-slate-500">Enter the Admin PIN to manage participants, sync settings, or reset draws.</p>
-                    <div class="flex gap-2 pt-2">
-                        <input type="password" id="unlockPinInput" onkeydown="if(event.key==='Enter') verifyAdminPin()" placeholder="Enter PIN" class="flex-1 rounded-xl bg-slate-50 border border-slate-300 focus:border-crimson-500 px-4 py-2.5 text-center font-bold tracking-widest outline-none">
-                        <button onclick="verifyAdminPin()" class="px-5 py-2.5 rounded-xl bg-crimson-600 hover:bg-crimson-700 text-white font-bold text-sm transition-colors">
-                            Unlock
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Unlocked Admin Content -->
-                <div id="adminUnlockedContent" class="space-y-6">
-
-                    <!-- Card 1: Firebase Realtime Database Connection (Zero GitHub Tokens!) -->
-                    <div class="elevated-card rounded-3xl p-6 sm:p-7 space-y-5 border-t-4 border-t-evergreen-600">
-                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                            <div>
-                                <div class="flex items-center gap-2">
-                                    <svg class="w-5 h-5 text-amber-500" fill="currentColor" viewBox="0 0 24 24">
-                                        <path d="M3.89 15.672L6.255.461A.542.542 0 017.27.288l2.543 4.771zm16.794 3.692l-2.25-14a.54.54 0 00-.919-.295L3.316 19.365l7.856 4.427a1.621 1.621 0 001.588 0zM14.3 7.147l-1.82-3.482a.542.542 0 00-.96 0L3.53 17.984z"/>
-                                    </svg>
-                                    <h3 class="font-serif text-xl font-bold text-slate-900">Firebase Realtime Database Sync</h3>
-                                </div>
-                                <p class="text-xs sm:text-sm text-slate-500 mt-1">
-                                    Connect a free Firebase Realtime Database so all devices sync live with write-once anti-peek device locking—zero private tokens in your share link!
-                                </p>
-                            </div>
-
-                            <!-- Sync Status Pill -->
-                            <div id="syncStatusPill" class="self-start sm:self-center inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-xs font-bold shrink-0">
-                                <span id="syncStatusDot" class="w-2 h-2 rounded-full bg-amber-500"></span>
-                                <span id="syncStatusLabel">Local Demo Mode</span>
-                            </div>
-                        </div>
-
-                        <!-- Collapsible 60-Second Firebase Setup Guide -->
-                        <details class="group rounded-2xl bg-slate-50 border border-slate-200 p-4">
-                            <summary class="flex items-center justify-between cursor-pointer text-xs font-bold text-slate-800 select-none">
-                                <span class="flex items-center gap-2">
-                                    <span class="w-5 h-5 rounded-full bg-evergreen-100 text-evergreen-700 inline-flex items-center justify-center font-extrabold">?</span>
-                                    How to connect Firebase Realtime Database in 60 seconds
-                                </span>
-                                <svg class="w-4 h-4 text-slate-500 group-open:rotate-180 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
-                            </summary>
-                            <ol class="mt-3 pt-3 border-t border-slate-200 list-decimal list-inside space-y-1.5 text-xs text-slate-600 leading-relaxed">
-                                <li>Go to <a href="https://console.firebase.google.com/" target="_blank" rel="noopener" class="text-crimson-600 font-bold underline">Firebase Console</a>, create a free project, and open <strong>Build &rarr; Realtime Database &rarr; Create Database</strong>.</li>
-                                <li>Copy the <strong>Database URL</strong> shown at the top of the Data tab (e.g., <code class="font-mono text-slate-800">https://your-app-default-rtdb.firebaseio.com</code>).</li>
-                                <li>Click <strong>Copy Security Rules</strong> below, open the <strong>Rules</strong> tab in Firebase Console, paste them, and click <strong>Publish</strong> (this locks each draw write-once at the server level!).</li>
-                                <li>Paste your Database URL below, click <strong>Save &amp; Connect</strong>, then click <strong>Copy Single Share Link</strong> to share <code class="font-mono text-slate-800">https://autovium.com/santa.html#fb=...</code> with everyone!</li>
-                            </ol>
-                        </details>
-
-                        <!-- Firebase URL & Optional Auth Inputs -->
-                        <div class="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-end">
-                            <div class="lg:col-span-7">
-                                <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Firebase Realtime Database URL</label>
-                                <input type="url" id="fbUrlInput" placeholder="https://your-project-default-rtdb.firebaseio.com" class="w-full rounded-xl bg-slate-50 border border-slate-300 focus:border-evergreen-600 focus:bg-white px-3.5 py-2.5 text-sm font-medium text-slate-900 outline-none">
-                            </div>
-                            <div class="lg:col-span-5">
-                                <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Optional Database Secret / Auth (Leave Blank if Using Rules)</label>
-                                <input type="password" id="fbAuthInput" placeholder="Optional (not included in share link)" class="w-full rounded-xl bg-slate-50 border border-slate-300 focus:border-evergreen-600 focus:bg-white px-3.5 py-2.5 text-sm font-medium text-slate-900 outline-none">
-                            </div>
-                        </div>
-
-                        <!-- Action Buttons -->
-                        <div class="flex flex-wrap gap-2.5">
-                            <button onclick="connectAndSyncFirebase()" class="flex-1 min-w-[155px] py-2.5 px-4 rounded-xl bg-evergreen-600 hover:bg-evergreen-700 text-white font-bold text-xs sm:text-sm shadow-sm transition-all flex items-center justify-center gap-2">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
-                                <span>Save &amp; Connect</span>
-                            </button>
-                            <button onclick="copySingleShareLink()" class="flex-1 min-w-[195px] py-2.5 px-4 rounded-xl bg-crimson-600 hover:bg-crimson-700 text-white font-bold text-xs sm:text-sm shadow-sm transition-all flex items-center justify-center gap-2">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/></svg>
-                                <span>Copy Single Share Link</span>
-                            </button>
-                            <button onclick="copyFirebaseSecurityRules()" class="py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-bold text-xs shadow-sm transition-all flex items-center justify-center gap-1.5">
-                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
-                                <span>Copy Security Rules</span>
-                            </button>
-                            <button id="disconnectFbBtn" onclick="disconnectFirebaseConfig()" class="hidden py-2.5 px-3.5 rounded-xl bg-slate-100 hover:bg-red-50 text-slate-600 hover:text-red-600 border border-slate-200 text-xs font-bold transition-colors">
-                                Disconnect
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- Card 2: Participant Management & Security/Reset Controls -->
-                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-
-                        <!-- Add Participants & CSV Import Card -->
-                        <div class="lg:col-span-7 elevated-card rounded-3xl p-6 space-y-5">
-                            <div class="flex flex-wrap items-start justify-between gap-2">
-                                <div>
-                                    <h3 class="font-serif text-xl font-bold text-slate-900">Manage Participants</h3>
-                                    <p class="text-xs text-slate-500 mt-0.5">Add names manually or import from <code class="font-mono text-slate-700">./santa_names.csv</code>.</p>
-                                </div>
-                                <button onclick="importFromRootCsv(false)" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-evergreen-50 hover:bg-evergreen-100 border border-evergreen-200 text-evergreen-800 text-xs font-bold transition-colors">
-                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
-                                    <span>Import from santa_names.csv</span>
-                                </button>
-                            </div>
-
-                            <!-- Single Name Input -->
-                            <div class="flex gap-2">
-                                <input type="text" id="singleParticipantInput" onkeydown="if(event.key==='Enter') handleAddSingleParticipant()" placeholder="Enter a participant's name..." class="flex-1 rounded-xl bg-slate-50 border border-slate-300 focus:border-crimson-500 focus:bg-white px-4 py-2.5 text-sm font-medium text-slate-900 outline-none">
-                                <button onclick="handleAddSingleParticipant()" class="px-5 py-2.5 rounded-xl bg-crimson-600 hover:bg-crimson-700 text-white font-bold text-sm shadow-sm transition-colors shrink-0">
-                                    + Add
-                                </button>
-                            </div>
-
-                            <!-- Bulk Paste Input -->
-                            <div class="pt-3 border-t border-slate-100 space-y-2">
-                                <label for="bulkParticipantsInput" class="block text-xs font-bold text-slate-600">
-                                    Or paste multiple names (separated by commas or new lines):
-                                </label>
-                                <textarea id="bulkParticipantsInput" rows="3" placeholder="Alice, Bob, Charlie, Diana..." class="w-full rounded-xl bg-slate-50 border border-slate-300 focus:border-crimson-500 focus:bg-white p-3.5 text-sm text-slate-900 outline-none"></textarea>
-                                <div class="flex justify-end">
-                                    <button onclick="handleAddBulkParticipants()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold transition-colors">
-                                        Add All Names
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Security PIN & Reset Controls Card -->
-                        <div class="lg:col-span-5 elevated-card rounded-3xl p-6 flex flex-col justify-between space-y-5">
-                            <div class="space-y-4">
-                                <h3 class="font-serif text-xl font-bold text-slate-900">Security &amp; Reset</h3>
-
-                                <!-- Optional Admin PIN -->
-                                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
-                                    <div class="flex items-center justify-between">
-                                        <span class="text-xs font-bold text-slate-800">Admin PIN Protection</span>
-                                        <span id="pinBadgeStatus" class="text-[11px] font-semibold text-slate-500">Unlocked</span>
-                                    </div>
-                                    <div class="flex gap-2">
-                                        <input type="text" id="newAdminPinInput" maxlength="8" placeholder="Set PIN (e.g. 1234)" class="flex-1 rounded-lg bg-white border border-slate-300 px-3 py-1.5 text-xs font-semibold outline-none">
-                                        <button onclick="handleSaveAdminPin()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold">
-                                            Save
-                                        </button>
-                                        <button id="removePinBtn" onclick="handleRemoveAdminPin()" class="hidden px-2.5 py-1.5 rounded-lg bg-red-100 hover:bg-red-200 text-red-700 text-xs font-bold">
-                                            Clear
-                                        </button>
-                                    </div>
-                                </div>
-
-                                <!-- Device Lock Info Box -->
-                                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-1">
-                                    <p class="text-xs font-bold text-slate-800">Anti-Peek Device Protection Active</p>
-                                    <p class="text-[11px] text-slate-500 leading-relaxed">
-                                        Each phone/browser gets a private Device ID and is locked to 1 draw per round. Resetting draws increments the Round ID so devices can play again.
-                                    </p>
-                                </div>
-                            </div>
-
-                            <!-- Reset Buttons -->
-                            <div class="pt-4 border-t border-slate-100 space-y-2.5">
-                                <button onclick="promptResetConfirmation('draws')" class="w-full py-2.5 px-4 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-900 text-xs font-bold transition-colors">
-                                    Reset Draws Only (New Round)
-                                </button>
-                                <button onclick="promptResetConfirmation('all')" class="w-full py-2.5 px-4 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold shadow-sm transition-colors">
-                                    Reset Everything (Clear All)
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Card 3: Live Draw Tracker Table -->
-                    <div class="elevated-card rounded-3xl p-6 sm:p-7 space-y-4">
-                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                            <div>
-                                <h3 class="font-serif text-xl font-bold text-slate-900">Live Draw Status (<span id="participantCountLabel">0</span>)</h3>
-                                <p class="text-xs text-slate-500 mt-0.5">Matches remain hidden by default so you can participate without spoilers.</p>
-                            </div>
-                            <div class="flex items-center gap-2 self-start sm:self-center">
-                                <button onclick="manualRefreshFromFirebase()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-bold shadow-sm transition-colors">
-                                    <svg class="w-3.5 h-3.5 text-evergreen-600" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
-                                    <span>Refresh</span>
-                                </button>
-                                <button id="revealSpoilersBtn" onclick="toggleAdminSpoilers()" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition-colors">
-                                    <svg class="w-4 h-4 text-crimson-600" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
-                                    </svg>
-                                    <span id="revealSpoilersLabel">Reveal Matches</span>
-                                </button>
-                            </div>
-                        </div>
-
-                        <div class="overflow-x-auto rounded-2xl border border-slate-200">
-                            <table class="w-full text-left border-collapse">
-                                <thead>
-                                    <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-extrabold uppercase tracking-wider text-slate-500">
-                                        <th class="py-3.5 px-4">Participant</th>
-                                        <th class="py-3.5 px-4">Draw Status</th>
-                                        <th class="py-3.5 px-4">Assigned Recipient</th>
-                                        <th class="py-3.5 px-4 text-right">Action</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="participantsTableBody" class="divide-y divide-slate-100 text-sm">
-                                    <!-- Populated via JS -->
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                </div>
-            </div>
+  <!-- Settings & Admin Overlay -->
+  <div class="settings-overlay hidden" id="settingsOverlay" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="settings-modal">
+      <div class="settings-header">
+        <div>
+          <h2 id="settingsTitle">⚙️ Raffle Admin &amp; Settings</h2>
         </div>
-    </div>
+        <button class="btn btn-outline btn-sm" id="closeSettingsBtn">✕ Back to Raffle</button>
+      </div>
 
-    <!-- =========================================================================
-         MODALS (Reveal Match, Confirmation, Toast)
-         ========================================================================= -->
-
-    <!-- Spin Winner Reveal Modal -->
-    <div id="winnerRevealModal" class="hidden fixed inset-0 z-40 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-white rounded-3xl max-w-md w-full p-7 sm:p-8 text-center shadow-2xl border border-slate-200 animate-pop-in space-y-5">
-            <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-crimson-500 to-crimson-700 text-white flex items-center justify-center mx-auto shadow-lg shadow-crimson-600/30">
-                <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M20 12v10H4V12M2 7h20v5H2V7zm10 0v15m0-15H7.5a2.5 2.5 0 010-5C11 2 12 7 12 7zm0 0h4.5a2.5 2.5 0 000-5C13 2 12 7 12 7z"/>
-                </svg>
-            </div>
-            <div>
-                <p class="text-xs font-bold uppercase tracking-widest text-evergreen-700">Ho Ho Ho, <span id="modalGiverName">Player</span>!</p>
-                <h3 class="font-serif text-2xl font-bold text-slate-900 mt-1">You are Secret Santa for:</h3>
-            </div>
-            <div class="p-5 rounded-2xl bg-gradient-to-br from-crimson-50 to-amber-50 border-2 border-crimson-200">
-                <p id="modalRecipientName" class="font-serif text-3xl sm:text-4xl font-extrabold text-crimson-700 tracking-tight">
-                    Recipient
-                </p>
-            </div>
-            <p class="text-xs text-slate-500 leading-relaxed">
-                Your draw is locked to this device so nobody else can peek at your match. Shhh—keep it secret!
-            </p>
-            <button onclick="closeWinnerModal()" class="w-full py-3.5 px-6 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm transition-colors">
-                Got It, Keep It Secret!
-            </button>
+      <!-- Optional Admin PIN Gate -->
+      <div id="pinGate" class="pin-gate" style="display: none;">
+        <div style="font-size: 2rem; margin-bottom: 8px;">🔒</div>
+        <h3 style="font-family: 'Fredoka', sans-serif; margin-bottom: 6px;">Admin Access Locked</h3>
+        <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 14px;">Enter your Admin PIN to manage participants or settings.</p>
+        <div class="input-row">
+          <input type="password" id="pinInput" placeholder="Enter PIN" />
+          <button class="btn btn-primary" id="unlockAdminBtn">Unlock</button>
         </div>
-    </div>
+      </div>
 
-    <!-- Confirmation Modal -->
-    <div id="confirmActionModal" class="hidden fixed inset-0 z-40 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl border border-slate-200 animate-pop-in space-y-4">
-            <h3 id="confirmModalTitle" class="font-serif text-xl font-bold text-slate-900">Confirm Reset</h3>
-            <p id="confirmModalMessage" class="text-sm text-slate-600 leading-relaxed">Are you sure?</p>
-            <div class="flex gap-3 pt-2">
-                <button onclick="closeConfirmModal()" class="flex-1 py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs sm:text-sm">
-                    Cancel
-                </button>
-                <button id="confirmModalProceedBtn" onclick="executeConfirmedAction()" class="flex-1 py-2.5 px-4 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-xs sm:text-sm">
-                    Yes, Proceed
-                </button>
+      <!-- Admin Content -->
+      <div id="adminContent">
+        <div class="admin-grid">
+          <!-- Left Column: Participants & Roster -->
+          <div class="sub-card">
+            <h3>👥 Participants</h3>
+            <p class="desc">Add at least 3 participants. Duplicate names are ignored automatically.</p>
+
+            <div class="input-row">
+              <input type="text" id="singleNameInput" placeholder="Enter a name (e.g., Alex)" />
+              <button class="btn btn-secondary" id="addSingleBtn">Add</button>
             </div>
+
+            <textarea id="bulkNamesInput" rows="2" placeholder="Or paste multiple names separated by commas or new lines..."></textarea>
+            <div class="action-group" style="margin-bottom: 14px;">
+              <button class="btn btn-outline btn-sm" id="addBulkBtn">➕ Add List</button>
+            </div>
+
+            <div class="stats-bar" id="statsBar"></div>
+
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 8px;">
+              <span style="font-size: 0.85rem; font-weight: 600;">Participant Roster</span>
+              <button class="btn btn-outline btn-sm" id="toggleRevealAdminBtn">👁️ Reveal Matches</button>
+            </div>
+
+            <ul class="participant-list" id="participantList"></ul>
+          </div>
+
+          <!-- Right Column: Firebase Sync, Share Link & Reset -->
+          <div style="display: flex; flex-direction: column; gap: 18px;">
+            <!-- Firebase Realtime Database Sync -->
+            <div class="sub-card">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; gap: 8px; flex-wrap: wrap;">
+                <h3 style="margin: 0;">🔥 Live Multi-Device Sync</h3>
+                <span class="sync-badge sync-local" id="settingsSyncBadge">Local Only</span>
+              </div>
+              <p class="desc">Connect a free Firebase Realtime Database so everyone uses one single link with anti-peek device locking.</p>
+
+              <div style="display: flex; flex-direction: column; gap: 8px;">
+                <input type="url" id="fbUrlInput" placeholder="https://your-project-default-rtdb.firebaseio.com" />
+              </div>
+
+              <div class="action-group">
+                <button class="btn btn-primary btn-sm" id="saveFbBtn">💾 Save &amp; Connect</button>
+                <button class="btn btn-secondary btn-sm" id="copyShareLinkBtn">🔗 Copy Single Share Link</button>
+                <button class="btn btn-outline btn-sm" id="disconnectFbBtn">Disconnect</button>
+              </div>
+
+              <div style="margin-top: 12px;">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                  <span style="font-size: 0.78rem; font-weight: 600; color: var(--text-muted);">Anti-Peek Security Rules (paste in Firebase Rules):</span>
+                  <button class="btn btn-outline btn-sm" id="copyRulesBtn" style="padding: 4px 9px; font-size: 0.76rem;">📋 Copy Rules</button>
+                </div>
+                <textarea class="rules-box" id="rulesBox" readonly>{
+  "rules": {
+    "raffle": {
+      ".read": true,
+      "participants": { ".write": true },
+      "claims": {
+        "$giver": {
+          ".write": "!data.exists() || !newData.exists()"
+        }
+      },
+      "deviceLocks": {
+        "$deviceId": {
+          ".write": "!data.exists() || !newData.exists()"
+        }
+      }
+    }
+  }
+}</textarea>
+              </div>
+            </div>
+
+            <!-- Security & Resets -->
+            <div class="sub-card">
+              <h3>🛡️ Admin PIN &amp; Resets</h3>
+              <p class="desc">Protect this settings menu with a PIN or reset the draw for a new round.</p>
+
+              <div class="input-row">
+                <input type="password" id="newPinInput" placeholder="Set or change Admin PIN" />
+                <button class="btn btn-outline btn-sm" id="savePinBtn">Save PIN</button>
+                <button class="btn btn-outline btn-sm" id="clearPinBtn">Remove</button>
+              </div>
+
+              <div class="action-group" style="margin-top: 14px;">
+                <button class="btn btn-outline btn-sm" id="resetDrawsBtn">🔄 Reset Draws Only</button>
+                <button class="btn btn-danger btn-sm" id="resetAllBtn">🗑️ Reset Everything</button>
+              </div>
+            </div>
+          </div>
         </div>
+      </div>
     </div>
+  </div>
 
-    <!-- Floating Toast Notification -->
-    <div id="toastNotification" class="hidden fixed bottom-5 right-5 z-50 max-w-sm bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-xl border border-slate-700 flex items-center gap-3 text-xs sm:text-sm font-semibold animate-pop-in">
-        <span id="toastDot" class="w-2.5 h-2.5 rounded-full bg-evergreen-400 shrink-0"></span>
-        <span id="toastText">Notification</span>
-    </div>
+  <div class="toast" id="toast"></div>
 
-    <script>
-        /* ==========================================================================
-           1. CRYPTOGRAPHIC DEVICE ID, OBFUSCATION & APPLICATION STATE
-           ========================================================================== */
-        const LOCAL_DATA_KEY = 'autovium_santa_fb_cache_v1';
-        const LOCAL_FB_CFG_KEY = 'autovium_santa_fb_cfg_v1';
-        const LOCAL_DEVICE_ID_KEY = 'autovium_santa_device_secret_v1';
-        const OBFUSCATION_SALT = 'AutoviumSanta2026!SecretSalt#';
+  <script>
+    (function () {
+      const STORAGE_KEY = 'secret_santa_raffle_fb_v1';
+      const DEVICE_ID_KEY = 'secret_santa_device_id_v1';
 
-        // Persistent cryptographic Device ID stored per browser/phone
-        function getOrCreateDeviceId() {
-            try {
-                let id = localStorage.getItem(LOCAL_DEVICE_ID_KEY);
-                if (id && id.length >= 16) return id;
+      const WHEEL_COLORS = [
+        '#dc2626', '#15803d', '#d97706', '#0f766e',
+        '#b91c1c', '#166534', '#ea580c', '#1d4ed8',
+        '#be123c', '#047857', '#ca8a04', '#4338ca'
+      ];
 
-                if (window.crypto && window.crypto.getRandomValues) {
-                    const bytes = new Uint8Array(18);
-                    window.crypto.getRandomValues(bytes);
-                    id = Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
-                } else {
-                    id = 'dev_' + Math.random().toString(36).slice(2) + Date.now().toString(36);
-                }
-                localStorage.setItem(LOCAL_DEVICE_ID_KEY, id);
-                return id;
-            } catch (e) {
-                return 'session_' + Math.random().toString(36).slice(2);
+      function getDeviceId() {
+        let id = localStorage.getItem(DEVICE_ID_KEY);
+        if (!id) {
+          id = 'dev_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+          localStorage.setItem(DEVICE_ID_KEY, id);
+        }
+        return id;
+      }
+
+      const DEVICE_ID = getDeviceId();
+
+      // Lightweight XOR + Base64 obfuscation so pairings aren't plain text over the wire
+      function encodeMatch(giver, receiver) {
+        const key = 'SANTA::' + giver.toLowerCase();
+        let out = '';
+        for (let i = 0; i < receiver.length; i++) {
+          const code = receiver.charCodeAt(i) ^ key.charCodeAt(i % key.length);
+          out += String.fromCharCode(code);
+        }
+        return btoa(unescape(encodeURIComponent(out)));
+      }
+
+      function decodeMatch(giver, cipher) {
+        try {
+          const raw = decodeURIComponent(escape(atob(cipher)));
+          const key = 'SANTA::' + giver.toLowerCase();
+          let out = '';
+          for (let i = 0; i < raw.length; i++) {
+            const code = raw.charCodeAt(i) ^ key.charCodeAt(i % key.length);
+            out += String.fromCharCode(code);
+          }
+          return out;
+        } catch {
+          return '';
+        }
+      }
+
+      function toSafeKey(name) {
+        return name.trim().toLowerCase().replace(/[^a-z0-9_-]/g, '_');
+      }
+
+      const defaultState = {
+        participants: [],
+        claims: {},      // { [safeKey]: { giver, cipher, deviceId, drawnAt } }
+        deviceLocks: {}, // { [deviceId]: giver }
+        adminPin: '',
+        fbConfig: {
+          databaseURL: ''
+        }
+      };
+
+      let state = loadLocalState();
+      let adminUnlocked = false;
+      let adminRevealMatches = false;
+      let isSpinning = false;
+      let currentAngle = 0;
+      let soundEnabled = true;
+      let syncState = 'local'; // 'local' | 'ok' | 'err'
+
+      // DOM elements
+      const participantSelect = document.getElementById('participantSelect');
+      const spinBtn = document.getElementById('spinBtn');
+      const drawStatusBox = document.getElementById('drawStatusBox');
+      const revealContainer = document.getElementById('revealContainer');
+      const wheelCanvas = document.getElementById('raffleWheel');
+      const wheelCtx = wheelCanvas.getContext('2d');
+      const wheelCaption = document.getElementById('wheelCaption');
+
+      const settingsOverlay = document.getElementById('settingsOverlay');
+      const openSettingsBtn = document.getElementById('openSettingsBtn');
+      const closeSettingsBtn = document.getElementById('closeSettingsBtn');
+      const pinGate = document.getElementById('pinGate');
+      const adminContent = document.getElementById('adminContent');
+      const pinInput = document.getElementById('pinInput');
+      const unlockAdminBtn = document.getElementById('unlockAdminBtn');
+
+      const singleNameInput = document.getElementById('singleNameInput');
+      const addSingleBtn = document.getElementById('addSingleBtn');
+      const bulkNamesInput = document.getElementById('bulkNamesInput');
+      const addBulkBtn = document.getElementById('addBulkBtn');
+      const statsBar = document.getElementById('statsBar');
+      const participantList = document.getElementById('participantList');
+      const toggleRevealAdminBtn = document.getElementById('toggleRevealAdminBtn');
+
+      const fbUrlInput = document.getElementById('fbUrlInput');
+      const saveFbBtn = document.getElementById('saveFbBtn');
+      const copyShareLinkBtn = document.getElementById('copyShareLinkBtn');
+      const disconnectFbBtn = document.getElementById('disconnectFbBtn');
+      const copyRulesBtn = document.getElementById('copyRulesBtn');
+      const rulesBox = document.getElementById('rulesBox');
+      const settingsSyncBadge = document.getElementById('settingsSyncBadge');
+
+      const newPinInput = document.getElementById('newPinInput');
+      const savePinBtn = document.getElementById('savePinBtn');
+      const clearPinBtn = document.getElementById('clearPinBtn');
+      const resetDrawsBtn = document.getElementById('resetDrawsBtn');
+      const resetAllBtn = document.getElementById('resetAllBtn');
+      const soundToggle = document.getElementById('soundToggle');
+      const toastEl = document.getElementById('toast');
+
+      function loadLocalState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return structuredClone(defaultState);
+          const parsed = JSON.parse(raw);
+          return {
+            participants: Array.isArray(parsed.participants) ? parsed.participants : [],
+            claims: parsed.claims && typeof parsed.claims === 'object' ? parsed.claims : {},
+            deviceLocks: parsed.deviceLocks && typeof parsed.deviceLocks === 'object' ? parsed.deviceLocks : {},
+            adminPin: typeof parsed.adminPin === 'string' ? parsed.adminPin : '',
+            fbConfig: {
+              databaseURL: parsed.fbConfig?.databaseURL || ''
             }
+          };
+        } catch {
+          return structuredClone(defaultState);
         }
+      }
 
-        const DEVICE_ID = getOrCreateDeviceId();
+      function saveLocalState() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      }
 
-        // Obfuscate/Deobfuscate recipient name in DB node (`c`) so casual network inspection doesn't expose plain text
-        function obfuscateRecipient(plainName, giverName, roundId) {
-            const key = `${OBFUSCATION_SALT}:${roundId}:${giverName}`;
-            const textBytes = new TextEncoder().encode(plainName);
-            const keyBytes = new TextEncoder().encode(key);
-            const xored = new Uint8Array(textBytes.length);
-            for (let i = 0; i < textBytes.length; i++) {
-                xored[i] = textBytes[i] ^ keyBytes[i % keyBytes.length];
-            }
-            let bin = '';
-            for (let i = 0; i < xored.length; i++) bin += String.fromCharCode(xored[i]);
-            return btoa(bin);
+      function normalizeDbUrl(url) {
+        return (url || '').trim().replace(/\/+$/, '');
+      }
+
+      function hasFirebaseConfig() {
+        return Boolean(normalizeDbUrl(state.fbConfig.databaseURL));
+      }
+
+      function updateSyncBadge(status, customText) {
+        syncState = status;
+        if (status === 'ok') {
+          settingsSyncBadge.className = 'sync-badge sync-ok';
+          settingsSyncBadge.textContent = customText || 'Connected';
+        } else if (status === 'err') {
+          settingsSyncBadge.className = 'sync-badge sync-err';
+          settingsSyncBadge.textContent = customText || 'Connection Error';
+        } else {
+          settingsSyncBadge.className = 'sync-badge sync-local';
+          settingsSyncBadge.textContent = customText || 'Local Only';
         }
+      }
 
-        function deobfuscateRecipient(cipherB64, giverName, roundId) {
-            try {
-                const key = `${OBFUSCATION_SALT}:${roundId}:${giverName}`;
-                const bin = atob(cipherB64);
-                const xored = new Uint8Array(bin.length);
-                for (let i = 0; i < bin.length; i++) xored[i] = bin.charCodeAt(i);
-                const keyBytes = new TextEncoder().encode(key);
-                const plainBytes = new Uint8Array(xored.length);
-                for (let i = 0; i < xored.length; i++) {
-                    plainBytes[i] = xored[i] ^ keyBytes[i % keyBytes.length];
-                }
-                return new TextDecoder().decode(plainBytes);
-            } catch (e) {
-                return '';
-            }
+      function parseShareHash() {
+        const hash = window.location.hash || '';
+        const match = hash.match(/#fb=([A-Za-z0-9+/=]+)/);
+        if (!match) return false;
+        try {
+          const decoded = JSON.parse(decodeURIComponent(escape(atob(match[1]))));
+          if (decoded.databaseURL) {
+            state.fbConfig.databaseURL = normalizeDbUrl(decoded.databaseURL);
+            saveLocalState();
+            return true;
+          }
+        } catch (err) {
+          console.warn('Invalid share config hash:', err);
         }
+        return false;
+      }
 
-        // Convert participant name into a safe Firebase RTDB key (hex-encoded UTF-8)
-        function toSafeDbKey(name) {
-            const bytes = new TextEncoder().encode(name);
-            return 'p_' + Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
+      function buildShareLink() {
+        const dbUrl = normalizeDbUrl(state.fbConfig.databaseURL);
+        if (!dbUrl) return '';
+        const payload = btoa(unescape(encodeURIComponent(JSON.stringify({ databaseURL: dbUrl }))));
+        const base = window.location.href.split('#')[0];
+        return `${base}#fb=${payload}`;
+      }
+
+      // Firebase REST API helpers
+      async function fbGetRaffle() {
+        const base = normalizeDbUrl(state.fbConfig.databaseURL);
+        const res = await fetch(`${base}/raffle.json`, { cache: 'no-store' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        return data || {};
+      }
+
+      async function pullFromFirebase(silent = true) {
+        if (!hasFirebaseConfig()) {
+          updateSyncBadge('local');
+          return false;
         }
+        try {
+          const data = await fbGetRaffle();
+          if (Array.isArray(data.participants)) {
+            state.participants = data.participants;
+          } else if (data.participants && typeof data.participants === 'object') {
+            state.participants = Object.values(data.participants);
+          } else {
+            state.participants = [];
+          }
+          state.claims = data.claims && typeof data.claims === 'object' ? data.claims : {};
+          state.deviceLocks = data.deviceLocks && typeof data.deviceLocks === 'object' ? data.deviceLocks : {};
+          saveLocalState();
+          updateSyncBadge('ok');
+          return true;
+        } catch (err) {
+          console.error('Firebase sync error:', err);
+          updateSyncBadge('err', 'Sync Failed');
+          if (!silent) showToast('Could not connect to Firebase. Check URL & Rules.');
+          return false;
+        }
+      }
 
-        // Core raffle state
-        let raffleData = {
-            roundId: 'r_' + Date.now().toString(36),
-            participants: [],   // ["Alice", "Bob", "Charlie"]
-            claims: {},         // { "Alice": { recipient: "Charlie", deviceId: "...", drawnAt: "..." } }
-            adminPin: ""
+      async function pushParticipantsToFirebase() {
+        if (!hasFirebaseConfig()) return true;
+        const base = normalizeDbUrl(state.fbConfig.databaseURL);
+        const res = await fetch(`${base}/raffle/participants.json`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(state.participants)
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        updateSyncBadge('ok');
+        return true;
+      }
+
+      async function resetRemoteDraws() {
+        if (!hasFirebaseConfig()) return true;
+        const base = normalizeDbUrl(state.fbConfig.databaseURL);
+        await fetch(`${base}/raffle/claims.json`, { method: 'DELETE' });
+        await fetch(`${base}/raffle/deviceLocks.json`, { method: 'DELETE' });
+        updateSyncBadge('ok');
+        return true;
+      }
+
+      async function resetRemoteAll() {
+        if (!hasFirebaseConfig()) return true;
+        const base = normalizeDbUrl(state.fbConfig.databaseURL);
+        const res = await fetch(`${base}/raffle.json`, { method: 'DELETE' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        updateSyncBadge('ok');
+        return true;
+      }
+
+      // Write-once anti-peek claim in Firebase
+      async function claimDrawInFirebase(giver, receiver) {
+        const base = normalizeDbUrl(state.fbConfig.databaseURL);
+        const giverKey = toSafeKey(giver);
+        const claimPayload = {
+          giver,
+          cipher: encodeMatch(giver, receiver),
+          deviceId: DEVICE_ID,
+          drawnAt: new Date().toISOString()
         };
 
-        // Firebase RTDB connection config (only dbUrl is shared in #fb= link; auth is optional & never shared)
-        let fbConfig = {
-            dbUrl: '',
-            authToken: ''
-        };
-
-        let uiState = {
-            settingsOpen: false,
-            selectedUser: '',
-            isSpinning: false,
-            wheelAngle: 0,
-            wheelSlices: [],
-            soundEnabled: true,
-            matchHiddenInCard: false,
-            adminUnlocked: false,
-            adminSpoilersVisible: false,
-            pendingConfirmAction: null,
-            pendingRemoveName: null,
-            syncState: 'local' // 'local' | 'syncing' | 'synced' | 'error'
-        };
-
-        function isFirebaseConfigured() {
-            return Boolean(fbConfig.dbUrl && fbConfig.dbUrl.startsWith('https://'));
+        // 1. Lock this device first (fails if this device already spun)
+        const devRes = await fetch(`${base}/raffle/deviceLocks/${encodeURIComponent(DEVICE_ID)}.json`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(giver)
+        });
+        if (!devRes.ok) {
+          throw new Error('DEVICE_ALREADY_LOCKED');
         }
 
-        function normalizeDbUrl(raw) {
-            let url = (raw || '').trim().replace(/\/+$/, '');
-            if (url && !url.startsWith('http://') && !url.startsWith('https://')) {
-                url = 'https://' + url;
-            }
-            return url;
-        }
-
-        function buildFirebaseEndpoint(nodePath) {
-            const base = normalizeDbUrl(fbConfig.dbUrl);
-            const cleanNode = nodePath.replace(/^\/+/, '');
-            const authQuery = fbConfig.authToken ? `?auth=${encodeURIComponent(fbConfig.authToken)}` : '';
-            return `${base}/secret_santa/${cleanNode}.json${authQuery}`;
-        }
-
-        function saveToLocalCache() {
-            try {
-                localStorage.setItem(LOCAL_DATA_KEY, JSON.stringify(raffleData));
-                localStorage.setItem(LOCAL_FB_CFG_KEY, JSON.stringify({
-                    dbUrl: fbConfig.dbUrl,
-                    authToken: fbConfig.authToken
-                }));
-            } catch (e) {
-                console.error('Local cache save warning:', e);
-            }
-        }
-
-        /* ==========================================================================
-           2. FIREBASE REALTIME DATABASE REST ENGINE & CSV FALLBACK LOADER
-           ========================================================================== */
-        function setSyncIndicator(state, customLabel = null) {
-            uiState.syncState = state;
-            const pill = document.getElementById('syncStatusPill');
-            const dot = document.getElementById('syncStatusDot');
-            const label = document.getElementById('syncStatusLabel');
-            const disconnectBtn = document.getElementById('disconnectFbBtn');
-
-            if (!pill || !dot || !label) return;
-
-            if (isFirebaseConfigured()) {
-                if (disconnectBtn) disconnectBtn.classList.remove('hidden');
-            } else {
-                if (disconnectBtn) disconnectBtn.classList.add('hidden');
-            }
-
-            if (state === 'syncing') {
-                pill.className = 'self-start sm:self-center inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-xs font-bold shrink-0';
-                dot.className = 'w-2 h-2 rounded-full bg-amber-500 animate-ping';
-                label.textContent = customLabel || 'Syncing with Firebase...';
-            } else if (state === 'synced') {
-                pill.className = 'self-start sm:self-center inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-evergreen-50 border border-evergreen-200 text-evergreen-800 text-xs font-bold shrink-0';
-                dot.className = 'w-2 h-2 rounded-full bg-evergreen-600';
-                label.textContent = customLabel || 'Connected & Synced';
-            } else if (state === 'error') {
-                pill.className = 'self-start sm:self-center inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-red-50 border border-red-200 text-red-800 text-xs font-bold shrink-0';
-                dot.className = 'w-2 h-2 rounded-full bg-red-600';
-                label.textContent = customLabel || 'Connection / Rules Error';
-            } else {
-                pill.className = 'self-start sm:self-center inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-xs font-bold shrink-0';
-                dot.className = 'w-2 h-2 rounded-full bg-amber-500';
-                label.textContent = customLabel || 'Local Demo Mode';
-            }
-        }
-
-        // Parse Firebase `/secret_santa` snapshot into `raffleData`
-        function applyFirebaseSnapshot(dbObj) {
-            if (!dbObj || typeof dbObj !== 'object') {
-                return;
-            }
-            const roundId = typeof dbObj.roundId === 'string' && dbObj.roundId ? dbObj.roundId : raffleData.roundId;
-            const participants = Array.isArray(dbObj.participants)
-                ? dbObj.participants.filter(Boolean)
-                : (dbObj.participants && typeof dbObj.participants === 'object'
-                    ? Object.values(dbObj.participants).filter(Boolean)
-                    : []);
-
-            const claims = {};
-            if (dbObj.claims && typeof dbObj.claims === 'object') {
-                for (const entry of Object.values(dbObj.claims)) {
-                    if (!entry || typeof entry !== 'object') continue;
-                    const giver = entry.g;
-                    const deviceId = entry.d;
-                    const cipher = entry.c;
-                    const drawnAt = entry.t || null;
-                    if (giver && deviceId && cipher) {
-                        const plainRecipient = deobfuscateRecipient(cipher, giver, roundId);
-                        if (plainRecipient) {
-                            claims[giver] = {
-                                recipient: plainRecipient,
-                                deviceId: deviceId,
-                                drawnAt: drawnAt
-                            };
-                        }
-                    }
-                }
-            }
-
-            raffleData.roundId = roundId;
-            raffleData.participants = participants;
-            raffleData.claims = claims;
-            if (typeof dbObj.adminPin === 'string') {
-                raffleData.adminPin = dbObj.adminPin;
-            }
-            saveToLocalCache();
-        }
-
-        // Pull latest state from Firebase Realtime Database
-        async function fetchFirebaseState(silent = false) {
-            if (!isFirebaseConfigured()) return false;
-            if (!silent) setSyncIndicator('syncing');
-
-            try {
-                const url = buildFirebaseEndpoint('');
-                const resp = await fetch(url, { method: 'GET', cache: 'no-store' });
-                if (!resp.ok) {
-                    const errBody = await resp.json().catch(() => ({}));
-                    throw new Error(errBody.error || `HTTP ${resp.status}`);
-                }
-                const data = await resp.json();
-                if (data) {
-                    applyFirebaseSnapshot(data);
-                }
-                setSyncIndicator('synced');
-                return true;
-            } catch (err) {
-                console.error('Firebase GET error:', err);
-                setSyncIndicator('error', 'Sync Error — Check URL/Rules');
-                if (!silent) {
-                    showToast(`Firebase error: ${err.message}`, 'error');
-                }
-                return false;
-            }
-        }
-
-        // Write full admin state (participants, roundId, claims, adminPin) to Firebase
-        async function pushFullAdminStateToFirebase() {
-            saveToLocalCache();
-            if (!isFirebaseConfigured()) return true;
-
-            setSyncIndicator('syncing', 'Saving...');
-            const claimsPayload = {};
-            const deviceLocksPayload = {};
-
-            for (const [giver, info] of Object.entries(raffleData.claims)) {
-                const safeKey = toSafeDbKey(giver);
-                claimsPayload[safeKey] = {
-                    g: giver,
-                    c: obfuscateRecipient(info.recipient, giver, raffleData.roundId),
-                    d: info.deviceId,
-                    t: info.drawnAt || new Date().toISOString()
-                };
-                deviceLocksPayload[info.deviceId] = safeKey;
-            }
-
-            const rootPayload = {
-                roundId: raffleData.roundId,
-                participants: raffleData.participants,
-                claims: claimsPayload,
-                deviceLocks: deviceLocksPayload,
-                adminPin: raffleData.adminPin || '',
-                updatedAt: new Date().toISOString()
-            };
-
-            try {
-                const resp = await fetch(buildFirebaseEndpoint(''), {
-                    method: 'PUT',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(rootPayload)
-                });
-                if (!resp.ok) {
-                    const errBody = await resp.json().catch(() => ({}));
-                    throw new Error(errBody.error || `HTTP ${resp.status}`);
-                }
-                setSyncIndicator('synced');
-                return true;
-            } catch (err) {
-                console.error('Firebase PUT error:', err);
-                setSyncIndicator('error', 'Save Failed');
-                showToast(`Could not save to Firebase: ${err.message}`, 'error');
-                return false;
-            }
-        }
-
-        // Atomic Write-Once Claim on Firebase (enforces 1 draw per device + 1 claim per participant)
-        async function atomicClaimInFirebase(giver, recipient, drawnAtIso) {
-            if (!isFirebaseConfigured()) {
-                raffleData.claims[giver] = {
-                    recipient,
-                    deviceId: DEVICE_ID,
-                    drawnAt: drawnAtIso
-                };
-                saveToLocalCache();
-                return { ok: true };
-            }
-
-            const safeKey = toSafeDbKey(giver);
-            const lockUrl = buildFirebaseEndpoint(`deviceLocks/${encodeURIComponent(DEVICE_ID)}`);
-            const claimUrl = buildFirebaseEndpoint(`claims/${safeKey}`);
-
-            try {
-                // Step 1: Claim this device's lock for the current round (write-once in Security Rules)
-                const lockResp = await fetch(lockUrl, {
-                    method: 'PUT',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(safeKey)
-                });
-
-                if (!lockResp.ok) {
-                    // Either this device already claimed a name or rules rejected duplicate write
-                    await fetchFirebaseState(true);
-                    return { ok: false, reason: 'device_already_claimed' };
-                }
-
-                // Step 2: Claim the participant node (write-once in Security Rules)
-                const claimBody = {
-                    g: giver,
-                    c: obfuscateRecipient(recipient, giver, raffleData.roundId),
-                    d: DEVICE_ID,
-                    t: drawnAtIso
-                };
-
-                const claimResp = await fetch(claimUrl, {
-                    method: 'PUT',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(claimBody)
-                });
-
-                if (!claimResp.ok) {
-                    // Another phone claimed this participant a split-second earlier
-                    await fetchFirebaseState(true);
-                    return { ok: false, reason: 'participant_already_claimed' };
-                }
-
-                raffleData.claims[giver] = {
-                    recipient,
-                    deviceId: DEVICE_ID,
-                    drawnAt: drawnAtIso
-                };
-                saveToLocalCache();
-                setSyncIndicator('synced');
-                return { ok: true };
-            } catch (err) {
-                console.error('Atomic claim network error:', err);
-                return { ok: false, reason: 'network_error', message: err.message };
-            }
-        }
-
-        // Parse ./santa_names.csv from root directory
-        function parseCsvNames(csvText) {
-            const lines = csvText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-            if (lines.length === 0) return [];
-            const firstCell = lines[0].split(',')[0].replace(/^["']|["']$/g, '').trim().toLowerCase();
-            const startIdx = ['participant', 'name', 'giver', 'person', 'member', 'santa'].includes(firstCell) ? 1 : 0;
-
-            const names = [];
-            const seen = new Set();
-            for (let i = startIdx; i < lines.length; i++) {
-                const rawCell = lines[i].split(',')[0].replace(/^["']|["']$/g, '').replace(/\s+/g, ' ').trim();
-                if (rawCell && !seen.has(rawCell.toLowerCase())) {
-                    seen.add(rawCell.toLowerCase());
-                    names.push(rawCell);
-                }
-            }
-            return names;
-        }
-
-        async function importFromRootCsv(silent = false) {
-            try {
-                const resp = await fetch(`./santa_names.csv?t=${Date.now()}`, { cache: 'no-store' });
-                if (!resp.ok) {
-                    if (!silent) showToast('Could not find ./santa_names.csv in root folder.', 'error');
-                    return false;
-                }
-                const text = await resp.text();
-                if (/^\s*<!doctype html/i.test(text) || /^\s*<html/i.test(text)) {
-                    if (!silent) showToast('santa_names.csv not found on server.', 'error');
-                    return false;
-                }
-                const csvNames = parseCsvNames(text);
-                if (csvNames.length === 0) {
-                    if (!silent) showToast('santa_names.csv has no names yet.', 'info');
-                    return false;
-                }
-
-                const existingLower = new Set(raffleData.participants.map(p => p.toLowerCase()));
-                let added = 0;
-                csvNames.forEach(n => {
-                    if (!existingLower.has(n.toLowerCase())) {
-                        raffleData.participants.push(n);
-                        existingLower.add(n.toLowerCase());
-                        added++;
-                    }
-                });
-
-                if (added > 0) {
-                    await pushFullAdminStateToFirebase();
-                    if (uiState.settingsOpen) renderAdminView();
-                    renderRaffleView();
-                    if (!silent) showToast(`Imported ${added} name(s) from santa_names.csv!`, 'success');
-                } else if (!silent) {
-                    showToast('All names from santa_names.csv are already loaded.', 'info');
-                }
-                return true;
-            } catch (e) {
-                if (!silent) showToast('Error reading santa_names.csv.', 'error');
-                return false;
-            }
-        }
-
-        async function initializeAppStorage() {
-            // 1. Restore local cache
-            try {
-                const cachedData = localStorage.getItem(LOCAL_DATA_KEY);
-                if (cachedData) {
-                    const parsed = JSON.parse(cachedData);
-                    if (parsed.roundId) raffleData.roundId = parsed.roundId;
-                    if (Array.isArray(parsed.participants)) raffleData.participants = parsed.participants;
-                    if (parsed.claims && typeof parsed.claims === 'object') raffleData.claims = parsed.claims;
-                    if (typeof parsed.adminPin === 'string') raffleData.adminPin = parsed.adminPin;
-                }
-                const cachedCfg = localStorage.getItem(LOCAL_FB_CFG_KEY);
-                if (cachedCfg) {
-                    Object.assign(fbConfig, JSON.parse(cachedCfg));
-                }
-            } catch (e) {}
-
-            // 2. Check for single shareable link hash (#fb=<base64_db_url>)
-            try {
-                const hash = window.location.hash;
-                if (hash && hash.startsWith('#fb=')) {
-                    const encoded = hash.slice(4);
-                    const decodedUrl = decodeURIComponent(atob(encoded));
-                    if (decodedUrl && decodedUrl.startsWith('https://')) {
-                        fbConfig.dbUrl = normalizeDbUrl(decodedUrl);
-                        saveToLocalCache();
-                        // Keep clean URL while preserving #fb= if user bookmarks/shares directly
-                    }
-                }
-            } catch (e) {
-                console.error('Share link parse error:', e);
-            }
-
-            // 3. Fetch live state from Firebase (or seed from ./santa_names.csv if empty)
-            if (isFirebaseConfigured()) {
-                const ok = await fetchFirebaseState(true);
-                if (ok && raffleData.participants.length === 0) {
-                    await importFromRootCsv(true);
-                }
-            } else {
-                setSyncIndicator('local');
-                if (raffleData.participants.length === 0) {
-                    await importFromRootCsv(true);
-                }
-            }
-        }
-
-        /* ==========================================================================
-           3. ANTI-PEEK DEVICE LOCK HELPERS & DEADLOCK-FREE MATCHING ENGINE
-           ========================================================================== */
-        // Returns the participant name already claimed by THIS browser/phone in the current round (or null)
-        function getParticipantClaimedByThisDevice() {
-            for (const [giver, claim] of Object.entries(raffleData.claims)) {
-                if (claim && claim.deviceId === DEVICE_ID && raffleData.participants.includes(giver)) {
-                    return giver;
-                }
-            }
-            return null;
-        }
-
-        function canCompleteValidDerangement(unassignedGivers, availableRecipients) {
-            const n = unassignedGivers.length;
-            if (n !== availableRecipients.length) return false;
-            if (n === 0) return true;
-
-            const sortedGivers = [...unassignedGivers].sort((a, b) => {
-                const aOpts = availableRecipients.filter(r => r !== a).length;
-                const bOpts = availableRecipients.filter(r => r !== b).length;
-                return aOpts - bOpts;
-            });
-
-            const used = new Array(n).fill(false);
-
-            function backtrack(idx) {
-                if (idx === n) return true;
-                const giver = sortedGivers[idx];
-                for (let i = 0; i < n; i++) {
-                    if (!used[i] && availableRecipients[i] !== giver) {
-                        used[i] = true;
-                        if (backtrack(idx + 1)) return true;
-                        used[i] = false;
-                    }
-                }
-                return false;
-            }
-
-            return backtrack(0);
-        }
-
-        function getValidRecipientsFor(giver) {
-            const claimedRecipients = new Set(Object.values(raffleData.claims).map(c => c.recipient));
-            const unclaimed = raffleData.participants.filter(p => !claimedRecipients.has(p));
-            const candidates = unclaimed.filter(p => p !== giver);
-
-            const otherUnassignedGivers = raffleData.participants.filter(
-                p => p !== giver && !Object.prototype.hasOwnProperty.call(raffleData.claims, p)
-            );
-
-            return candidates.filter(candidate => {
-                const nextAvailable = unclaimed.filter(p => p !== candidate);
-                return canCompleteValidDerangement(otherUnassignedGivers, nextAvailable);
-            });
-        }
-
-        /* ==========================================================================
-           4. SUBTLE FALLING SNOW, WEB AUDIO API SOUNDS & CONFETTI
-           ========================================================================== */
-        function initSnowfall() {
-            const canvas = document.getElementById('snowCanvas');
-            if (!canvas) return;
-            const ctx = canvas.getContext('2d');
-
-            function resizeSnow() {
-                canvas.width = window.innerWidth;
-                canvas.height = window.innerHeight;
-            }
-            resizeSnow();
-            window.addEventListener('resize', resizeSnow);
-
-            const flakes = Array.from({ length: 38 }, () => ({
-                x: Math.random() * canvas.width,
-                y: Math.random() * canvas.height,
-                r: 1.5 + Math.random() * 2.5,
-                vy: 0.4 + Math.random() * 0.8,
-                vx: (Math.random() - 0.5) * 0.4,
-                alpha: 0.25 + Math.random() * 0.35
-            }));
-
-            function renderSnow() {
-                ctx.clearRect(0, 0, canvas.width, canvas.height);
-                flakes.forEach(f => {
-                    f.y += f.vy;
-                    f.x += f.vx;
-                    if (f.y > canvas.height + 5) {
-                        f.y = -5;
-                        f.x = Math.random() * canvas.width;
-                    }
-                    if (f.x > canvas.width) f.x = 0;
-                    if (f.x < 0) f.x = canvas.width;
-
-                    ctx.beginPath();
-                    ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-                    ctx.fillStyle = `rgba(203, 213, 225, ${f.alpha})`;
-                    ctx.fill();
-                });
-                requestAnimationFrame(renderSnow);
-            }
-            requestAnimationFrame(renderSnow);
-        }
-
-        let audioCtx = null;
-
-        function ensureAudio() {
-            if (!audioCtx && (window.AudioContext || window.webkitAudioContext)) {
-                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-            }
-            if (audioCtx && audioCtx.state === 'suspended') {
-                audioCtx.resume();
-            }
-        }
-
-        function toggleSound() {
-            uiState.soundEnabled = !uiState.soundEnabled;
-            document.getElementById('soundOnIcon').classList.toggle('hidden', !uiState.soundEnabled);
-            document.getElementById('soundOffIcon').classList.toggle('hidden', uiState.soundEnabled);
-            document.getElementById('soundBtnLabel').textContent = uiState.soundEnabled ? 'Sound On' : 'Muted';
-        }
-
-        function playTickSound() {
-            if (!uiState.soundEnabled) return;
-            try {
-                ensureAudio();
-                if (!audioCtx) return;
-                const osc = audioCtx.createOscillator();
-                const gain = audioCtx.createGain();
-                osc.type = 'triangle';
-                osc.frequency.setValueAtTime(680, audioCtx.currentTime);
-                osc.frequency.exponentialRampToValueAtTime(220, audioCtx.currentTime + 0.035);
-                gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
-                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.035);
-                osc.connect(gain);
-                gain.connect(audioCtx.destination);
-                osc.start();
-                osc.stop(audioCtx.currentTime + 0.04);
-            } catch (e) {}
-        }
-
-        function playCelebrationSound() {
-            if (!uiState.soundEnabled) return;
-            try {
-                ensureAudio();
-                if (!audioCtx) return;
-                const notes = [523.25, 659.25, 783.99, 1046.50];
-                notes.forEach((freq, idx) => {
-                    const osc = audioCtx.createOscillator();
-                    const gain = audioCtx.createGain();
-                    osc.type = 'sine';
-                    const start = audioCtx.currentTime + idx * 0.1;
-                    osc.frequency.setValueAtTime(freq, start);
-                    gain.gain.setValueAtTime(0.12, start);
-                    gain.gain.exponentialRampToValueAtTime(0.001, start + 0.45);
-                    osc.connect(gain);
-                    gain.connect(audioCtx.destination);
-                    osc.start(start);
-                    osc.stop(start + 0.46);
-                });
-            } catch (e) {}
-        }
-
-        function fireConfetti() {
-            const canvas = document.getElementById('confettiCanvas');
-            const ctx = canvas.getContext('2d');
-            canvas.width = window.innerWidth;
-            canvas.height = window.innerHeight;
-
-            const colors = ['#be123c', '#059669', '#f59e0b', '#fbbf24', '#e11d48', '#10b981'];
-            const pieces = Array.from({ length: 90 }, () => ({
-                x: Math.random() * canvas.width,
-                y: -20 - Math.random() * canvas.height * 0.4,
-                w: 8 + Math.random() * 6,
-                h: 5 + Math.random() * 6,
-                color: colors[Math.floor(Math.random() * colors.length)],
-                vy: 2.5 + Math.random() * 4,
-                vx: (Math.random() - 0.5) * 3,
-                rot: Math.random() * 360,
-                vRot: (Math.random() - 0.5) * 10
-            }));
-
-            let frame = 0;
-            function animate() {
-                frame++;
-                ctx.clearRect(0, 0, canvas.width, canvas.height);
-                let active = 0;
-                pieces.forEach(p => {
-                    p.x += p.vx;
-                    p.y += p.vy;
-                    p.rot += p.vRot;
-                    if (p.y < canvas.height + 30) active++;
-                    ctx.save();
-                    ctx.translate(p.x, p.y);
-                    ctx.rotate((p.rot * Math.PI) / 180);
-                    ctx.fillStyle = p.color;
-                    ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
-                    ctx.restore();
-                });
-                if (active > 0 && frame < 220) {
-                    requestAnimationFrame(animate);
-                } else {
-                    ctx.clearRect(0, 0, canvas.width, canvas.height);
-                }
-            }
-            requestAnimationFrame(animate);
-        }
-
-        /* ==========================================================================
-           5. SETTINGS OVERLAY & RAFFLE WHEEL CANVAS RENDERER
-           ========================================================================== */
-        async function openAdminSettings() {
-            if (uiState.isSpinning) return;
-            uiState.settingsOpen = true;
-            document.getElementById('adminSettingsOverlay').classList.remove('hidden');
-            document.body.classList.add('overflow-hidden');
-            renderAdminView();
-            if (isFirebaseConfigured()) {
-                await fetchFirebaseState(true);
-                if (uiState.settingsOpen) renderAdminView();
-            }
-        }
-
-        function closeAdminSettings() {
-            uiState.settingsOpen = false;
-            document.getElementById('adminSettingsOverlay').classList.add('hidden');
-            document.body.classList.remove('overflow-hidden');
-            renderRaffleView();
-        }
-
-        const SLICE_PALETTE = [
-            { bg: '#be123c', text: '#ffffff' },
-            { bg: '#047857', text: '#ffffff' },
-            { bg: '#d97706', text: '#ffffff' },
-            { bg: '#1e293b', text: '#ffffff' },
-            { bg: '#e11d48', text: '#ffffff' },
-            { bg: '#059669', text: '#ffffff' },
-        ];
-
-        function drawRaffleWheel() {
-            const canvas = document.getElementById('wheelCanvas');
-            if (!canvas) return;
-            const rect = canvas.getBoundingClientRect();
-            const dpr = window.devicePixelRatio || 1;
-            const size = Math.max(260, Math.floor(rect.width || 380));
-
-            if (canvas.width !== size * dpr || canvas.height !== size * dpr) {
-                canvas.width = size * dpr;
-                canvas.height = size * dpr;
-            }
-
-            const ctx = canvas.getContext('2d');
-            ctx.save();
-            ctx.scale(dpr, dpr);
-
-            const cx = size / 2;
-            const cy = size / 2;
-            const radius = cx - 4;
-            ctx.clearRect(0, 0, size, size);
-
-            const slices = uiState.wheelSlices.length > 0
-                ? uiState.wheelSlices
-                : (raffleData.participants.length > 0 ? raffleData.participants : ['Add Names', 'In Settings', 'To Start']);
-
-            const count = slices.length;
-            const arc = (2 * Math.PI) / count;
-
-            for (let i = 0; i < count; i++) {
-                const startAngle = uiState.wheelAngle + i * arc;
-                const endAngle = startAngle + arc;
-                const theme = SLICE_PALETTE[i % SLICE_PALETTE.length];
-
-                ctx.beginPath();
-                ctx.moveTo(cx, cy);
-                ctx.arc(cx, cy, radius, startAngle, endAngle);
-                ctx.closePath();
-                ctx.fillStyle = theme.bg;
-                ctx.fill();
-                ctx.lineWidth = 2;
-                ctx.strokeStyle = '#ffffff';
-                ctx.stroke();
-
-                ctx.save();
-                ctx.translate(cx, cy);
-                ctx.rotate(startAngle + arc / 2);
-                ctx.textAlign = 'right';
-                ctx.textBaseline = 'middle';
-                ctx.fillStyle = theme.text;
-
-                const fontSize = count > 14 ? 11 : count > 9 ? 13 : 15;
-                ctx.font = `700 ${fontSize}px "Plus Jakarta Sans", sans-serif`;
-
-                let label = slices[i];
-                if (label.length > 15) label = label.slice(0, 14) + '…';
-                ctx.fillText(label, radius - 18, 0);
-                ctx.restore();
-            }
-
-            ctx.beginPath();
-            ctx.arc(cx, cy, 26, 0, 2 * Math.PI);
-            ctx.fillStyle = '#ffffff';
-            ctx.fill();
-            ctx.lineWidth = 4;
-            ctx.strokeStyle = '#f59e0b';
-            ctx.stroke();
-
-            ctx.fillStyle = '#be123c';
-            ctx.font = '800 12px "Playfair Display", serif';
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
-            ctx.fillText('★', cx, cy + 1);
-
-            ctx.restore();
-        }
-
-        function renderRaffleView() {
-            const emptyState = document.getElementById('raffleEmptyState');
-            const workspace = document.getElementById('raffleActiveWorkspace');
-
-            if (raffleData.participants.length < 3) {
-                emptyState.classList.remove('hidden');
-                workspace.classList.add('hidden');
-                return;
-            }
-
-            emptyState.classList.add('hidden');
-            workspace.classList.remove('hidden');
-
-            // Auto-select this device's claimed participant if nothing is selected yet
-            const deviceClaimedUser = getParticipantClaimedByThisDevice();
-            if (!uiState.selectedUser && deviceClaimedUser) {
-                uiState.selectedUser = deviceClaimedUser;
-            }
-
-            const select = document.getElementById('participantSelect');
-            const prevVal = uiState.selectedUser;
-            select.innerHTML = '<option value="">-- Choose your name --</option>';
-
-            raffleData.participants.forEach(name => {
-                const opt = document.createElement('option');
-                opt.value = name;
-                const claim = raffleData.claims[name];
-                if (claim) {
-                    opt.textContent = claim.deviceId === DEVICE_ID
-                        ? `${name} (✓ Your Draw)`
-                        : `${name} (✓ Drawn)`;
-                } else {
-                    opt.textContent = name;
-                }
-                select.appendChild(opt);
-            });
-
-            if (prevVal && raffleData.participants.includes(prevVal)) {
-                select.value = prevVal;
-            } else {
-                uiState.selectedUser = '';
-                select.value = '';
-            }
-
-            const total = raffleData.participants.length;
-            const drawnCount = Object.keys(raffleData.claims).filter(g => raffleData.participants.includes(g)).length;
-            const pct = total > 0 ? Math.round((drawnCount / total) * 100) : 0;
-            document.getElementById('raffleProgressLabel').textContent = `${drawnCount} / ${total} Drawn`;
-            document.getElementById('raffleProgressBar').style.width = `${pct}%`;
-
-            updateSelectedUserPanel();
-        }
-
-        async function handleUserSelection() {
-            const select = document.getElementById('participantSelect');
-            uiState.selectedUser = select.value;
-            uiState.matchHiddenInCard = false;
-
-            // Silently sync latest claims whenever a participant selects a name
-            if (uiState.selectedUser && isFirebaseConfigured()) {
-                await fetchFirebaseState(true);
-                const current = uiState.selectedUser;
-                Array.from(select.options).forEach(opt => {
-                    if (opt.value) {
-                        const claim = raffleData.claims[opt.value];
-                        if (claim) {
-                            opt.textContent = claim.deviceId === DEVICE_ID
-                                ? `${opt.value} (✓ Your Draw)`
-                                : `${opt.value} (✓ Drawn)`;
-                        } else {
-                            opt.textContent = opt.value;
-                        }
-                    }
-                });
-                select.value = current;
-            }
-
-            updateSelectedUserPanel();
-        }
-
-        function selectThisDeviceClaimedUser() {
-            const mine = getParticipantClaimedByThisDevice();
-            if (mine) {
-                uiState.selectedUser = mine;
-                document.getElementById('participantSelect').value = mine;
-                updateSelectedUserPanel();
-            }
-        }
-
-        function updateSelectedUserPanel() {
-            const user = uiState.selectedUser;
-            const drawnCard = document.getElementById('alreadyDrawnCard');
-            const lockedCard = document.getElementById('deviceLockedNoticeCard');
-            const switchBtn = document.getElementById('switchToMyDrawBtn');
-            const spinBtn = document.getElementById('spinWheelBtn');
-            const spinBtnText = document.getElementById('spinWheelBtnText');
-            const wheelHeading = document.getElementById('wheelHeading');
-            const wheelSubheading = document.getElementById('wheelSubheading');
-
-            drawnCard.classList.add('hidden');
-            lockedCard.classList.add('hidden');
-            switchBtn.classList.add('hidden');
-
-            if (!user) {
-                uiState.wheelSlices = [...raffleData.participants];
-                spinBtn.disabled = true;
-                spinBtnText.textContent = 'Select Your Name First';
-                wheelHeading.textContent = 'Select your name to load the wheel';
-                wheelSubheading.textContent = 'All other participants appear on the wheel so previous picks stay secret.';
-                drawRaffleWheel();
-                return;
-            }
-
-            // Wheel ALWAYS displays all other participants (never revealing who has already been picked)
-            uiState.wheelSlices = raffleData.participants.filter(p => p !== user);
-            drawRaffleWheel();
-
-            const existingClaim = raffleData.claims[user];
-            const thisDeviceClaimedUser = getParticipantClaimedByThisDevice();
-
-            if (existingClaim && existingClaim.recipient) {
-                if (existingClaim.deviceId === DEVICE_ID) {
-                    // Case 1: Claimed on THIS exact device -> show their match
-                    drawnCard.classList.remove('hidden');
-                    const matchNameEl = document.getElementById('revealedMatchName');
-                    matchNameEl.textContent = uiState.matchHiddenInCard ? '••••••••' : existingClaim.recipient;
-                    document.getElementById('toggleMatchBtnText').textContent = uiState.matchHiddenInCard ? 'Show Name' : 'Hide Name';
-
-                    const tsEl = document.getElementById('drawnTimestampText');
-                    if (existingClaim.drawnAt) {
-                        const d = new Date(existingClaim.drawnAt);
-                        tsEl.textContent = `Drawn on ${d.toLocaleDateString()} at ${d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
-                    } else {
-                        tsEl.textContent = 'Locked to this device';
-                    }
-
-                    spinBtn.disabled = true;
-                    spinBtnText.textContent = 'You Have Already Drawn';
-                    wheelHeading.textContent = `Hi ${user}, your draw is complete!`;
-                    wheelSubheading.textContent = 'Your Secret Santa match is shown on the left.';
-                } else {
-                    // Case 2: Claimed on a DIFFERENT device -> ANTI-PEEK BLOCK!
-                    lockedCard.classList.remove('hidden');
-                    document.getElementById('deviceLockedTitle').textContent = 'Protected — Already Drawn';
-                    document.getElementById('deviceLockedMessage').textContent =
-                        'This name has already been drawn on another device. To protect everyone’s Secret Santa surprise, matches can only be viewed on the device that spun.';
-                    if (thisDeviceClaimedUser) {
-                        switchBtn.classList.remove('hidden');
-                    }
-
-                    spinBtn.disabled = true;
-                    spinBtnText.textContent = 'Already Drawn on Another Device';
-                    wheelHeading.textContent = `${user} has already spun`;
-                    wheelSubheading.textContent = 'Select your own name above to spin or view your match.';
-                }
-            } else if (thisDeviceClaimedUser && thisDeviceClaimedUser !== user) {
-                // Case 3: User hasn't spun yet, but THIS device already spun for someone else in this round -> ANTI-PEEK DEVICE LIMIT!
-                lockedCard.classList.remove('hidden');
-                document.getElementById('deviceLockedTitle').textContent = 'One Draw Per Device';
-                document.getElementById('deviceLockedMessage').textContent =
-                    `You have already drawn a name (${thisDeviceClaimedUser}) on this device. Each phone or browser can only spin once so nobody can claim multiple names.`;
-                switchBtn.classList.remove('hidden');
-
-                spinBtn.disabled = true;
-                spinBtnText.textContent = 'Device Already Used This Round';
-                wheelHeading.textContent = 'This device has already completed a draw';
-                wheelSubheading.textContent = 'Please use each person’s own phone or device to spin.';
-            } else {
-                // Case 4: Eligible to spin!
-                spinBtn.disabled = false;
-                spinBtnText.textContent = `Spin the Wheel as ${user}!`;
-                wheelHeading.textContent = `Ready, ${user}? Spin to reveal your match!`;
-                wheelSubheading.textContent = `Showing all ${uiState.wheelSlices.length} other participants on the wheel.`;
-            }
-        }
-
-        function toggleMatchVisibility() {
-            uiState.matchHiddenInCard = !uiState.matchHiddenInCard;
-            updateSelectedUserPanel();
-        }
-
-        /* ==========================================================================
-           6. SPIN EXECUTION WITH ATOMIC FIREBASE DEVICE-LOCK CLAIM & RETRIES
-           ========================================================================== */
-        async function executeRaffleSpin() {
-            if (uiState.isSpinning || !uiState.selectedUser) return;
-            const giver = uiState.selectedUser;
-
-            uiState.isSpinning = true;
-            const selectEl = document.getElementById('participantSelect');
-            const spinBtn = document.getElementById('spinWheelBtn');
-            const spinBtnText = document.getElementById('spinWheelBtnText');
-            const spinIcon = document.getElementById('spinWheelIcon');
-
-            selectEl.disabled = true;
-            spinBtn.disabled = true;
-            spinIcon.classList.add('animate-spin');
-            spinBtnText.textContent = 'Preparing Wheel...';
-
-            // 1. Fetch freshest state from Firebase before choosing a recipient
-            if (isFirebaseConfigured()) {
-                const fetched = await fetchFirebaseState(true);
-                if (!fetched) {
-                    uiState.isSpinning = false;
-                    selectEl.disabled = false;
-                    spinBtn.disabled = false;
-                    spinIcon.classList.remove('animate-spin');
-                    spinBtnText.textContent = `Spin the Wheel as ${giver}!`;
-                    showToast('Unable to connect right now. Please check your internet connection.', 'error');
-                    return;
-                }
-            }
-
-            // 2. Re-verify anti-peek locks after live sync
-            const deviceClaim = getParticipantClaimedByThisDevice();
-            if (deviceClaim && deviceClaim !== giver) {
-                uiState.isSpinning = false;
-                selectEl.disabled = false;
-                spinIcon.classList.remove('animate-spin');
-                renderRaffleView();
-                showToast('You have already drawn a name on this device.', 'error');
-                return;
-            }
-
-            if (Object.prototype.hasOwnProperty.call(raffleData.claims, giver)) {
-                uiState.isSpinning = false;
-                selectEl.disabled = false;
-                spinIcon.classList.remove('animate-spin');
-                renderRaffleView();
-                const claim = raffleData.claims[giver];
-                if (claim.deviceId === DEVICE_ID) {
-                    openWinnerModal(giver, claim.recipient);
-                } else {
-                    showToast('This name has already been drawn on another device.', 'error');
-                }
-                return;
-            }
-
-            // 3. Pick a deadlock-free recipient from remaining valid pool
-            const validPool = getValidRecipientsFor(giver);
-            if (validPool.length === 0) {
-                uiState.isSpinning = false;
-                selectEl.disabled = false;
-                spinBtn.disabled = false;
-                spinIcon.classList.remove('animate-spin');
-                spinBtnText.textContent = `Spin the Wheel as ${giver}!`;
-                showToast('No valid recipients remaining. Check participant list in Settings.', 'error');
-                return;
-            }
-
-            let chosenRecipient = validPool[Math.floor(Math.random() * validPool.length)];
-            const targetSliceIndex = uiState.wheelSlices.indexOf(chosenRecipient);
-
-            if (targetSliceIndex === -1) {
-                uiState.isSpinning = false;
-                selectEl.disabled = false;
-                spinBtn.disabled = false;
-                spinIcon.classList.remove('animate-spin');
-                spinBtnText.textContent = `Spin the Wheel as ${giver}!`;
-                showToast('Wheel alignment error. Please try again.', 'error');
-                return;
-            }
-
-            spinBtnText.textContent = 'Spinning...';
-            ensureAudio();
-
-            const sliceCount = uiState.wheelSlices.length;
-            const arc = (2 * Math.PI) / sliceCount;
-            const randomIntraSliceOffset = (0.25 + Math.random() * 0.5) * arc;
-            const desiredMod = ((-Math.PI / 2) - (targetSliceIndex * arc + randomIntraSliceOffset)) % (2 * Math.PI);
-            const normalizedTarget = (desiredMod + 2 * Math.PI) % (2 * Math.PI);
-
-            const currentMod = ((uiState.wheelAngle % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
-            let delta = normalizedTarget - currentMod;
-            if (delta < 0) delta += 2 * Math.PI;
-
-            const fullSpins = (6 + Math.floor(Math.random() * 3)) * 2 * Math.PI;
-            const startAngle = uiState.wheelAngle;
-            const totalRotation = fullSpins + delta;
-            const durationMs = 4500;
-            const startTime = performance.now();
-            let lastTickSlice = -1;
-
-            async function commitResultAndReveal() {
-                spinBtnText.textContent = 'Locking Match...';
-                const drawnAtIso = new Date().toISOString();
-
-                let committed = false;
-                for (let attempt = 1; attempt <= 3; attempt++) {
-                    // Check if recipient was taken during the 4.5s spin animation
-                    const freshValid = getValidRecipientsFor(giver);
-                    if (!freshValid.includes(chosenRecipient)) {
-                        if (freshValid.length === 0) break;
-                        chosenRecipient = freshValid[Math.floor(Math.random() * freshValid.length)];
-                    }
-
-                    const res = await atomicClaimInFirebase(giver, chosenRecipient, drawnAtIso);
-                    if (res.ok) {
-                        committed = true;
-                        break;
-                    } else if (res.reason === 'device_already_claimed') {
-                        showToast('You have already drawn a name on this device.', 'error');
-                        break;
-                    } else if (res.reason === 'participant_already_claimed') {
-                        showToast('This name was just drawn on another device.', 'error');
-                        break;
-                    }
-                }
-
-                uiState.isSpinning = false;
-                selectEl.disabled = false;
-                spinIcon.classList.remove('animate-spin');
-
-                if (committed) {
-                    playCelebrationSound();
-                    fireConfetti();
-                    openWinnerModal(giver, chosenRecipient);
-                }
-                renderRaffleView();
-            }
-
-            function stepWheelAnimation(now) {
-                const elapsed = now - startTime;
-                const progress = Math.min(elapsed / durationMs, 1);
-                const easeOut = 1 - Math.pow(1 - progress, 5);
-                uiState.wheelAngle = startAngle + totalRotation * easeOut;
-
-                const pointerAngle = ((-Math.PI / 2 - uiState.wheelAngle) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI);
-                const activeSlice = Math.floor(pointerAngle / arc);
-                if (activeSlice !== lastTickSlice) {
-                    lastTickSlice = activeSlice;
-                    playTickSound();
-                }
-
-                drawRaffleWheel();
-
-                if (progress < 1) {
-                    requestAnimationFrame(stepWheelAnimation);
-                } else {
-                    commitResultAndReveal();
-                }
-            }
-
-            requestAnimationFrame(stepWheelAnimation);
-        }
-
-        function openWinnerModal(giver, recipient) {
-            document.getElementById('modalGiverName').textContent = giver;
-            document.getElementById('modalRecipientName').textContent = recipient;
-            document.getElementById('winnerRevealModal').classList.remove('hidden');
-        }
-
-        function closeWinnerModal() {
-            document.getElementById('winnerRevealModal').classList.add('hidden');
-        }
-
-        /* ==========================================================================
-           7. ADMIN SETTINGS LOGIC (FIREBASE URL, SECURITY RULES, PARTICIPANTS, RESETS)
-           ========================================================================== */
-        function renderAdminView() {
-            const lockBox = document.getElementById('adminPinLockBox');
-            const unlockedContent = document.getElementById('adminUnlockedContent');
-
-            if (raffleData.adminPin && !uiState.adminUnlocked) {
-                lockBox.classList.remove('hidden');
-                unlockedContent.classList.add('hidden');
-                return;
-            }
-
-            lockBox.classList.add('hidden');
-            unlockedContent.classList.remove('hidden');
-
-            document.getElementById('fbUrlInput').value = fbConfig.dbUrl || '';
-            document.getElementById('fbAuthInput').value = fbConfig.authToken || '';
-            setSyncIndicator(uiState.syncState);
-
-            const pinBadge = document.getElementById('pinBadgeStatus');
-            const removePinBtn = document.getElementById('removePinBtn');
-            if (raffleData.adminPin) {
-                pinBadge.textContent = `Locked (${'•'.repeat(raffleData.adminPin.length)})`;
-                pinBadge.className = 'text-[11px] font-bold text-crimson-600';
-                removePinBtn.classList.remove('hidden');
-            } else {
-                pinBadge.textContent = 'Unlocked';
-                pinBadge.className = 'text-[11px] font-semibold text-slate-500';
-                removePinBtn.classList.add('hidden');
-            }
-
-            document.getElementById('participantCountLabel').textContent = raffleData.participants.length;
-            const tbody = document.getElementById('participantsTableBody');
-            tbody.innerHTML = '';
-
-            if (raffleData.participants.length === 0) {
-                tbody.innerHTML = `
-                    <tr>
-                        <td colspan="4" class="py-8 px-4 text-center text-xs text-slate-400">
-                            No participants added yet. Add names above or import from santa_names.csv!
-                        </td>
-                    </tr>
-                `;
-                return;
-            }
-
-            raffleData.participants.forEach(name => {
-                const claim = raffleData.claims[name];
-                const hasDrawn = Boolean(claim && claim.recipient);
-
-                let statusHtml = `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200 text-xs font-bold">Pending</span>`;
-                if (hasDrawn) {
-                    const timeStr = claim.drawnAt
-                        ? new Date(claim.drawnAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-                        : '';
-                    statusHtml = `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-evergreen-50 text-evergreen-700 border border-evergreen-200 text-xs font-bold">✓ Drawn ${timeStr ? `(${timeStr})` : ''}</span>`;
-                }
-
-                let recipientHtml = `<span class="text-xs text-slate-400 italic">Not drawn yet</span>`;
-                if (hasDrawn) {
-                    recipientHtml = uiState.adminSpoilersVisible
-                        ? `<span class="font-bold text-crimson-700">${escapeHtml(claim.recipient)}</span>`
-                        : `<span class="px-2.5 py-1 rounded-md bg-slate-100 text-slate-500 text-xs font-mono">Hidden (Spoiler-Safe)</span>`;
-                }
-
-                const tr = document.createElement('tr');
-                tr.className = 'hover:bg-slate-50/80 transition-colors';
-                tr.innerHTML = `
-                    <td class="py-3.5 px-4 font-bold text-slate-800">${escapeHtml(name)}</td>
-                    <td class="py-3.5 px-4">${statusHtml}</td>
-                    <td class="py-3.5 px-4">${recipientHtml}</td>
-                    <td class="py-3.5 px-4 text-right">
-                        <button onclick="promptRemoveParticipant('${escapeAttr(name)}')" class="text-xs font-bold text-slate-400 hover:text-red-600 px-2.5 py-1 rounded-lg hover:bg-red-50 transition-colors">
-                            Remove
-                        </button>
-                    </td>
-                `;
-                tbody.appendChild(tr);
-            });
-        }
-
-        function verifyAdminPin() {
-            const entered = document.getElementById('unlockPinInput').value.trim();
-            if (entered === raffleData.adminPin) {
-                uiState.adminUnlocked = true;
-                document.getElementById('unlockPinInput').value = '';
-                renderAdminView();
-                showToast('Admin panel unlocked!', 'success');
-            } else {
-                showToast('Incorrect PIN. Try again.', 'error');
-            }
-        }
-
-        async function handleSaveAdminPin() {
-            const val = document.getElementById('newAdminPinInput').value.trim();
-            if (!val) {
-                showToast('Please enter a PIN first.', 'info');
-                return;
-            }
-            document.getElementById('newAdminPinInput').value = '';
-            uiState.adminUnlocked = true;
-            raffleData.adminPin = val;
-            await pushFullAdminStateToFirebase();
-            renderAdminView();
-            showToast('Admin PIN saved!', 'success');
-        }
-
-        async function handleRemoveAdminPin() {
-            uiState.adminUnlocked = false;
-            raffleData.adminPin = '';
-            await pushFullAdminStateToFirebase();
-            renderAdminView();
-            showToast('Admin PIN removed.', 'info');
-        }
-
-        function toggleAdminSpoilers() {
-            uiState.adminSpoilersVisible = !uiState.adminSpoilersVisible;
-            document.getElementById('revealSpoilersLabel').textContent = uiState.adminSpoilersVisible ? 'Hide Matches' : 'Reveal Matches';
-            renderAdminView();
-        }
-
-        async function handleAddSingleParticipant() {
-            const input = document.getElementById('singleParticipantInput');
-            const raw = input.value.trim();
-            if (!raw) return;
-            input.value = '';
-            await addParticipantsBatch([raw]);
-        }
-
-        async function handleAddBulkParticipants() {
-            const area = document.getElementById('bulkParticipantsInput');
-            const raw = area.value;
-            if (!raw.trim()) return;
-            const names = raw.split(/[\n,]+/).map(s => s.trim()).filter(Boolean);
-            area.value = '';
-            await addParticipantsBatch(names);
-        }
-
-        async function addParticipantsBatch(names) {
-            if (isFirebaseConfigured()) {
-                await fetchFirebaseState(true);
-            }
-            let added = 0;
-            const existingLower = new Set(raffleData.participants.map(p => p.toLowerCase()));
-            names.forEach(n => {
-                const clean = n.replace(/\s+/g, ' ').trim();
-                if (!clean || existingLower.has(clean.toLowerCase())) return;
-                raffleData.participants.push(clean);
-                existingLower.add(clean.toLowerCase());
-                added++;
-            });
-
-            if (added > 0) {
-                await pushFullAdminStateToFirebase();
-                renderAdminView();
-                showToast(`Added ${added} participant${added > 1 ? 's' : ''}!`, 'success');
-            } else {
-                showToast('Name(s) already exist in the list.', 'info');
-            }
-        }
-
-        function promptRemoveParticipant(name) {
-            const hasActiveDraws = Object.keys(raffleData.claims).length > 0;
-            uiState.pendingConfirmAction = 'remove_participant';
-            uiState.pendingRemoveName = name;
-            document.getElementById('confirmModalTitle').textContent = `Remove ${name}?`;
-            document.getElementById('confirmModalMessage').textContent = hasActiveDraws
-                ? `Warning: Draws are already in progress. Removing "${name}" will also clear any draw involving them so the remaining pool stays valid.`
-                : `Are you sure you want to remove "${name}" from the Secret Santa list?`;
-            document.getElementById('confirmActionModal').classList.remove('hidden');
-        }
-
-        function promptResetConfirmation(type) {
-            uiState.pendingConfirmAction = type === 'draws' ? 'reset_draws' : 'reset_all';
-            document.getElementById('confirmModalTitle').textContent = type === 'draws'
-                ? 'Reset Draws Only (Start New Round)?'
-                : 'Reset Everything?';
-            document.getElementById('confirmModalMessage').textContent = type === 'draws'
-                ? 'This clears all completed Secret Santa matches and unlocks all devices for a brand-new round while keeping your participant list intact.'
-                : 'This permanently deletes all participant names, matches, and device locks.';
-            document.getElementById('confirmActionModal').classList.remove('hidden');
-        }
-
-        function closeConfirmModal() {
-            document.getElementById('confirmActionModal').classList.add('hidden');
-        }
-
-        async function executeConfirmedAction() {
-            const action = uiState.pendingConfirmAction;
-            const targetName = uiState.pendingRemoveName;
-            closeConfirmModal();
-
-            if (isFirebaseConfigured()) {
-                await fetchFirebaseState(true);
-            }
-
-            if (action === 'remove_participant' && targetName) {
-                raffleData.participants = raffleData.participants.filter(p => p !== targetName);
-                delete raffleData.claims[targetName];
-                for (const [giver, claim] of Object.entries(raffleData.claims)) {
-                    if (claim && claim.recipient === targetName) {
-                        delete raffleData.claims[giver];
-                    }
-                }
-                await pushFullAdminStateToFirebase();
-                if (uiState.selectedUser === targetName) uiState.selectedUser = '';
-                renderAdminView();
-                showToast(`Removed ${targetName}.`, 'info');
-            } else if (action === 'reset_draws') {
-                // Increment roundId so all devices can participate fresh in the new round
-                raffleData.roundId = 'r_' + Date.now().toString(36);
-                raffleData.claims = {};
-                await pushFullAdminStateToFirebase();
-                uiState.selectedUser = '';
-                renderAdminView();
-                showToast('New round started! All draws & device locks cleared.', 'success');
-            } else if (action === 'reset_all') {
-                raffleData = {
-                    roundId: 'r_' + Date.now().toString(36),
-                    participants: [],
-                    claims: {},
-                    adminPin: raffleData.adminPin
-                };
-                await pushFullAdminStateToFirebase();
-                uiState.selectedUser = '';
-                uiState.adminSpoilersVisible = false;
-                renderAdminView();
-                showToast('All participants and draws cleared.', 'info');
-            }
-        }
-
-        /* ==========================================================================
-           8. FIREBASE CONNECTION, SINGLE SHARE LINK & SECURITY RULES GENERATOR
-           ========================================================================== */
-        async function connectAndSyncFirebase() {
-            const rawUrl = document.getElementById('fbUrlInput').value;
-            const authToken = document.getElementById('fbAuthInput').value.trim();
-
-            if (!rawUrl.trim()) {
-                showToast('Please enter your Firebase Realtime Database URL.', 'error');
-                return;
-            }
-
-            fbConfig.dbUrl = normalizeDbUrl(rawUrl);
-            fbConfig.authToken = authToken;
-            saveToLocalCache();
-
-            const ok = await fetchFirebaseState(false);
-            if (ok) {
-                // If Firebase node is empty, seed it with local participants or ./santa_names.csv
-                if (raffleData.participants.length === 0) {
-                    await importFromRootCsv(true);
-                }
-                if (raffleData.participants.length > 0) {
-                    await pushFullAdminStateToFirebase();
-                }
-                renderAdminView();
-                showToast(`Connected to Firebase (${raffleData.participants.length} participants)!`, 'success');
-            } else {
-                renderAdminView();
-            }
-        }
-
-        async function manualRefreshFromFirebase() {
-            if (!isFirebaseConfigured()) {
-                showToast('Connect Firebase first to sync across devices.', 'info');
-                return;
-            }
-            const ok = await fetchFirebaseState(false);
-            if (ok) {
-                renderAdminView();
-                showToast('Refreshed latest draw statuses!', 'success');
-            }
-        }
-
-        function disconnectFirebaseConfig() {
-            fbConfig = { dbUrl: '', authToken: '' };
-            saveToLocalCache();
-            setSyncIndicator('local');
-            renderAdminView();
-            showToast('Disconnected Firebase. Switched to Local Demo Mode.', 'info');
-        }
-
-        function copySingleShareLink() {
-            if (!isFirebaseConfigured()) {
-                showToast('Save & Connect your Firebase URL first before copying the Share Link!', 'error');
-                return;
-            }
-            // Share link contains ONLY the public Firebase RTDB URL — never any private secrets or tokens
-            const encodedUrl = btoa(encodeURIComponent(fbConfig.dbUrl));
-            const baseUrl = window.location.origin + window.location.pathname;
-            const shareUrl = `${baseUrl}#fb=${encodedUrl}`;
-            copyStringToClipboard(shareUrl);
-            showToast('Single Share Link copied! Paste it into your group chat.', 'success');
-        }
-
-        function copyFirebaseSecurityRules() {
-            const rulesObj = {
-                rules: {
-                    secret_santa: {
-                        ".read": true,
-                        ".write": true,
-                        claims: {
-                            "$participantKey": {
-                                ".write": "!data.exists() || !newData.exists()"
-                            }
-                        },
-                        deviceLocks: {
-                            "$deviceId": {
-                                ".write": "!data.exists() || !newData.exists()"
-                            }
-                        }
-                    }
-                }
-            };
-            copyStringToClipboard(JSON.stringify(rulesObj, null, 2));
-            showToast('Firebase Security Rules copied! Paste into Firebase Console → Rules.', 'success');
-        }
-
-        function copyStringToClipboard(str) {
-            const temp = document.createElement('textarea');
-            temp.value = str;
-            temp.style.position = 'fixed';
-            temp.style.opacity = '0';
-            document.body.appendChild(temp);
-            temp.select();
-            try {
-                document.execCommand('copy');
-            } catch (err) {
-                console.error('Copy fallback failed:', err);
-            }
-            document.body.removeChild(temp);
-        }
-
-        let toastTimer = null;
-        function showToast(message, type = 'info') {
-            const toast = document.getElementById('toastNotification');
-            const dot = document.getElementById('toastDot');
-            const text = document.getElementById('toastText');
-
-            text.textContent = message;
-            if (type === 'success') dot.className = 'w-2.5 h-2.5 rounded-full bg-evergreen-400 shrink-0';
-            else if (type === 'error') dot.className = 'w-2.5 h-2.5 rounded-full bg-red-400 shrink-0';
-            else dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400 shrink-0';
-
-            toast.classList.remove('hidden');
-            clearTimeout(toastTimer);
-            toastTimer = setTimeout(() => {
-                toast.classList.add('hidden');
-            }, 4000);
-        }
-
-        function escapeHtml(str) {
-            return String(str)
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;');
-        }
-
-        function escapeAttr(str) {
-            return String(str).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
-        }
-
-        /* ==========================================================================
-           9. BOOTSTRAP ON WINDOW LOAD & RESPONSIVE RESIZE
-           ========================================================================== */
-        window.addEventListener('resize', () => {
-            drawRaffleWheel();
+        // 2. Write-once claim for this participant (fails if someone else already claimed this name)
+        const claimRes = await fetch(`${base}/raffle/claims/${encodeURIComponent(giverKey)}.json`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(claimPayload)
         });
 
-        window.onload = async function () {
-            initSnowfall();
-            await initializeAppStorage();
-            renderRaffleView();
-        };
-    </script>
+        if (!claimRes.ok) {
+          // Roll back device lock if participant name was taken at the exact same millisecond
+          await fetch(`${base}/raffle/deviceLocks/${encodeURIComponent(DEVICE_ID)}.json`, { method: 'DELETE' });
+          throw new Error('PARTICIPANT_ALREADY_CLAIMED');
+        }
+
+        state.deviceLocks[DEVICE_ID] = giver;
+        state.claims[giverKey] = claimPayload;
+        saveLocalState();
+        updateSyncBadge('ok');
+      }
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(showToast._timer);
+        showToast._timer = setTimeout(() => toastEl.classList.remove('show'), 3200);
+      }
+
+      // Snowflakes
+      function initSnow() {
+        const container = document.getElementById('snowContainer');
+        const flakes = ['❄', '❅', '❆', '•'];
+        for (let i = 0; i < 24; i++) {
+          const span = document.createElement('span');
+          span.className = 'snowflake';
+          span.textContent = flakes[i % flakes.length];
+          span.style.left = Math.random() * 100 + 'vw';
+          span.style.fontSize = (10 + Math.random() * 14) + 'px';
+          span.style.animationDuration = (9 + Math.random() * 12) + 's';
+          span.style.animationDelay = (-Math.random() * 15) + 's';
+          container.appendChild(span);
+        }
+      }
+
+      // Sound effects
+      const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+      function playTickSound() {
+        if (!soundEnabled) return;
+        try {
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(520, audioCtx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(180, audioCtx.currentTime + 0.04);
+          gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.04);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start();
+          osc.stop(audioCtx.currentTime + 0.045);
+        } catch {}
+      }
+
+      function playWinSound() {
+        if (!soundEnabled) return;
+        try {
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          const notes = [523.25, 659.25, 783.99, 1046.5];
+          notes.forEach((freq, idx) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sine';
+            const start = audioCtx.currentTime + idx * 0.09;
+            osc.frequency.setValueAtTime(freq, start);
+            gain.gain.setValueAtTime(0.11, start);
+            gain.gain.exponentialRampToValueAtTime(0.001, start + 0.35);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(start);
+            osc.stop(start + 0.36);
+          });
+        } catch {}
+      }
+
+      soundToggle.addEventListener('click', () => {
+        soundEnabled = !soundEnabled;
+        soundToggle.textContent = soundEnabled ? '🔊' : '🔇';
+        showToast(soundEnabled ? 'Sound effects enabled' : 'Sound effects muted');
+      });
+
+      // Settings Overlay controls
+      function openSettings() {
+        settingsOverlay.classList.remove('hidden');
+        fbUrlInput.value = state.fbConfig.databaseURL || '';
+        renderAdmin();
+      }
+
+      function closeSettings() {
+        settingsOverlay.classList.add('hidden');
+      }
+
+      openSettingsBtn.addEventListener('click', openSettings);
+      closeSettingsBtn.addEventListener('click', closeSettings);
+      settingsOverlay.addEventListener('click', (e) => {
+        if (e.target === settingsOverlay) closeSettings();
+      });
+
+      // Deadlock-free recipient selection
+      function getDecodedAssignments() {
+        const map = {};
+        Object.values(state.claims).forEach((entry) => {
+          if (entry && entry.giver && entry.cipher) {
+            const target = decodeMatch(entry.giver, entry.cipher);
+            if (target) map[entry.giver] = target;
+          }
+        });
+        return map;
+      }
+
+      function pickValidRecipient(giver) {
+        const all = state.participants;
+        const assignments = getDecodedAssignments();
+        const takenRecipients = new Set(Object.values(assignments));
+        const unassignedGivers = all.filter((p) => !assignments[p] && p !== giver);
+
+        const candidates = all.filter((p) => p !== giver && !takenRecipients.has(p));
+        if (candidates.length === 0) return null;
+
+        if (unassignedGivers.length === 1) {
+          const lastGiver = unassignedGivers[0];
+          const forcedPick = candidates.find((c) => c === lastGiver);
+          if (forcedPick) return forcedPick;
+        }
+
+        const idx = Math.floor(Math.random() * candidates.length);
+        return candidates[idx];
+      }
+
+      // Draw Wheel
+      function getWheelOptions(selectedUser) {
+        if (!selectedUser) {
+          return state.participants.length > 0
+            ? state.participants
+            : ['Add Names', 'In Settings', 'To Start', 'Your Raffle'];
+        }
+        return state.participants.filter((name) => name !== selectedUser);
+      }
+
+      function drawWheel(options, angleOffset = 0) {
+        const size = wheelCanvas.width;
+        const center = size / 2;
+        const radius = center - 12;
+        wheelCtx.clearRect(0, 0, size, size);
+
+        const count = Math.max(options.length, 1);
+        const arc = (Math.PI * 2) / count;
+
+        for (let i = 0; i < count; i++) {
+          const startAngle = angleOffset + i * arc;
+          const endAngle = startAngle + arc;
+
+          wheelCtx.beginPath();
+          wheelCtx.moveTo(center, center);
+          wheelCtx.arc(center, center, radius, startAngle, endAngle);
+          wheelCtx.closePath();
+          wheelCtx.fillStyle = WHEEL_COLORS[i % WHEEL_COLORS.length];
+          wheelCtx.fill();
+
+          wheelCtx.lineWidth = 3;
+          wheelCtx.strokeStyle = 'rgba(255,255,255,0.85)';
+          wheelCtx.stroke();
+
+          wheelCtx.save();
+          wheelCtx.translate(center, center);
+          wheelCtx.rotate(startAngle + arc / 2);
+          wheelCtx.textAlign = 'right';
+          wheelCtx.fillStyle = '#ffffff';
+          const fontSize = count > 14 ? 19 : count > 9 ? 23 : 27;
+          wheelCtx.font = `700 ${fontSize}px Inter, sans-serif`;
+          wheelCtx.shadowColor = 'rgba(0,0,0,0.35)';
+          wheelCtx.shadowBlur = 4;
+
+          const label = options[i] || '';
+          const trimmed = label.length > 16 ? label.slice(0, 15) + '…' : label;
+          wheelCtx.fillText(trimmed, radius - 26, fontSize / 3);
+          wheelCtx.restore();
+        }
+      }
+
+      function renderParticipantSelect() {
+        const prev = participantSelect.value;
+        participantSelect.innerHTML = '<option value="">-- Select your name --</option>';
+
+        state.participants.forEach((name) => {
+          const opt = document.createElement('option');
+          opt.value = name;
+          opt.textContent = name;
+          participantSelect.appendChild(opt);
+        });
+
+        // Auto-select this device's locked owner if they haven't picked another name yet
+        const lockedOwner = state.deviceLocks[DEVICE_ID];
+        if (prev && state.participants.includes(prev)) {
+          participantSelect.value = prev;
+        } else if (lockedOwner && state.participants.includes(lockedOwner)) {
+          participantSelect.value = lockedOwner;
+        }
+
+        updateDrawView();
+      }
+
+      function updateDrawView() {
+        const selected = participantSelect.value;
+        const options = getWheelOptions(selected);
+        drawWheel(options, currentAngle);
+        revealContainer.innerHTML = '';
+
+        if (state.participants.length < 3) {
+          spinBtn.disabled = true;
+          drawStatusBox.className = 'info-box info-warning';
+          drawStatusBox.innerHTML = '⚠️ At least <strong>3 participants</strong> are needed before starting the raffle. Tap the top-right gear icon to add names.';
+          wheelCaption.textContent = 'Waiting for participants to be added.';
+          return;
+        }
+
+        if (!selected) {
+          spinBtn.disabled = true;
+          drawStatusBox.className = 'info-box info-neutral';
+          drawStatusBox.textContent = 'Choose your name above to load your personal raffle wheel.';
+          wheelCaption.textContent = 'All other participants appear on the wheel for mystery & fairness.';
+          return;
+        }
+
+        const selectedKey = toSafeKey(selected);
+        const existingClaim = state.claims[selectedKey];
+        const thisDeviceOwner = state.deviceLocks[DEVICE_ID];
+
+        // Case 1: This participant was already drawn on THIS device -> show their match
+        if (existingClaim && existingClaim.deviceId === DEVICE_ID) {
+          const matchName = decodeMatch(selected, existingClaim.cipher);
+          spinBtn.disabled = true;
+          drawStatusBox.className = 'info-box info-neutral';
+          drawStatusBox.innerHTML = `✅ You have already completed your draw, <strong>${escapeHtml(selected)}</strong>.`;
+          showRevealCard(selected, matchName);
+          wheelCaption.textContent = `Showing all ${options.length} other participants.`;
+          return;
+        }
+
+        // Case 2: This participant was already claimed on ANOTHER device -> block peeking!
+        if (existingClaim && existingClaim.deviceId !== DEVICE_ID) {
+          spinBtn.disabled = true;
+          drawStatusBox.className = 'info-box info-locked';
+          drawStatusBox.innerHTML = `🔒 <strong>${escapeHtml(selected)}</strong> has already completed their draw on another device. Matches are private and cannot be viewed here.`;
+          wheelCaption.textContent = 'Already claimed on another device.';
+          return;
+        }
+
+        // Case 3: This device already spun for a DIFFERENT name -> block multi-draws on one device!
+        if (thisDeviceOwner && thisDeviceOwner !== selected) {
+          spinBtn.disabled = true;
+          drawStatusBox.className = 'info-box info-locked';
+          drawStatusBox.innerHTML = `🔒 This device has already been used for <strong>${escapeHtml(thisDeviceOwner)}</strong> (1 draw per device). <button class="btn btn-outline btn-sm" id="switchBackOwnerBtn" style="margin-top:8px;">View ${escapeHtml(thisDeviceOwner)}'s Draw</button>`;
+          const switchBtn = document.getElementById('switchBackOwnerBtn');
+          if (switchBtn) {
+            switchBtn.addEventListener('click', () => {
+              participantSelect.value = thisDeviceOwner;
+              updateDrawView();
+            });
+          }
+          wheelCaption.textContent = 'One spin allowed per device.';
+          return;
+        }
+
+        // Case 4: Eligible to spin!
+        spinBtn.disabled = isSpinning;
+        drawStatusBox.className = 'info-box info-neutral';
+        drawStatusBox.innerHTML = `Ready, <strong>${escapeHtml(selected)}</strong>? Make sure nobody is peeking at your screen, then hit spin!`;
+        wheelCaption.textContent = `Wheel loaded with all ${options.length} other participants.`;
+      }
+
+      function showRevealCard(giver, receiver) {
+        revealContainer.innerHTML = `
+          <div class="reveal-card">
+            <div class="reveal-label">🎁 ${escapeHtml(giver)}, you are Secret Santa for</div>
+            <div class="reveal-name">${escapeHtml(receiver)}</div>
+            <div class="reveal-sub">Keep it a secret until gift exchange day! 🤫</div>
+          </div>
+        `;
+      }
+
+      participantSelect.addEventListener('change', async () => {
+        if (isSpinning) return;
+        currentAngle = 0;
+        if (hasFirebaseConfig()) {
+          await pullFromFirebase(true);
+        }
+        updateDrawView();
+      });
+
+      // Spin Animation & Atomic Device Lock
+      spinBtn.addEventListener('click', async () => {
+        const giver = participantSelect.value;
+        if (!giver || isSpinning) return;
+
+        spinBtn.disabled = true;
+        participantSelect.disabled = true;
+
+        if (hasFirebaseConfig()) {
+          const ok = await pullFromFirebase(false);
+          if (!ok) {
+            participantSelect.disabled = false;
+            updateDrawView();
+            return;
+          }
+        }
+
+        const giverKey = toSafeKey(giver);
+        if (state.claims[giverKey] || state.deviceLocks[DEVICE_ID]) {
+          participantSelect.disabled = false;
+          updateDrawView();
+          return;
+        }
+
+        const targetRecipient = pickValidRecipient(giver);
+        if (!targetRecipient) {
+          showToast('All recipients have already been assigned!');
+          participantSelect.disabled = false;
+          updateDrawView();
+          return;
+        }
+
+        const options = getWheelOptions(giver);
+        const targetIndex = options.indexOf(targetRecipient);
+        if (targetIndex === -1) {
+          participantSelect.disabled = false;
+          return;
+        }
+
+        // Lock in Firebase (or locally) before spinning so no race condition can occur
+        if (hasFirebaseConfig()) {
+          try {
+            await claimDrawInFirebase(giver, targetRecipient);
+          } catch (err) {
+            await pullFromFirebase(true);
+            participantSelect.disabled = false;
+            updateDrawView();
+            showToast(
+              err.message === 'DEVICE_ALREADY_LOCKED'
+                ? 'This device has already completed a draw.'
+                : 'That name was just claimed on another device!'
+            );
+            return;
+          }
+        } else {
+          state.deviceLocks[DEVICE_ID] = giver;
+          state.claims[giverKey] = {
+            giver,
+            cipher: encodeMatch(giver, targetRecipient),
+            deviceId: DEVICE_ID,
+            drawnAt: new Date().toISOString()
+          };
+          saveLocalState();
+        }
+
+        isSpinning = true;
+        revealContainer.innerHTML = '';
+
+        const count = options.length;
+        const arc = (Math.PI * 2) / count;
+        const pointerAngle = -Math.PI / 2;
+        const jitter = (Math.random() - 0.5) * arc * 0.55;
+        const targetSliceCenter = targetIndex * arc + arc / 2 + jitter;
+
+        let desiredOffset = pointerAngle - targetSliceCenter;
+        desiredOffset = ((desiredOffset % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+
+        const startNormalized = ((currentAngle % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+        let delta = desiredOffset - startNormalized;
+        if (delta <= 0) delta += Math.PI * 2;
+
+        const fullSpins = 6 * Math.PI * 2;
+        const totalRotation = fullSpins + delta;
+        const duration = 4200;
+        const startTime = performance.now();
+        const startAngle = currentAngle;
+        let lastSliceIdx = -1;
+
+        function animate(now) {
+          const elapsed = now - startTime;
+          const t = Math.min(elapsed / duration, 1);
+          const eased = 1 - Math.pow(1 - t, 4);
+
+          currentAngle = startAngle + totalRotation * eased;
+          drawWheel(options, currentAngle);
+
+          const normalized = (((pointerAngle - currentAngle) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+          const currentSlice = Math.floor(normalized / arc);
+          if (currentSlice !== lastSliceIdx) {
+            lastSliceIdx = currentSlice;
+            playTickSound();
+          }
+
+          if (t < 1) {
+            requestAnimationFrame(animate);
+          } else {
+            isSpinning = false;
+            participantSelect.disabled = false;
+            playWinSound();
+            launchConfetti();
+            updateDrawView();
+            renderAdmin();
+          }
+        }
+
+        requestAnimationFrame(animate);
+      });
+
+      // Confetti
+      function launchConfetti() {
+        const canvas = document.getElementById('confettiCanvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        const pieces = Array.from({ length: 110 }, () => ({
+          x: canvas.width / 2 + (Math.random() - 0.5) * 180,
+          y: canvas.height / 2,
+          vx: (Math.random() - 0.5) * 14,
+          vy: -Math.random() * 14 - 4,
+          size: 6 + Math.random() * 6,
+          color: WHEEL_COLORS[Math.floor(Math.random() * WHEEL_COLORS.length)],
+          rot: Math.random() * 360,
+          vRot: (Math.random() - 0.5) * 12
+        }));
+
+        let frame = 0;
+        function tick() {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          pieces.forEach((p) => {
+            p.x += p.vx;
+            p.y += p.vy;
+            p.vy += 0.38;
+            p.rot += p.vRot;
+
+            ctx.save();
+            ctx.translate(p.x, p.y);
+            ctx.rotate((p.rot * Math.PI) / 180);
+            ctx.fillStyle = p.color;
+            ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+            ctx.restore();
+          });
+
+          frame++;
+          if (frame < 130) {
+            requestAnimationFrame(tick);
+          } else {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+          }
+        }
+        requestAnimationFrame(tick);
+      }
+
+      // Admin Functions
+      function renderAdmin() {
+        if (state.adminPin && !adminUnlocked) {
+          pinGate.style.display = 'block';
+          adminContent.style.display = 'none';
+          return;
+        }
+        pinGate.style.display = 'none';
+        adminContent.style.display = 'block';
+
+        const total = state.participants.length;
+        const drawnCount = Object.keys(state.claims).length;
+        const remaining = Math.max(0, total - drawnCount);
+
+        statsBar.innerHTML = `
+          <span class="stat-chip">Total: ${total}</span>
+          <span class="stat-chip" style="color: var(--secondary);">Drawn: ${drawnCount}</span>
+          <span class="stat-chip" style="color: var(--gold);">Pending: ${remaining}</span>
+        `;
+
+        toggleRevealAdminBtn.textContent = adminRevealMatches ? '🙈 Hide Matches' : '👁️ Reveal Matches';
+
+        participantList.innerHTML = '';
+        if (total === 0) {
+          participantList.innerHTML = '<li style="color: var(--text-muted); font-size: 0.88rem; padding: 10px;">No participants added yet.</li>';
+          return;
+        }
+
+        const decodedMap = getDecodedAssignments();
+
+        state.participants.forEach((name) => {
+          const li = document.createElement('li');
+          li.className = 'participant-item';
+
+          const assignedTo = decodedMap[name];
+          let statusHtml = '<span class="status-pill status-pending">Not drawn</span>';
+          if (assignedTo) {
+            statusHtml = adminRevealMatches
+              ? `<span class="status-pill status-match">→ ${escapeHtml(assignedTo)}</span>`
+              : '<span class="status-pill status-done">✓ Drawn</span>';
+          }
+
+          li.innerHTML = `
+            <div class="participant-meta">
+              <strong>${escapeHtml(name)}</strong>
+              ${statusHtml}
+            </div>
+            <button class="remove-btn" title="Remove ${escapeHtml(name)}" data-name="${escapeHtml(name)}">✕</button>
+          `;
+
+          li.querySelector('.remove-btn').addEventListener('click', () => removeParticipant(name));
+          participantList.appendChild(li);
+        });
+      }
+
+      async function addNames(rawNames) {
+        if (hasFirebaseConfig()) {
+          await pullFromFirebase(true);
+        }
+
+        const existingLower = new Set(state.participants.map((n) => n.toLowerCase()));
+        let added = 0;
+
+        rawNames.forEach((raw) => {
+          const clean = raw.trim().replace(/\s+/g, ' ');
+          if (!clean) return;
+          if (!existingLower.has(clean.toLowerCase())) {
+            state.participants.push(clean);
+            existingLower.add(clean.toLowerCase());
+            added++;
+          }
+        });
+
+        if (added === 0) {
+          showToast('No new unique names to add.');
+          return;
+        }
+
+        saveLocalState();
+        renderParticipantSelect();
+        renderAdmin();
+
+        if (hasFirebaseConfig()) {
+          try {
+            await pushParticipantsToFirebase();
+            showToast(`Added ${added} participant${added > 1 ? 's' : ''}.`);
+          } catch {
+            showToast('Saved locally, but failed to sync to Firebase.');
+          }
+        } else {
+          showToast(`Added ${added} participant${added > 1 ? 's' : ''}.`);
+        }
+      }
+
+      async function removeParticipant(name) {
+        if (Object.keys(state.claims).length > 0) {
+          const ok = confirm(`Removing "${name}" after draws have started can break Secret Santa pairings. Reset all draws and remove "${name}"?`);
+          if (!ok) return;
+          state.claims = {};
+          state.deviceLocks = {};
+          if (hasFirebaseConfig()) await resetRemoteDraws();
+        }
+
+        state.participants = state.participants.filter((p) => p !== name);
+        saveLocalState();
+        renderParticipantSelect();
+        renderAdmin();
+
+        if (hasFirebaseConfig()) {
+          try {
+            await pushParticipantsToFirebase();
+          } catch {}
+        }
+        showToast(`Removed ${name}`);
+      }
+
+      addSingleBtn.addEventListener('click', () => {
+        addNames([singleNameInput.value]);
+        singleNameInput.value = '';
+        singleNameInput.focus();
+      });
+
+      singleNameInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          addSingleBtn.click();
+        }
+      });
+
+      addBulkBtn.addEventListener('click', () => {
+        const items = bulkNamesInput.value.split(/[\n,]+/);
+        addNames(items);
+        bulkNamesInput.value = '';
+      });
+
+      toggleRevealAdminBtn.addEventListener('click', () => {
+        adminRevealMatches = !adminRevealMatches;
+        renderAdmin();
+      });
+
+      // Firebase Config & Share Link handlers
+      saveFbBtn.addEventListener('click', async () => {
+        const url = normalizeDbUrl(fbUrlInput.value);
+        if (!url || !url.startsWith('https://')) {
+          showToast('Please enter a valid Firebase Database URL (https://...)');
+          return;
+        }
+        state.fbConfig.databaseURL = url;
+        saveLocalState();
+
+        const ok = await pullFromFirebase(false);
+        if (ok) {
+          renderParticipantSelect();
+          renderAdmin();
+          showToast('Connected to Firebase Realtime Database!');
+        }
+      });
+
+      copyShareLinkBtn.addEventListener('click', async () => {
+        const link = buildShareLink();
+        if (!link) {
+          showToast('Enter and save your Firebase URL first.');
+          return;
+        }
+        try {
+          await navigator.clipboard.writeText(link);
+          showToast('Single participant share link copied!');
+        } catch {
+          prompt('Copy this single link for all participants:', link);
+        }
+      });
+
+      disconnectFbBtn.addEventListener('click', () => {
+        state.fbConfig.databaseURL = '';
+        fbUrlInput.value = '';
+        saveLocalState();
+        updateSyncBadge('local');
+        showToast('Disconnected from Firebase.');
+      });
+
+      copyRulesBtn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(rulesBox.value);
+          showToast('Firebase Security Rules copied!');
+        } catch {
+          rulesBox.select();
+          document.execCommand('copy');
+          showToast('Rules copied!');
+        }
+      });
+
+      // PIN controls
+      unlockAdminBtn.addEventListener('click', () => {
+        if (pinInput.value === state.adminPin) {
+          adminUnlocked = true;
+          pinInput.value = '';
+          renderAdmin();
+        } else {
+          showToast('Incorrect Admin PIN');
+        }
+      });
+
+      pinInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') unlockAdminBtn.click();
+      });
+
+      savePinBtn.addEventListener('click', () => {
+        const val = newPinInput.value.trim();
+        if (!val) {
+          showToast('Enter a PIN first.');
+          return;
+        }
+        state.adminPin = val;
+        adminUnlocked = true;
+        newPinInput.value = '';
+        saveLocalState();
+        showToast('Admin PIN saved!');
+      });
+
+      clearPinBtn.addEventListener('click', () => {
+        state.adminPin = '';
+        adminUnlocked = true;
+        saveLocalState();
+        showToast('Admin PIN removed.');
+      });
+
+      resetDrawsBtn.addEventListener('click', async () => {
+        if (!confirm('Reset all completed draws and unlock all devices? Participant names will be kept.')) return;
+        state.claims = {};
+        state.deviceLocks = {};
+        currentAngle = 0;
+        saveLocalState();
+        if (hasFirebaseConfig()) {
+          await resetRemoteDraws();
+        }
+        renderParticipantSelect();
+        renderAdmin();
+        showToast('All draws reset.');
+      });
+
+      resetAllBtn.addEventListener('click', async () => {
+        if (!confirm('Erase ALL participants, draws, and device locks? This cannot be undone.')) return;
+        state.participants = [];
+        state.claims = {};
+        state.deviceLocks = {};
+        currentAngle = 0;
+        saveLocalState();
+        if (hasFirebaseConfig()) {
+          await resetRemoteAll();
+        }
+        renderParticipantSelect();
+        renderAdmin();
+        showToast('Everything has been reset.');
+      });
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      // Initialize
+      async function init() {
+        initSnow();
+        parseShareHash();
+
+        if (hasFirebaseConfig()) {
+          await pullFromFirebase(true);
+        } else {
+          updateSyncBadge('local');
+        }
+
+        renderParticipantSelect();
+        renderAdmin();
+      }
+
+      init();
+    })();
+  </script>
 </body>
 </html>
