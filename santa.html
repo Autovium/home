@@ -181,156 +181,156 @@
                 <!-- Sound Toggle -->
                 <button id="soundToggleBtn" onclick="toggleSound()" title="Toggle Sound Effects" class="inline-flex items-center gap-1.5 p-2.5 sm:px-3.5 sm:py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-semibold shadow-sm transition-all active:scale-95">
                     <svg id="soundOnIcon" class="w-4 h-4 text-crimson-600" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14"/>
-                    </svg>
-                    <svg id="soundOffIcon" class="hidden w-4 h-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM23 9l-6 6M17 9l6 6"/>
-                    </svg>
-                    <span id="soundBtnLabel" class="hidden sm:inline">Sound On</span>
-                </button>
-
-                <!-- Compact Settings Button -->
-                <button id="openSettingsBtn" onclick="openAdminSettings()" title="Organizer Settings" aria-label="Organizer Settings" class="p-2.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-600 hover:text-slate-900 shadow-sm transition-all active:scale-95">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
-                        <circle cx="12" cy="12" r="3"/>
-                    </svg>
-                </button>
-            </div>
-        </header>
-
-        <!-- =====================================================================
-             SECTION 1: RAFFLE DRAW (MAIN VIEW)
-             ===================================================================== -->
-        <section id="sectionRaffle" class="space-y-6">
-
-            <!-- Empty State (< 3 participants) -->
-            <div id="raffleEmptyState" class="hidden elevated-card rounded-3xl p-8 sm:p-12 text-center max-w-xl mx-auto">
-                <div class="w-16 h-16 rounded-2xl bg-crimson-50 text-crimson-600 flex items-center justify-center mx-auto mb-4">
-                    <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
-                    </svg>
-                </div>
-                <h2 class="font-serif text-2xl font-bold text-slate-900 mb-2">Raffle Not Ready Yet</h2>
-                <p class="text-sm text-slate-600 mb-6 leading-relaxed">
-                    The organizer needs to add at least 3 participants before the Secret Santa wheel can be spun.
-                </p>
-                <button onclick="openAdminSettings()" class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-crimson-600 hover:bg-crimson-700 text-white font-bold text-sm shadow-md shadow-crimson-600/20 transition-all">
-                    <span>Open Organizer Settings</span>
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
-                </button>
-            </div>
-
-            <!-- Main Interactive Raffle Workspace -->
-            <div id="raffleActiveWorkspace" class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
-
-                <!-- Left Column: Identity Selector & Result Card -->
-                <div class="lg:col-span-5 space-y-5">
-                    <div class="elevated-card rounded-3xl p-6 space-y-5">
-                        <div>
-                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-evergreen-50 text-evergreen-700 text-xs font-bold mb-2">
-                                Step 1 &bull; Identify Yourself
-                            </span>
-                            <h2 class="font-serif text-xl sm:text-2xl font-bold text-slate-900">Who is spinning?</h2>
-                            <p class="text-xs sm:text-sm text-slate-500 mt-1">
-                                Select your name below. Your own name is automatically excluded from the wheel.
-                            </p>
-                        </div>
-
-                        <div>
-                            <label for="participantSelect" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">
-                                Select Your Name
-                            </label>
-                            <select id="participantSelect" onchange="handleUserSelection()" class="w-full rounded-2xl bg-slate-50 border-2 border-slate-200 focus:border-crimson-500 focus:bg-white px-4 py-3.5 text-base font-semibold text-slate-800 outline-none transition-all cursor-pointer">
-                                <option value="">-- Choose your name --</option>
-                            </select>
-                        </div>
-
-                        <!-- Progress Summary Bar -->
-                        <div class="pt-3 border-t border-slate-100">
-                            <div class="flex items-center justify-between text-xs font-semibold text-slate-600 mb-1.5">
-                                <span>Raffle Completion</span>
-                                <span id="raffleProgressLabel">0 / 0 Drawn</span>
+                                <!-- Inspect Raw CSV Snapshot -->
+                                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
+                                    <div>
+                                        <p class="text-xs font-bold text-slate-800">CSV Backup &amp; Restore</p>
+                                        <p class="text-[11px] text-slate-500">Edit, download, or import CSV</p>
+                                    </div>
+                                    <button onclick="openCsvModal()" class="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 text-xs font-bold shadow-sm">
+                                        View CSV
+                                    </button>
+                                </div>
                             </div>
-                            <div class="w-full h-2.5 rounded-full bg-slate-100 overflow-hidden">
-                                <div id="raffleProgressBar" class="h-full bg-gradient-to-r from-evergreen-600 to-crimson-600 rounded-full transition-all duration-500" style="width: 0%"></div>
+
+                            <!-- Reset Buttons -->
+                            <div class="pt-4 border-t border-slate-100 space-y-2.5">
+                                <button onclick="promptResetConfirmation('draws')" class="w-full py-2.5 px-4 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-900 text-xs font-bold transition-colors">
+                                    Reset Draws Only (Keep Names)
+                                </button>
+                                <button onclick="promptResetConfirmation('all')" class="w-full py-2.5 px-4 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold shadow-sm transition-colors">
+                                    Reset Everything (Clear All)
+                                </button>
                             </div>
                         </div>
                     </div>
 
-                    <!-- Already Drawn Card (Shown when selected user has already drawn) -->
-                    <div id="alreadyDrawnCard" class="hidden elevated-card rounded-3xl p-6 border-2 border-evergreen-500/40 bg-gradient-to-br from-white to-evergreen-50/40 space-y-4 animate-pop-in">
-                        <div class="flex items-center justify-between">
-                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-evergreen-100 text-evergreen-800 text-xs font-bold">
-                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
-                                Draw Locked & Saved
-                            </span>
-                            <button onclick="toggleMatchVisibility()" class="text-xs font-bold text-crimson-600 hover:text-crimson-700 underline">
-                                <span id="toggleMatchBtnText">Hide Name</span>
+                    <!-- Card 2: Live Draw Tracker Table -->
+                    <div class="elevated-card rounded-3xl p-6 sm:p-7 space-y-4">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div>
+                                <h3 class="font-serif text-xl font-bold text-slate-900">Live Draw Tracker (<span id="participantCountLabel">0</span>)</h3>
+                                <p class="text-xs text-slate-500 mt-0.5">Matches remain hidden by default so the admin can participate without spoilers.</p>
+                            </div>
+                            <button id="revealSpoilersBtn" onclick="toggleAdminSpoilers()" class="self-start sm:self-center inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition-colors">
+                                <svg class="w-4 h-4 text-crimson-600" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                                </svg>
+                                <span id="revealSpoilersLabel">Reveal Matches</span>
                             </button>
                         </div>
 
-                        <div>
-                            <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">You are Secret Santa for:</p>
-                            <div id="revealedMatchBox" class="mt-2 p-4 rounded-2xl bg-white border border-evergreen-200 text-center shadow-sm">
-                                <p id="revealedMatchName" class="font-serif text-2xl sm:text-3xl font-extrabold text-crimson-600 tracking-tight">
-                                    ---
+                        <div class="overflow-x-auto rounded-2xl border border-slate-200">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-extrabold uppercase tracking-wider text-slate-500">
+                                        <th class="py-3.5 px-4">Participant</th>
+                                        <th class="py-3.5 px-4">Draw Status</th>
+                                        <th class="py-3.5 px-4">Assigned Recipient</th>
+                                        <th class="py-3.5 px-4 text-right">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="participantsTableBody" class="divide-y divide-slate-100 text-sm">
+                                    <!-- Populated via JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Card 3: GitHub Repository CSV Sync Setup -->
+                    <div class="elevated-card rounded-3xl p-6 sm:p-7 space-y-5 border-t-4 border-t-evergreen-600">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <svg class="w-5 h-5 text-slate-900" fill="currentColor" viewBox="0 0 24 24">
+                                        <path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/>
+                                    </svg>
+                                    <h3 class="font-serif text-xl font-bold text-slate-900">Multi-Device GitHub CSV Sync</h3>
+                                </div>
+                                <p class="text-xs sm:text-sm text-slate-500 mt-1">
+                                    Store all names &amp; raffle draws in a standard <code class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 font-mono text-xs">.csv</code> file inside your repository so every phone and computer stays synced.
                                 </p>
-                                <p id="drawnTimestampText" class="text-[11px] text-slate-400 mt-1"></p>
+                            </div>
+
+                            <!-- Sync Status Pill & Manual Refresh inside Settings -->
+                            <div class="flex flex-wrap items-center gap-2 self-start sm:self-center">
+                                <div id="syncStatusPill" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-xs font-bold">
+                                    <span id="syncStatusDot" class="w-2 h-2 rounded-full bg-amber-500"></span>
+                                    <span id="syncStatusLabel">Offline / Local Mode</span>
+                                </div>
+                                <button id="settingsRefreshBtn" onclick="manualSyncRefresh()" title="Sync latest CSV from GitHub" class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-bold shadow-sm transition-all active:scale-95">
+                                    <svg id="settingsRefreshIcon" class="w-3.5 h-3.5 text-evergreen-600" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                                    </svg>
+                                    <span>Sync CSV Now</span>
+                                </button>
                             </div>
                         </div>
 
-                        <p class="text-xs text-slate-500 leading-relaxed">
-                            Keep it a secret! You can return to this page on any device and select your name to view your match again.
-                        </p>
-                    </div>
-                </div>
+                        <!-- Collapsible 30-Second Setup Guide -->
+                        <details class="group rounded-2xl bg-slate-50 border border-slate-200 p-4">
+                            <summary class="flex items-center justify-between cursor-pointer text-xs font-bold text-slate-800 select-none">
+                                <span class="flex items-center gap-2">
+                                    <span class="w-5 h-5 rounded-full bg-evergreen-100 text-evergreen-700 inline-flex items-center justify-center font-extrabold">?</span>
+                                    How to connect your repository CSV file in 30 seconds
+                                </span>
+                                <svg class="w-4 h-4 text-slate-500 group-open:rotate-180 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                            </summary>
+                            <ol class="mt-3 pt-3 border-t border-slate-200 list-decimal list-inside space-y-1.5 text-xs text-slate-600 leading-relaxed">
+                                <li>Point <strong>CSV File Path</strong> to an existing CSV in your repo (e.g., <code class="font-mono text-slate-800">data/secret-santa.csv</code>) or enter a new path and it will be created automatically.</li>
+                                <li>Open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener" class="text-crimson-600 font-bold underline">GitHub Fine-Grained Personal Access Tokens</a>, select your repository, and grant <strong>Contents: Read and write</strong>.</li>
+                                <li>Paste your token below and click <strong>Test &amp; Sync CSV Now</strong>.</li>
+                                <li>Click <strong>Copy Participant Share Link</strong> and send that URL to participants—it opens straight to this sub-page with CSV syncing enabled automatically!</li>
+                            </ol>
+                        </details>
 
-                <!-- Right Column: Spinning Raffle Wheel -->
-                <div class="lg:col-span-7 elevated-card rounded-3xl p-6 sm:p-8 flex flex-col items-center text-center">
-                    <div class="mb-4">
-                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-crimson-50 text-crimson-700 text-xs font-bold mb-1.5">
-                            Step 2 &bull; Spin the Wheel
-                        </span>
-                        <h3 id="wheelHeading" class="font-serif text-xl sm:text-2xl font-bold text-slate-900">
-                            Select your name to load the wheel
-                        </h3>
-                        <p id="wheelSubheading" class="text-xs text-slate-500 mt-1">
-                            All other participants appear on the wheel so previous picks remain completely secret.
-                        </p>
-                    </div>
-
-                    <!-- Wheel Canvas Container -->
-                    <div class="wheel-container my-4">
-                        <!-- Top Pointer -->
-                        <div class="wheel-pointer">
-                            <svg width="38" height="44" viewBox="0 0 38 44" fill="none">
-                                <path d="M19 44L3.4 16C1.2 12.1 4 7 8.5 7H29.5C34 7 36.8 12.1 34.6 16L19 44Z" fill="#be123c" stroke="#ffffff" stroke-width="3"/>
-                                <circle cx="19" cy="14" r="4.5" fill="#fbbf24"/>
-                            </svg>
+                        <!-- Repo & Token Form Grid -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+                            <div>
+                                <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">GitHub Owner / Username</label>
+                                <input type="text" id="cfgOwnerInput" placeholder="e.g., octocat" class="w-full rounded-xl bg-slate-50 border border-slate-300 focus:border-evergreen-600 focus:bg-white px-3.5 py-2.5 text-sm font-medium text-slate-900 outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Repository Name</label>
+                                <input type="text" id="cfgRepoInput" placeholder="e.g., my-site" class="w-full rounded-xl bg-slate-50 border border-slate-300 focus:border-evergreen-600 focus:bg-white px-3.5 py-2.5 text-sm font-medium text-slate-900 outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Branch</label>
+                                <input type="text" id="cfgBranchInput" value="main" placeholder="main" class="w-full rounded-xl bg-slate-50 border border-slate-300 focus:border-evergreen-600 focus:bg-white px-3.5 py-2.5 text-sm font-medium text-slate-900 outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">CSV File Path in Repo</label>
+                                <input type="text" id="cfgPathInput" value="data/secret-santa.csv" placeholder="data/secret-santa.csv" class="w-full rounded-xl bg-slate-50 border border-slate-300 focus:border-evergreen-600 focus:bg-white px-3.5 py-2.5 text-sm font-medium text-slate-900 outline-none">
+                            </div>
                         </div>
-                        <canvas id="wheelCanvas"></canvas>
-                    </div>
 
-                    <!-- Spin Action Button -->
-                    <div class="w-full max-w-sm mt-4 space-y-2">
-                        <button id="spinWheelBtn" onclick="executeRaffleSpin()" disabled class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-crimson-600 to-crimson-700 hover:from-crimson-500 hover:to-crimson-600 disabled:from-slate-300 disabled:to-slate-300 disabled:text-slate-500 disabled:cursor-not-allowed text-white font-extrabold text-base shadow-lg shadow-crimson-600/25 disabled:shadow-none transition-all active:scale-[0.99] flex items-center justify-center gap-2.5">
-                            <svg id="spinWheelIcon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/><circle cx="12" cy="12" r="10"/>
-                            </svg>
-                            <span id="spinWheelBtnText">Select Your Name First</span>
-                        </button>
-                        <p class="text-[11px] text-slate-400">
-                            Each participant can only spin once. Your match is saved automatically.
-                        </p>
+                        <div class="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-end">
+                            <div class="lg:col-span-5">
+                                <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Fine-Grained Personal Access Token (PAT)</label>
+                                <input type="password" id="cfgTokenInput" placeholder="github_pat_..." class="w-full rounded-xl bg-slate-50 border border-slate-300 focus:border-evergreen-600 focus:bg-white px-3.5 py-2.5 text-sm font-medium text-slate-900 outline-none">
+                            </div>
+                            <div class="lg:col-span-7 flex flex-wrap gap-2.5">
+                                <button onclick="connectAndSyncGitHub()" class="flex-1 min-w-[165px] py-2.5 px-4 rounded-xl bg-evergreen-600 hover:bg-evergreen-700 text-white font-bold text-xs sm:text-sm shadow-sm transition-all flex items-center justify-center gap-2">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>
+                                    <span>Test &amp; Sync CSV Now</span>
+                                </button>
+                                <button onclick="copyMagicSetupLink()" class="flex-1 min-w-[180px] py-2.5 px-4 rounded-xl bg-crimson-600 hover:bg-crimson-700 text-white font-bold text-xs sm:text-sm shadow-sm transition-all flex items-center justify-center gap-2">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/></svg>
+                                    <span>Copy Participant Share Link</span>
+                                </button>
+                                <button id="disconnectGhBtn" onclick="disconnectGitHubConfig()" title="Disconnect GitHub" class="hidden py-2.5 px-3.5 rounded-xl bg-slate-100 hover:bg-red-50 text-slate-600 hover:text-red-600 border border-slate-200 text-xs font-bold transition-colors">
+                                    Disconnect
+                                </button>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
-        </section>
+        </div>
     </div>
 
     <!-- =========================================================================
-         SECTION 2: ORGANIZER SETTINGS & ADMIN DRAWER / MODAL
+         MODALS (Reveal Match, Confirmation, CSV Viewer, Toast)
          ========================================================================= -->
     <div id="adminSettingsOverlay" class="hidden fixed inset-0 z-30 bg-slate-900/55 backdrop-blur-sm overflow-y-auto">
         <div class="min-h-screen px-4 sm:px-6 py-6 sm:py-10 flex items-start justify-center">
@@ -623,24 +623,24 @@
                     Yes, Proceed
                 </button>
             </div>
-        </div>
-    </div>
-
-    <!-- Raw JSON Snapshot Modal -->
-    <div id="jsonSnapshotModal" class="hidden fixed inset-0 z-40 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <!-- Raw CSV Snapshot Modal -->
+    <div id="csvSnapshotModal" class="hidden fixed inset-0 z-40 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl border border-slate-200 animate-pop-in space-y-4">
             <div class="flex items-center justify-between">
-                <h3 class="font-serif text-xl font-bold text-slate-900">Raffle JSON Data</h3>
-                <button onclick="closeJsonModal()" class="text-slate-400 hover:text-slate-700 font-bold text-lg">&times;</button>
+                <h3 class="font-serif text-xl font-bold text-slate-900">Raffle CSV Data</h3>
+                <button onclick="closeCsvModal()" class="text-slate-400 hover:text-slate-700 font-bold text-lg">&times;</button>
             </div>
-            <p class="text-xs text-slate-500">This exact JSON structure is stored in your GitHub repository file.</p>
-            <textarea id="jsonSnapshotTextarea" rows="10" class="w-full rounded-xl bg-slate-900 text-emerald-300 font-mono text-xs p-4 outline-none"></textarea>
-            <div class="flex flex-wrap gap-2.5">
-                <button onclick="copyJsonSnapshot()" class="flex-1 py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs">
-                    Copy JSON
+            <p class="text-xs text-slate-500">Standard CSV format (<code class="font-mono text-slate-700">participant,assigned_to,drawn_at</code>) synced directly with your repository file.</p>
+            <textarea id="csvSnapshotTextarea" rows="10" class="w-full rounded-xl bg-slate-900 text-emerald-300 font-mono text-xs p-4 outline-none whitespace-pre overflow-x-auto"></textarea>
+            <div class="flex flex-wrap gap-2">
+                <button onclick="copyCsvSnapshot()" class="flex-1 py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs">
+                    Copy CSV
                 </button>
-                <button onclick="importJsonSnapshot()" class="flex-1 py-2.5 px-4 rounded-xl bg-evergreen-600 hover:bg-evergreen-700 text-white font-bold text-xs">
-                    Save & Sync Edited JSON
+                <button onclick="downloadCsvFile()" class="flex-1 py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs">
+                    Download .csv
+                </button>
+                <button onclick="importCsvSnapshot()" class="flex-1 py-2.5 px-3 rounded-xl bg-evergreen-600 hover:bg-evergreen-700 text-white font-bold text-xs">
+                    Save &amp; Sync CSV
                 </button>
             </div>
         </div>
@@ -656,22 +656,22 @@
         /* ==========================================================================
            1. APPLICATION STATE & STORAGE KEYS
            ========================================================================== */
-        const LOCAL_DATA_KEY = 'secret_santa_data_v2';
-        const LOCAL_GH_CFG_KEY = 'secret_santa_gh_cfg_v2';
+        const LOCAL_DATA_KEY = 'secret_santa_csv_data_v1';
+        const LOCAL_GH_CFG_KEY = 'secret_santa_gh_csv_cfg_v1';
 
-        // Core raffle data persisted to GitHub JSON & localStorage
+        // Core raffle data persisted to GitHub CSV & localStorage
         let raffleData = {
             participants: [],   // Array of strings: ["Alice", "Bob", "Charlie"]
             assignments: {},    // Map: { "Alice": { recipient: "Charlie", drawnAt: "2026-12-11T..." } }
-            adminPin: ""        // Optional PIN string
+            adminPin: ""        // Optional PIN string stored locally
         };
 
-        // GitHub Contents API configuration
+        // GitHub Contents API configuration (defaults to CSV file path)
         let ghConfig = {
             owner: '',
             repo: '',
             branch: 'main',
-            path: 'data/secret-santa.json',
+            path: 'data/secret-santa.csv',
             token: '',
             sha: null           // Current Git blob SHA for optimistic concurrency
         };
@@ -693,7 +693,7 @@
         };
 
         /* ==========================================================================
-           2. GITHUB PAGES AUTO-DETECTION & MAGIC LINK PARSING
+           2. SUB-PAGE GITHUB PAGES AUTO-DETECTION & CSV SERIALIZATION
            ========================================================================== */
         function autoDetectGitHubPagesRepo() {
             try {
@@ -704,9 +704,412 @@
                     const detectedRepo = pathParts.length > 0 ? pathParts[0] : `${detectedOwner}.github.io`;
                     if (!ghConfig.owner) ghConfig.owner = detectedOwner;
                     if (!ghConfig.repo) ghConfig.repo = detectedRepo;
+
+                    // If hosted in a sub-folder (e.g., /my-repo/secret-santa/index.html), suggest sub-folder CSV path
+                    if (!ghConfig.path || ghConfig.path === 'data/secret-santa.csv') {
+                        const subSegments = pathParts.slice(1).filter(seg => !seg.toLowerCase().endsWith('.html'));
+                        if (subSegments.length > 0) {
+                            ghConfig.path = `${subSegments.join('/')}/secret-santa.csv`;
+                        }
+                    }
                 }
             } catch (e) {
                 console.warn('Auto-detect repo skipped:', e);
+            }
+        }
+
+        function escapeCsvField(val) {
+            const str = val == null ? '' : String(val);
+            if (/[",\r\n]/.test(str)) {
+                return `"${str.replace(/"/g, '""')}"`;
+            }
+            return str;
+        }
+
+        // Serialize raffleData into clean RFC-4180 CSV: participant,assigned_to,drawn_at
+        function serializeRaffleToCsv() {
+            const lines = ['participant,assigned_to,drawn_at'];
+            raffleData.participants.forEach(name => {
+                const draw = raffleData.assignments[name];
+                const recipient = draw && draw.recipient ? draw.recipient : '';
+                const drawnAt = draw && draw.drawnAt ? draw.drawnAt : '';
+                lines.push([
+                    escapeCsvField(name),
+                    escapeCsvField(recipient),
+                    escapeCsvField(drawnAt)
+                ].join(','));
+            });
+            return lines.join('\n') + '\n';
+        }
+
+        // Parse RFC-4180 CSV (supports both headered `participant,assigned_to,drawn_at` and single-column name lists)
+        function parseCsvToRaffleData(csvText) {
+            const rows = [];
+            let currentRow = [];
+            let currentField = '';
+            let inQuotes = false;
+
+            for (let i = 0; i < csvText.length; i++) {
+                const ch = csvText[i];
+                const next = csvText[i + 1];
+
+                if (inQuotes) {
+                    if (ch === '"' && next === '"') {
+                        currentField += '"';
+                        i++;
+                    } else if (ch === '"') {
+                        inQuotes = false;
+                    } else {
+                        currentField += ch;
+                    }
+                } else {
+                    if (ch === '"') {
+                        inQuotes = true;
+                    } else if (ch === ',') {
+                        currentRow.push(currentField.trim());
+                        currentField = '';
+                    } else if (ch === '\r' && next === '\n') {
+                        currentRow.push(currentField.trim());
+                        rows.push(currentRow);
+                        currentRow = [];
+                        currentField = '';
+                        i++;
+                    } else if (ch === '\n' || ch === '\r') {
+                        currentRow.push(currentField.trim());
+                        rows.push(currentRow);
+                        currentRow = [];
+                        currentField = '';
+                    } else {
+                        currentField += ch;
+                    }
+                }
+            }
+            if (currentField.length > 0 || currentRow.length > 0) {
+                currentRow.push(currentField.trim());
+                rows.push(currentRow);
+            }
+
+            const nonEmptyRows = rows.filter(r => r.some(cell => cell !== ''));
+            if (nonEmptyRows.length === 0) {
+                return { participants: [], assignments: {} };
+            }
+
+            // Check if first row is a header row
+            const firstCol = nonEmptyRows[0][0].toLowerCase();
+            const hasHeader = ['participant', 'name', 'giver', 'person', 'member'].includes(firstCol);
+            const dataRows = hasHeader ? nonEmptyRows.slice(1) : nonEmptyRows;
+
+            const participants = [];
+            const seenLower = new Set();
+            const assignments = {};
+
+            dataRows.forEach(cols => {
+                const name = (cols[0] || '').replace(/\s+/g, ' ').trim();
+                if (!name || seenLower.has(name.toLowerCase())) return;
+                seenLower.add(name.toLowerCase());
+                participants.push(name);
+
+                const assignedTo = (cols[1] || '').replace(/\s+/g, ' ').trim();
+                const drawnAt = (cols[2] || '').trim() || null;
+                if (assignedTo) {
+                    assignments[name] = { recipient: assignedTo, drawnAt };
+                }
+            });
+
+            return { participants, assignments };
+        }
+
+        function isGitHubConfigured() {
+            return Boolean(ghConfig.owner && ghConfig.repo && ghConfig.path && ghConfig.token);
+        }
+
+        function saveToLocalCache() {
+            try {
+                localStorage.setItem(LOCAL_DATA_KEY, JSON.stringify(raffleData));
+                localStorage.setItem(LOCAL_GH_CFG_KEY, JSON.stringify({
+                    owner: ghConfig.owner,
+                    repo: ghConfig.repo,
+                    branch: ghConfig.branch,
+                    path: ghConfig.path,
+                    token: ghConfig.token
+                }));
+            } catch (e) {
+                console.error('Local cache error:', e);
+            }
+        }
+
+        /* ==========================================================================
+           3. GITHUB CONTENTS REST API CSV SYNC ENGINE (UTF-8 SAFE + 409 RETRY)
+           ========================================================================== */
+        function encodeUtf8Base64(str) {
+            const bytes = new TextEncoder().encode(str);
+            let binary = '';
+            for (let i = 0; i < bytes.length; i++) {
+                binary += String.fromCharCode(bytes[i]);
+            }
+            return btoa(binary);
+        }
+
+        function decodeUtf8Base64(b64) {
+            const binary = atob(b64.replace(/\s/g, ''));
+            const bytes = new Uint8Array(binary.length);
+            for (let i = 0; i < binary.length; i++) {
+                bytes[i] = binary.charCodeAt(i);
+            }
+            return new TextDecoder().decode(bytes);
+        }
+
+        function normalizeAssignments(rawAssignments) {
+            const normalized = {};
+            if (!rawAssignments || typeof rawAssignments !== 'object') return normalized;
+            for (const [giver, val] of Object.entries(rawAssignments)) {
+                if (typeof val === 'string') {
+                    normalized[giver] = { recipient: val, drawnAt: null };
+                } else if (val && typeof val === 'object' && val.recipient) {
+                    normalized[giver] = { recipient: val.recipient, drawnAt: val.drawnAt || null };
+                }
+            }
+            return normalized;
+        }
+
+        function setSyncIndicator(state, customLabel = null) {
+            uiState.syncState = state;
+            const pill = document.getElementById('syncStatusPill');
+            const dot = document.getElementById('syncStatusDot');
+            const label = document.getElementById('syncStatusLabel');
+            const refreshBtn = document.getElementById('settingsRefreshBtn');
+            const refreshIcon = document.getElementById('settingsRefreshIcon');
+            const disconnectBtn = document.getElementById('disconnectGhBtn');
+
+            if (!pill || !dot || !label) return;
+
+            if (isGitHubConfigured()) {
+                if (refreshBtn) refreshBtn.classList.remove('hidden');
+                if (disconnectBtn) disconnectBtn.classList.remove('hidden');
+            } else {
+                if (refreshBtn) refreshBtn.classList.add('hidden');
+                if (disconnectBtn) disconnectBtn.classList.add('hidden');
+            }
+
+            if (state === 'syncing') {
+                pill.className = 'inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-xs font-bold';
+                dot.className = 'w-2 h-2 rounded-full bg-amber-500 animate-ping';
+                label.textContent = customLabel || 'Syncing CSV...';
+                if (refreshIcon) refreshIcon.classList.add('animate-spin');
+            } else if (state === 'synced') {
+                pill.className = 'inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-evergreen-50 border border-evergreen-200 text-evergreen-800 text-xs font-bold';
+                dot.className = 'w-2 h-2 rounded-full bg-evergreen-600';
+                label.textContent = customLabel || `Synced: ${ghConfig.path}`;
+                if (refreshIcon) refreshIcon.classList.remove('animate-spin');
+            } else if (state === 'error') {
+                pill.className = 'inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-red-50 border border-red-200 text-red-800 text-xs font-bold';
+                dot.className = 'w-2 h-2 rounded-full bg-red-600';
+                label.textContent = customLabel || 'Sync Error — Check Token/Path';
+                if (refreshIcon) refreshIcon.classList.remove('animate-spin');
+            } else {
+                pill.className = 'inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-xs font-bold';
+                dot.className = 'w-2 h-2 rounded-full bg-amber-500';
+                label.textContent = customLabel || 'Offline / Local Mode';
+                if (refreshIcon) refreshIcon.classList.remove('animate-spin');
+            }
+        }
+
+        // Fetch latest CSV + SHA from GitHub Contents API with cache-busting
+        async function fetchGitHubCsv(silent = false) {
+            if (!isGitHubConfigured()) return false;
+            if (!silent) setSyncIndicator('syncing', 'Syncing CSV...');
+
+            const cleanPath = ghConfig.path.replace(/^\/+/, '');
+            const branch = encodeURIComponent(ghConfig.branch || 'main');
+            const apiUrl = `https://api.github.com/repos/${encodeURIComponent(ghConfig.owner)}/${encodeURIComponent(ghConfig.repo)}/contents/${cleanPath}?ref=${branch}&_cb=${Date.now()}`;
+
+            try {
+                const response = await fetch(apiUrl, {
+                    method: 'GET',
+                    headers: {
+                        'Authorization': `Bearer ${ghConfig.token}`,
+                        'Accept': 'application/vnd.github+json',
+                        'X-GitHub-Api-Version': '2022-11-28'
+                    },
+                    cache: 'no-store'
+                });
+
+                if (response.status === 404) {
+                    // CSV file does not exist yet in the repo; will be auto-created on first write
+                    ghConfig.sha = null;
+                    setSyncIndicator('synced', 'Ready (Will Create CSV)');
+                    return true;
+                }
+
+                if (!response.ok) {
+                    const errJson = await response.json().catch(() => ({}));
+                    throw new Error(errJson.message || `HTTP ${response.status}`);
+                }
+
+                const payload = await response.json();
+                ghConfig.sha = payload.sha;
+
+                if (payload.content !== undefined) {
+                    const decodedCsv = decodeUtf8Base64(payload.content);
+                    const parsed = parseCsvToRaffleData(decodedCsv);
+                    raffleData.participants = parsed.participants;
+                    raffleData.assignments = parsed.assignments;
+                    saveToLocalCache();
+                }
+
+                setSyncIndicator('synced');
+                return true;
+            } catch (err) {
+                console.error('GitHub CSV GET error:', err);
+                setSyncIndicator('error', 'Sync Error');
+                if (!silent) {
+                    showToast(`CSV sync error: ${err.message}`, 'error');
+                }
+                return false;
+            }
+        }
+
+        // Write updated CSV to GitHub Contents API using current blob SHA
+        async function pushGitHubCsv(commitMessage = 'Update Secret Santa CSV') {
+            saveToLocalCache();
+            if (!isGitHubConfigured()) return { ok: true };
+
+            setSyncIndicator('syncing', 'Saving CSV...');
+            const cleanPath = ghConfig.path.replace(/^\/+/, '');
+            const apiUrl = `https://api.github.com/repos/${encodeURIComponent(ghConfig.owner)}/${encodeURIComponent(ghConfig.repo)}/contents/${cleanPath}`;
+
+            const csvString = serializeRaffleToCsv();
+            const requestBody = {
+                message: commitMessage,
+                content: encodeUtf8Base64(csvString),
+                branch: ghConfig.branch || 'main'
+            };
+            if (ghConfig.sha) {
+                requestBody.sha = ghConfig.sha;
+            }
+
+            try {
+                const response = await fetch(apiUrl, {
+                    method: 'PUT',
+                    headers: {
+                        'Authorization': `Bearer ${ghConfig.token}`,
+                        'Accept': 'application/vnd.github+json',
+                        'Content-Type': 'application/json',
+                        'X-GitHub-Api-Version': '2022-11-28'
+                    },
+                    body: JSON.stringify(requestBody)
+                });
+
+                if (response.status === 409 || response.status === 422) {
+                    setSyncIndicator('syncing', 'Resolving Conflict...');
+                    return { ok: false, conflict: true };
+                }
+
+                if (!response.ok) {
+                    const errJson = await response.json().catch(() => ({}));
+                    throw new Error(errJson.message || `HTTP ${response.status}`);
+                }
+
+                const result = await response.json();
+                if (result.content && result.content.sha) {
+                    ghConfig.sha = result.content.sha;
+                }
+                setSyncIndicator('synced');
+                return { ok: true };
+            } catch (err) {
+                console.error('GitHub CSV PUT error:', err);
+                setSyncIndicator('error', 'Save Failed');
+                showToast(`Could not save CSV: ${err.message}`, 'error');
+                return { ok: false, error: err.message };
+            }
+        }
+
+        // Atomic Admin Mutation with fetch-before-write & up to 3 conflict retries
+        async function mutateAndSyncAdmin(mutatorFn, commitMessage) {
+            if (isGitHubConfigured()) {
+                await fetchGitHubCsv(true);
+            }
+            mutatorFn();
+
+            if (!isGitHubConfigured()) {
+                saveToLocalCache();
+                return true;
+            }
+
+            for (let attempt = 1; attempt <= 3; attempt++) {
+                const res = await pushGitHubCsv(commitMessage);
+                if (res.ok) return true;
+                if (res.conflict) {
+                    await fetchGitHubCsv(true);
+                    mutatorFn();
+                } else {
+                    return false;
+                }
+            }
+            setSyncIndicator('error', 'Sync Conflict');
+            showToast('Conflict resolving failed after 3 retries. Please refresh.', 'error');
+            return false;
+        }
+
+        async function initializeAppStorage() {
+            // 1. Load cached state
+            try {
+                const cachedData = localStorage.getItem(LOCAL_DATA_KEY);
+                if (cachedData) {
+                    const parsed = JSON.parse(cachedData);
+                    raffleData.participants = Array.isArray(parsed.participants) ? parsed.participants : [];
+                    raffleData.assignments = normalizeAssignments(parsed.assignments);
+                    raffleData.adminPin = typeof parsed.adminPin === 'string' ? parsed.adminPin : "";
+                }
+                const cachedCfg = localStorage.getItem(LOCAL_GH_CFG_KEY);
+                if (cachedCfg) {
+                    Object.assign(ghConfig, JSON.parse(cachedCfg));
+                }
+            } catch (e) {
+                console.warn('Cache parse warning:', e);
+            }
+
+            // 2. Auto-detect GitHub Pages owner/repo & sub-page folder if empty
+            autoDetectGitHubPagesRepo();
+
+            // 3. Check for Magic Setup Link in URL hash (#cfg=...)
+            try {
+                const hash = window.location.hash;
+                if (hash && hash.startsWith('#cfg=')) {
+                    const encoded = hash.slice(5);
+                    const decoded = decodeURIComponent(atob(encoded));
+                    const cfg = JSON.parse(decoded);
+                    if (cfg && cfg.owner && cfg.repo && cfg.token) {
+                        ghConfig.owner = cfg.owner;
+                        ghConfig.repo = cfg.repo;
+                        ghConfig.branch = cfg.branch || 'main';
+                        ghConfig.path = cfg.path || 'data/secret-santa.csv';
+                        ghConfig.token = cfg.token;
+                        ghConfig.sha = null;
+                        saveToLocalCache();
+                        // Clean URL hash while preserving the sub-page pathname
+                        history.replaceState(null, '', window.location.pathname + window.location.search);
+                    }
+                }
+            } catch (e) {
+                console.error('Magic link parse error:', e);
+            }
+
+            // 4. Fetch latest CSV from GitHub if configured
+            if (isGitHubConfigured()) {
+                await fetchGitHubCsv(true);
+            } else {
+                setSyncIndicator('offline');
+            }
+        }
+
+        async function manualSyncRefresh() {
+            if (!isGitHubConfigured() || uiState.isSpinning) return;
+            const ok = await fetchGitHubCsv(false);
+            if (ok) {
+                renderRaffleView();
+                if (uiState.settingsOpen) renderAdminView();
+                showToast('Synced latest CSV data!', 'success');
             }
         }
 
@@ -1032,7 +1435,7 @@
             document.body.classList.add('overflow-hidden');
             renderAdminView();
             if (isGitHubConfigured()) {
-                await fetchGitHubJson(true);
+                await fetchGitHubCsv(true);
                 if (uiState.settingsOpen) renderAdminView();
             }
         }
@@ -1337,10 +1740,9 @@
             uiState.selectedUser = select.value;
             uiState.matchHiddenInCard = false;
 
-            // Refresh from GitHub when a user picks their name so status is always fresh
+            // Silently refresh CSV from GitHub when a user picks their name so status is always fresh
             if (uiState.selectedUser && isGitHubConfigured()) {
-                await fetchGitHubJson(true);
-                // Re-sync dropdown labels in case someone else just spun
+                await fetchGitHubCsv(true);
                 const current = uiState.selectedUser;
                 Array.from(select.options).forEach(opt => {
                     if (opt.value) {
@@ -1430,9 +1832,9 @@
             spinIcon.classList.add('animate-spin');
             spinBtnText.textContent = 'Preparing Wheel...';
 
-            // 1. Always fetch the freshest JSON + SHA before choosing a recipient
+            // 1. Always fetch the freshest CSV + SHA before choosing a recipient
             if (isGitHubConfigured()) {
-                const fetched = await fetchGitHubJson(true);
+                const fetched = await fetchGitHubCsv(true);
                 if (!fetched) {
                     uiState.isSpinning = false;
                     selectEl.disabled = false;
@@ -1525,14 +1927,14 @@
                         drawnAt: new Date().toISOString()
                     };
 
-                    const res = await pushGitHubJson(`Secret Santa draw completed by ${giver}`);
+                    const res = await pushGitHubCsv(`Secret Santa draw completed by ${giver}`);
                     if (res.ok) {
                         committed = true;
                         break;
                     } else if (res.conflict) {
-                        // Another device committed right before us: fetch latest SHA & assignments and retry
+                        // Another device committed right before us: fetch latest SHA & CSV rows and retry
                         delete raffleData.assignments[giver];
-                        await fetchGitHubJson(true);
+                        await fetchGitHubCsv(true);
                     } else {
                         delete raffleData.assignments[giver];
                         saveToLocalCache();
@@ -1609,7 +2011,7 @@
             document.getElementById('cfgOwnerInput').value = ghConfig.owner || '';
             document.getElementById('cfgRepoInput').value = ghConfig.repo || '';
             document.getElementById('cfgBranchInput').value = ghConfig.branch || 'main';
-            document.getElementById('cfgPathInput').value = ghConfig.path || 'data/secret-santa.json';
+            document.getElementById('cfgPathInput').value = ghConfig.path || 'data/secret-santa.csv';
             document.getElementById('cfgTokenInput').value = ghConfig.token || '';
             setSyncIndicator(uiState.syncState);
 
@@ -1775,8 +2177,8 @@
                 ? 'Reset All Draws?'
                 : 'Reset Everything?';
             document.getElementById('confirmModalMessage').textContent = type === 'draws'
-                ? 'This will clear all completed Secret Santa matches in your GitHub JSON file while keeping your participant names intact.'
-                : 'This will permanently delete all participant names and draw assignments from your GitHub JSON file.';
+                ? 'This will clear all completed Secret Santa matches in your CSV file while keeping your participant names intact.'
+                : 'This will permanently delete all participant names and draw assignments from your CSV file.';
             document.getElementById('confirmActionModal').classList.remove('hidden');
         }
 
@@ -1821,13 +2223,13 @@
         }
 
         /* ==========================================================================
-           9. GITHUB SYNC CONFIG ACTIONS & MAGIC LINK GENERATOR
+           9. GITHUB CSV SYNC CONFIG ACTIONS & MAGIC LINK GENERATOR
            ========================================================================== */
         async function connectAndSyncGitHub() {
             const owner = document.getElementById('cfgOwnerInput').value.trim();
             const repo = document.getElementById('cfgRepoInput').value.trim();
             const branch = document.getElementById('cfgBranchInput').value.trim() || 'main';
-            const path = document.getElementById('cfgPathInput').value.trim() || 'data/secret-santa.json';
+            const path = document.getElementById('cfgPathInput').value.trim() || 'data/secret-santa.csv';
             const token = document.getElementById('cfgTokenInput').value.trim();
 
             if (!owner || !repo || !token) {
@@ -1843,16 +2245,100 @@
             ghConfig.sha = null;
             saveToLocalCache();
 
-            const ok = await fetchGitHubJson(false);
+            const ok = await fetchGitHubCsv(false);
             if (ok) {
-                // Auto-create file in repo if it doesn't exist yet
+                // Auto-create CSV file in repo if it doesn't exist yet
                 if (!ghConfig.sha) {
-                    await pushGitHubJson('Initialize Secret Santa JSON data file');
+                    await pushGitHubCsv('Initialize Secret Santa CSV file');
                 }
                 renderAdminView();
-                showToast('Connected & synced with GitHub repository!', 'success');
+                showToast(`Connected & synced (${raffleData.participants.length} participants)!`, 'success');
             } else {
                 renderAdminView();
+            }
+        }
+
+        function disconnectGitHubConfig() {
+            ghConfig = {
+                owner: '',
+                repo: '',
+                branch: 'main',
+                path: 'data/secret-santa.csv',
+                token: '',
+                sha: null
+            };
+            autoDetectGitHubPagesRepo();
+            saveToLocalCache();
+            setSyncIndicator('offline');
+            renderAdminView();
+            showToast('Disconnected from repository. Switched to Local Mode.', 'info');
+        }
+
+        function copyMagicSetupLink() {
+            if (!isGitHubConfigured()) {
+                showToast('Connect & sync your CSV first before generating the Share Link!', 'error');
+                return;
+            }
+            const payload = {
+                owner: ghConfig.owner,
+                repo: ghConfig.repo,
+                branch: ghConfig.branch,
+                path: ghConfig.path,
+                token: ghConfig.token
+            };
+            const encoded = btoa(encodeURIComponent(JSON.stringify(payload)));
+            // Preserve exact sub-page origin + pathname
+            const baseUrl = window.location.origin + window.location.pathname;
+            const magicUrl = `${baseUrl}#cfg=${encoded}`;
+            copyStringToClipboard(magicUrl);
+            showToast('Participant Share Link copied! Opens directly to this sub-page.', 'success');
+        }
+
+        /* ==========================================================================
+           10. CSV SNAPSHOT VIEWER, DOWNLOAD & IMPORT UTILITIES
+           ========================================================================== */
+        function openCsvModal() {
+            document.getElementById('csvSnapshotTextarea').value = serializeRaffleToCsv();
+            document.getElementById('csvSnapshotModal').classList.remove('hidden');
+        }
+
+        function closeCsvModal() {
+            document.getElementById('csvSnapshotModal').classList.add('hidden');
+        }
+
+        function copyCsvSnapshot() {
+            const text = document.getElementById('csvSnapshotTextarea').value;
+            copyStringToClipboard(text);
+            showToast('CSV copied to clipboard!', 'success');
+        }
+
+        function downloadCsvFile() {
+            const csvContent = document.getElementById('csvSnapshotTextarea').value || serializeRaffleToCsv();
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = 'secret-santa.csv';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+            showToast('Downloaded secret-santa.csv', 'success');
+        }
+
+        async function importCsvSnapshot() {
+            try {
+                const raw = document.getElementById('csvSnapshotTextarea').value;
+                const parsed = parseCsvToRaffleData(raw);
+                closeCsvModal();
+                await mutateAndSyncAdmin(() => {
+                    raffleData.participants = parsed.participants;
+                    raffleData.assignments = parsed.assignments;
+                }, 'Import CSV snapshot into Secret Santa');
+                renderAdminView();
+                showToast(`CSV saved & synced (${parsed.participants.length} participants)!`, 'success');
+            } catch (e) {
+                showToast(`Invalid CSV: ${e.message}`, 'error');
             }
         }
 
